@@ -1,24 +1,66 @@
-"""Reconciles the set of active GeminiSession instances to room demand."""
+"""Reconciles the set of active translation sessions to room demand.
+
+Each (speaker, target_lang) pair is served by one engine — Gemini, Bhashini or
+Sarvam — picked by engines.select.choose_engine from the room's engine mode,
+the languages involved and which API keys are configured.
+"""
 
 from __future__ import annotations
 
 import asyncio
 import logging
+from dataclasses import dataclass
+from typing import Protocol
 
+import aiohttp
 from livekit import rtc
 
 from config import (
+    ENGINE_ATTR,
+    MISSING_KEYS_ATTR,
     NATIVE_LANG,
     PARTICIPANT_LANG_ATTR,
     RECONCILE_DEBOUNCE_SEC,
     SESSION_GRACE_SEC,
 )
+from engines.bhashini import BhashiniProvider
+from engines.cascade import CascadeSession
+from engines.sarvam import SarvamProvider
+from engines.select import ENGINE_MODES, choose_engine
 from session import GeminiSession
 
 logger = logging.getLogger("translator.router")
 
 # (speaker_identity, target_lang)
 SessionKey = tuple[str, str]
+
+
+class Session(Protocol):
+    async def start(self) -> None: ...
+    async def aclose(self) -> None: ...
+
+
+@dataclass(frozen=True)
+class EngineKeys:
+    gemini: str | None = None
+    sarvam: str | None = None
+    bhashini_user: str | None = None
+    bhashini_key: str | None = None
+    bhashini_pipeline: str = ""
+
+    def available(self) -> frozenset[str]:
+        out = set()
+        if self.gemini:
+            out.add("gemini")
+        if self.sarvam:
+            out.add("sarvam")
+        if self.bhashini_user and self.bhashini_key:
+            out.add("bhashini")
+        return frozenset(out)
+
+    def missing(self) -> list[str]:
+        have = self.available()
+        return [e for e in ("gemini", "bhashini", "sarvam") if e not in have]
 
 
 class TranslationRouter:
@@ -32,15 +74,19 @@ class TranslationRouter:
     coughs/toggles don't thrash Gemini connections.
     """
 
-    def __init__(self, room: rtc.Room, gemini_api_key: str) -> None:
+    def __init__(self, room: rtc.Room, keys: EngineKeys) -> None:
         self._room = room
-        self._gemini_api_key = gemini_api_key
+        self._keys = keys
+        self._available = keys.available()
+        self._engine_mode = "auto"
+        self._http: aiohttp.ClientSession | None = None
+        self._providers: dict[str, BhashiniProvider | SarvamProvider] = {}
 
         # Per-speaker mic track that is currently subscribed and unmuted.
         self._speaker_tracks: dict[str, rtc.RemoteAudioTrack] = {}
 
-        # Active sessions keyed by (speaker_identity, target_lang).
-        self._sessions: dict[SessionKey, GeminiSession] = {}
+        # Active sessions keyed by (speaker_identity, target_lang) -> (engine, session).
+        self._sessions: dict[SessionKey, tuple[str, Session]] = {}
 
         # Pending teardown timers keyed the same way.
         self._grace_tasks: dict[SessionKey, asyncio.Task] = {}
@@ -67,7 +113,14 @@ class TranslationRouter:
             self._schedule_reconcile()
 
         @room.on("participant_attributes_changed")
-        def _on_attrs(_changed: dict[str, str], _p: rtc.Participant) -> None:
+        def _on_attrs(changed: dict[str, str], p: rtc.Participant) -> None:
+            if (
+                ENGINE_ATTR in changed
+                and p.identity != room.local_participant.identity
+                and self.set_engine_mode(changed[ENGINE_ATTR])
+            ):
+                logger.info("engine mode -> %s (set by %s)", self._engine_mode, p.identity)
+                self._spawn(self.publish_status())
             self._schedule_reconcile()
 
         @room.on("track_subscribed")
@@ -122,10 +175,43 @@ class TranslationRouter:
         self._grace_tasks.clear()
 
         await asyncio.gather(
-            *(s.aclose() for s in self._sessions.values()),
+            *(s.aclose() for _, s in self._sessions.values()),
             return_exceptions=True,
         )
         self._sessions.clear()
+        if self._http is not None:
+            await self._http.close()
+            self._http = None
+
+    # --- Engine mode / status ------------------------------------------------
+
+    @property
+    def engine_mode(self) -> str:
+        return self._engine_mode
+
+    def set_engine_mode(self, mode: str) -> bool:
+        """Last writer wins. Returns True if the mode actually changed."""
+        if mode not in ENGINE_MODES or mode == self._engine_mode:
+            return False
+        self._engine_mode = mode
+        return True
+
+    async def publish_status(self) -> None:
+        """Tell every frontend the effective engine mode and which keys are missing."""
+        try:
+            await self._room.local_participant.set_attributes(
+                {
+                    ENGINE_ATTR: self._engine_mode,
+                    MISSING_KEYS_ATTR: ",".join(self._keys.missing()),
+                }
+            )
+        except Exception as exc:
+            logger.debug("publish status failed: %s", exc)
+
+    def _spawn(self, coro) -> None:
+        task = asyncio.create_task(coro)
+        self._detached_tasks.add(task)
+        task.add_done_callback(self._detached_tasks.discard)
 
     # --- Reconciliation ----------------------------------------------------
 
@@ -140,7 +226,19 @@ class TranslationRouter:
 
     async def _reconcile(self) -> None:
         async with self._reconcile_lock:
-            desired = self._compute_desired_sessions()
+            desired_engines = self._desired_engines()
+            desired = set(desired_engines)
+
+            # Engine changed for a pair: close the old one now (no grace) so two
+            # engines never speak the same utterance.
+            for key in [k for k, (eng, _) in self._sessions.items()
+                        if k in desired_engines and desired_engines[k] != eng]:
+                _, old = self._sessions.pop(key)
+                pending = self._grace_tasks.pop(key, None)
+                if pending:
+                    pending.cancel()
+                await old.aclose()
+
             existing = set(self._sessions.keys())
 
             # Cancel any pending grace teardowns for sessions we still want.
@@ -165,14 +263,10 @@ class TranslationRouter:
                 track = self._speaker_tracks.get(speaker_identity)
                 if track is None:
                     continue
-                session = GeminiSession(
-                    room=self._room,
-                    speaker_identity=speaker_identity,
-                    speaker_track=track,
-                    target_lang=target_lang,
-                    gemini_api_key=self._gemini_api_key,
-                )
-                self._sessions[key] = session
+                engine = desired_engines[key]
+                session = self._make_session(engine, speaker_identity, track, target_lang)
+                self._sessions[key] = (engine, session)
+                logger.info("routing %s -> %s via %s", speaker_identity, target_lang, engine)
                 try:
                     await session.start()
                 except Exception as exc:
@@ -198,6 +292,58 @@ class TranslationRouter:
                     continue
                 desired.add((speaker_identity, tgt))
         return desired
+
+    def _desired_engines(self) -> dict[SessionKey, str]:
+        """Demand set mapped to the engine serving each pair; unservable pairs are
+        dropped (those listeners keep hearing native audio)."""
+        out: dict[SessionKey, str] = {}
+        for key in self._compute_desired_sessions():
+            speaker_lang = self._speaker_lang(key[0])
+            if speaker_lang is None:
+                continue
+            engine = choose_engine(self._engine_mode, speaker_lang, key[1], self._available)
+            if engine is not None:
+                out[key] = engine
+        return out
+
+    def _speaker_lang(self, identity: str) -> str | None:
+        p = self._room.remote_participants.get(identity)
+        return (p.attributes or {}).get(PARTICIPANT_LANG_ATTR) if p else None
+
+    def _make_session(
+        self, engine: str, speaker_identity: str, track: rtc.RemoteAudioTrack, target_lang: str
+    ) -> Session:
+        if engine == "gemini":
+            return GeminiSession(
+                room=self._room,
+                speaker_identity=speaker_identity,
+                speaker_track=track,
+                target_lang=target_lang,
+                gemini_api_key=self._keys.gemini or "",
+            )
+        return CascadeSession(
+            room=self._room,
+            speaker_identity=speaker_identity,
+            speaker_track=track,
+            speaker_lang=self._speaker_lang(speaker_identity) or "",
+            target_lang=target_lang,
+            provider=self._provider(engine),
+        )
+
+    def _provider(self, engine: str) -> BhashiniProvider | SarvamProvider:
+        if engine not in self._providers:
+            if self._http is None:
+                self._http = aiohttp.ClientSession()
+            if engine == "sarvam":
+                self._providers[engine] = SarvamProvider(self._keys.sarvam or "", self._http)
+            else:
+                self._providers[engine] = BhashiniProvider(
+                    self._keys.bhashini_user or "",
+                    self._keys.bhashini_key or "",
+                    self._keys.bhashini_pipeline,
+                    self._http,
+                )
+        return self._providers[engine]
 
     def _listener_target_langs(self) -> set[str]:
         """Languages any human listener wants (excluding the native sentinel)."""
@@ -238,8 +384,8 @@ class TranslationRouter:
             return
 
         # If, after the grace window, the session is still undesired, kill it.
-        if key in self._sessions and key not in self._compute_desired_sessions():
-            session = self._sessions.pop(key)
+        if key in self._sessions and key not in self._desired_engines():
+            _, session = self._sessions.pop(key)
             await session.aclose()
         self._grace_tasks.pop(key, None)
 
@@ -248,7 +394,7 @@ class TranslationRouter:
         self._speaker_tracks.pop(identity, None)
         for key in list(self._sessions.keys()):
             if key[0] == identity:
-                session = self._sessions.pop(key)
+                _, session = self._sessions.pop(key)
                 # Cancel any pending grace teardown so we don't double-close.
                 pending = self._grace_tasks.pop(key, None)
                 if pending:

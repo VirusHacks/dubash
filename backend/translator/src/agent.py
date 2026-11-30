@@ -13,7 +13,7 @@ from livekit.agents import (
     cli,
 )
 
-from router import TranslationRouter
+from router import EngineKeys, TranslationRouter
 
 logger = logging.getLogger("translator.agent")
 
@@ -23,7 +23,7 @@ load_dotenv(".env.local")
 server = AgentServer()
 
 
-# Dispatch name. Must match TRANSLATOR_AGENT_NAME in src/app/api/token/route.ts.
+# Dispatch name. Must match TRANSLATOR_AGENT_NAME in frontend/web/src/app/api/token/route.ts.
 # We use a unique name (not "translator") so we don't collide with stale Cloud
 # Agents registered under common names — see git history for the diagnosis.
 @server.rtc_session(agent_name="gemini-translator")
@@ -32,10 +32,17 @@ async def translator_entrypoint(ctx: JobContext) -> None:
     publishes translator tracks based on per-participant `lang` attributes."""
     ctx.log_context_fields = {"room": ctx.room.name}
 
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        logger.error("GEMINI_API_KEY is not set; refusing to start")
-        return
+    keys = EngineKeys(
+        gemini=os.environ.get("GEMINI_API_KEY") or None,
+        sarvam=os.environ.get("SARVAM_API_KEY") or None,
+        bhashini_user=os.environ.get("BHASHINI_USER_ID") or None,
+        bhashini_key=os.environ.get("BHASHINI_API_KEY") or None,
+        bhashini_pipeline=os.environ.get("BHASHINI_PIPELINE_ID") or "",
+    )
+    if keys.missing():
+        # Not fatal: pairs route to whichever engines have keys, and the UI
+        # shows "<engine> key not set" from the attribute published below.
+        logger.warning("engine keys not set: %s", ", ".join(keys.missing()))
 
     await ctx.connect(auto_subscribe=AutoSubscribe.AUDIO_ONLY)
 
@@ -45,8 +52,9 @@ async def translator_entrypoint(ctx: JobContext) -> None:
     except Exception as exc:
         logger.debug("set agent state attr failed: %s", exc)
 
-    router = TranslationRouter(ctx.room, gemini_api_key=api_key)
+    router = TranslationRouter(ctx.room, keys)
     router.start()
+    await router.publish_status()
 
     async def _shutdown() -> None:
         await router.aclose()

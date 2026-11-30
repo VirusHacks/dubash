@@ -17,7 +17,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from config import NATIVE_LANG, PARTICIPANT_LANG_ATTR  # noqa: E402
-from router import TranslationRouter  # noqa: E402
+from router import EngineKeys, TranslationRouter  # noqa: E402
 
 
 def _fake_participant(identity: str, lang: str | None, *, mic_muted: bool = False):
@@ -45,9 +45,9 @@ from livekit import rtc  # noqa: E402
 _AUDIO_KIND = rtc.TrackKind.KIND_AUDIO
 
 
-def _router_with(participants):
+def _router_with(participants, keys=None):
     room = _fake_room(participants)
-    router = TranslationRouter(room=room, gemini_api_key="test-key")
+    router = TranslationRouter(room=room, keys=keys or EngineKeys(gemini="test-key"))
     # Skip room.on() wiring; emulate the "tracks already subscribed" backfill.
     for p in participants:
         for pub in p.track_publications.values():
@@ -160,3 +160,57 @@ def test_single_pair(speaker_lang, listener_lang, expected_session):
         assert ("speaker", listener_lang) in sessions
     else:
         assert sessions == set()
+
+
+# --- Engine routing (Dubash) ----------------------------------------------
+
+
+def test_engine_tamil_english_uses_gemini():
+    router = _router_with(
+        [_fake_participant("a", "ta"), _fake_participant("b", "en")],
+        EngineKeys(gemini="g", sarvam="s"),
+    )
+    assert router._desired_engines() == {("a", "en"): "gemini", ("b", "ta"): "gemini"}
+
+
+def test_engine_odia_goes_to_cascade_without_bhashini_key():
+    router = _router_with(
+        [_fake_participant("a", "or"), _fake_participant("b", "en")],
+        EngineKeys(gemini="g", sarvam="s"),
+    )
+    assert router._desired_engines() == {("a", "en"): "sarvam", ("b", "or"): "sarvam"}
+
+
+def test_engine_odia_prefers_bhashini_when_keyed():
+    router = _router_with(
+        [_fake_participant("a", "or"), _fake_participant("b", "en")],
+        EngineKeys(gemini="g", sarvam="s", bhashini_user="u", bhashini_key="k"),
+    )
+    assert set(router._desired_engines().values()) == {"bhashini"}
+
+
+def test_engine_mode_switch_to_sarvam():
+    router = _router_with(
+        [_fake_participant("a", "ta"), _fake_participant("b", "en")],
+        EngineKeys(gemini="g", sarvam="s"),
+    )
+    assert router.set_engine_mode("sarvam") is True
+    assert set(router._desired_engines().values()) == {"sarvam"}
+    assert router.set_engine_mode("sarvam") is False  # no change
+    assert router.set_engine_mode("bogus") is False
+
+
+def test_engine_unservable_pair_dropped():
+    # Only Sarvam key; Spanish isn't in Sarvam's table -> neither direction is
+    # servable, so listeners fall back to native audio.
+    router = _router_with(
+        [_fake_participant("a", "es"), _fake_participant("b", "ta")],
+        EngineKeys(sarvam="s"),
+    )
+    assert router._compute_desired_sessions() == {("a", "ta"), ("b", "es")}
+    assert router._desired_engines() == {}
+
+
+def test_missing_keys_listed():
+    assert EngineKeys(sarvam="s").missing() == ["gemini", "bhashini"]
+    assert EngineKeys(gemini="g", sarvam="s", bhashini_user="u", bhashini_key="k").missing() == []

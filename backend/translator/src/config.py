@@ -41,3 +41,14 @@ SESSION_GRACE_SEC = 10.0
 # Exponential backoff schedule for reconnecting a failed Gemini session.
 GEMINI_RECONNECT_BACKOFF_SEC = [0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 30.0]
 GEMINI_MAX_FAILURES_BEFORE_LONG_BACKOFF = 5
+
+# --- Dubash engines ---
+
+# Participant attribute a user sets to switch the room's engine mode
+# ("auto" | "bhashini" | "sarvam"); the agent republishes the effective mode
+# under the same key on itself, plus the list of engines missing API keys.
+ENGINE_ATTR = "dubash.engine"
+MISSING_KEYS_ATTR = "dubash.missing_keys"
+
+# Pending utterances per cascade session before the oldest is dropped.
+CASCADE_QUEUE_MAX = 3
