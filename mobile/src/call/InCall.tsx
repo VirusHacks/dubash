@@ -22,7 +22,7 @@ import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { ConnectionState, ParticipantKind, Track, type LocalVideoTrack, type Participant } from "livekit-client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { ActivityIndicator, Animated, Easing, PanResponder, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon, type IconName } from "../components/Icon";
@@ -35,6 +35,8 @@ import { colors, fonts, gutter, radius, scriptLineHeight, size, space } from "..
 import { endMessage, hangUp, markConnected, remoteEnded, setSummary, type ActiveCall } from "./callController";
 import { useCaptions, type Caption } from "./useCaptions";
 import { ChatSheet } from "../chat/ChatSheet";
+import { holdCallMic } from "../chat/voice/callMic";
+import { clearVoiceFiles } from "../chat/voice/player";
 import { useChat } from "../chat/shared/useChat";
 import type { RoomLike, RoomParticipantLike } from "../chat/shared/client";
 import { useTranslationRouting } from "./useTranslationRouting";
@@ -102,6 +104,10 @@ export function InCall({ call }: { call: ActiveCall }) {
   // In-call chat lives here, at call level: opening or closing the chat view
   // never resets it, and it never touches tracks or the audio session.
   const { chat, state: chatState } = useChat(room as unknown as RoomLike, { isAgent });
+  // Voice notes pause the call mic while they record or play (see chat/voice/callMic).
+  const holdMic = useCallback(() => holdCallMic(localParticipant), [localParticipant]);
+  // Downloaded voice notes live in the cache for the call only.
+  useEffect(() => clearVoiceFiles, []);
 
   useTranslationRouting(lang);
   const captions = useCaptions(lang);
@@ -264,6 +270,7 @@ export function InCall({ call }: { call: ActiveCall }) {
         status={status}
         offline={connection === ConnectionState.Reconnecting}
         remoteVideo={remoteVideo}
+        holdMic={holdMic}
       />
 
       {wrapping && <Wrapping />}

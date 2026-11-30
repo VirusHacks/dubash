@@ -7,7 +7,8 @@ import { memo, useState, type ReactNode } from "react";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from "react-native";
-import { displayFor, linkify, outgoingStatus, type ChatClient, type ChatMessage } from "./shared/client";
+import { displayFor, linkify, outgoingStatus, voiceDisplayFor, type ChatClient, type ChatMessage } from "./shared/client";
+import { VoiceNote } from "./voice/VoiceNote";
 import { Icon } from "../components/Icon";
 import { getLanguage } from "../lib/languages";
 import { colors, fonts, radius, scriptLineHeight, space } from "../theme";
@@ -38,6 +39,117 @@ export const ChatBubble = memo(function ChatBubble({
   startsGroup: boolean;
   endsGroup: boolean;
   /** The next bubble in this group is translated too: it carries the label. */
+  groupTranslated: boolean;
+  chat: ChatClient | null;
+  onCopied: () => void;
+}) {
+  if (m.kind === "voice") return <VoiceBubble m={m} me={me} myLang={myLang} sender={sender} startsGroup={startsGroup} endsGroup={endsGroup} chat={chat} />;
+  return <TextBubble m={m} me={me} myLang={myLang} sender={sender} startsGroup={startsGroup} endsGroup={endsGroup} groupTranslated={groupTranslated} chat={chat} onCopied={onCopied} />;
+});
+
+const VOICE_LINE: Partial<Record<ReturnType<typeof voiceDisplayFor>["state"], string>> = {
+  transcribing: "Listening…",
+  translating: "Translating…",
+  voicing: "Making the translated voice…",
+  silent: "No speech found in this voice note",
+};
+
+function VoiceBubble({ m, me, myLang, sender, startsGroup, endsGroup, chat }: { m: ChatMessage; me: string; myLang: string; sender: string; startsGroup: boolean; endsGroup: boolean; chat: ChatClient | null }) {
+  const mine = m.from === me;
+  const status = mine ? outgoingStatus(m) : null;
+  const shown = voiceDisplayFor(m, me, myLang);
+  const busy = VOICE_LINE[shown.state];
+  return (
+    <View style={[styles.row, mine ? styles.rowOut : styles.rowIn, startsGroup && styles.first]}>
+      {!mine && startsGroup && <Text style={styles.sender}>{sender}</Text>}
+      <View
+        style={[
+          styles.bubble,
+          styles.voiceBubble,
+          mine ? styles.bubbleOut : styles.bubbleIn,
+          !mine && { borderBottomLeftRadius: 6 },
+          mine && { borderBottomRightRadius: 6 },
+          status === "failed" && styles.bubbleFailed,
+        ]}
+      >
+        <VoiceNote m={m} me={me} myLang={myLang} chat={chat} />
+        {m.local?.status === "sending" && <View style={[styles.upload, { width: `${Math.round((m.local.progress ?? 0) * 100)}%` }]} />}
+      </View>
+
+      {busy && (
+        <View style={styles.meta}>
+          {shown.state !== "silent" && <ActivityIndicator size="small" color={colors.onDarkMuted} style={{ transform: [{ scale: 0.7 }] }} />}
+          <Text style={styles.metaText}>{busy}</Text>
+        </View>
+      )}
+      {!mine && shown.state === "translated" && endsGroup && (
+        <View style={styles.meta}>
+          <Icon name="languages" size={13} color={colors.onDarkMuted} />
+          <Text style={styles.metaText}>{`Translated from ${langName(m.lang)} · ${time(m.ts)}`}</Text>
+        </View>
+      )}
+      {!mine && shown.state === "textOnly" && (
+        <View style={styles.meta}>
+          <Icon name="languages" size={13} color={colors.onDarkMuted} />
+          <Text style={styles.metaText}>{`No ${langName(myLang)} voice yet: translated text, original voice`}</Text>
+        </View>
+      )}
+      {!mine && (shown.state === "failed" || shown.state === "speechFailed") && m.id && (
+        <Meta icon="retry" warn onPress={() => chat?.translate(m.id!, myLang)}>
+          {shown.state === "failed" ? "Couldn’t translate · Retry" : "Couldn’t make the translated voice · Retry"}
+        </Meta>
+      )}
+      {!mine && m.voice?.expired && (
+        <View style={styles.meta}>
+          <Text style={styles.metaText}>This recording is no longer available</Text>
+        </View>
+      )}
+      {!mine && endsGroup && (shown.state === "original" || shown.state === "available") && (
+        <View style={styles.meta}>
+          <Text style={styles.metaText}>{time(m.ts)}</Text>
+        </View>
+      )}
+      {mine && status === "failed" && (
+        <View style={styles.meta}>
+          <Meta icon="alert" warn onPress={() => chat?.retry(m.key)}>
+            {`${m.local?.error ?? "Not sent"} · Retry`}
+          </Meta>
+          <Pressable onPress={() => chat?.discard(m.key)} accessibilityRole="button" hitSlop={8}>
+            <Text style={[styles.metaText, { marginTop: 4 }]}>Delete</Text>
+          </Pressable>
+        </View>
+      )}
+      {mine && status !== "failed" && (status === "sending" || endsGroup) && (
+        <View style={styles.meta}>
+          <Text style={styles.metaText}>
+            {status === "sending"
+              ? `Sending…${m.local?.progress ? ` ${Math.round(m.local.progress * 100)}%` : ""}`
+              : `${time(m.ts)} · ${status === "read" ? "Read" : status === "delivered" ? "Delivered" : "Sent"}`}
+          </Text>
+          {(status === "read" || status === "delivered") && <Icon name="checkDouble" size={14} color={status === "read" ? colors.live : colors.onDarkFaint} />}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function TextBubble({
+  m,
+  me,
+  myLang,
+  sender,
+  startsGroup,
+  endsGroup,
+  groupTranslated,
+  chat,
+  onCopied,
+}: {
+  m: ChatMessage;
+  me: string;
+  myLang: string;
+  sender: string;
+  startsGroup: boolean;
+  endsGroup: boolean;
   groupTranslated: boolean;
   chat: ChatClient | null;
   onCopied: () => void;
@@ -128,7 +240,7 @@ export const ChatBubble = memo(function ChatBubble({
       )}
     </View>
   );
-});
+}
 
 function Meta({ icon, children, onPress, warn }: { icon: "languages" | "retry" | "alert"; children: ReactNode; onPress: () => void; warn?: boolean }) {
   const color = warn ? colors.dangerOnDark : colors.onDarkMuted;
@@ -162,6 +274,8 @@ const styles = StyleSheet.create({
   bubbleIn: { backgroundColor: colors.pineRaised, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.pineLine },
   bubbleOut: { backgroundColor: colors.accent },
   bubbleFailed: { backgroundColor: "transparent", borderWidth: 1.5, borderColor: colors.danger },
+  voiceBubble: { paddingLeft: 8, paddingRight: 12, overflow: "hidden" },
+  upload: { position: "absolute", left: 0, bottom: 0, height: 3, backgroundColor: colors.live },
   text: { fontFamily: fonts.medium, fontSize: 16 },
   textIn: { color: colors.onDark },
   textOut: { color: colors.white },

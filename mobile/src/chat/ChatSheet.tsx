@@ -5,7 +5,7 @@
  * call level; this view only renders it.
  */
 import { VideoTrack, type TrackReference } from "@livekit/react-native";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   Animated,
   BackHandler,
@@ -20,7 +20,9 @@ import {
   type NativeSyntheticEvent,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { displayFor, type ChatClient, type ChatMessage, type ChatState } from "./shared/client";
+import { displayFor, voiceDisplayFor, type ChatClient, type ChatMessage, type ChatState } from "./shared/client";
+import { callMicHeld, subscribeCallMic } from "./voice/callMic";
+import { onPlaybackActive } from "./voice/player";
 import { ChatBubble, TypingBubble, time } from "./ChatBubble";
 import { ChatComposer } from "./ChatComposer";
 import { Icon } from "../components/Icon";
@@ -43,6 +45,7 @@ export function ChatSheet({
   status,
   offline,
   remoteVideo,
+  holdMic,
 }: {
   open: boolean;
   onClose: () => void;
@@ -56,7 +59,25 @@ export function ChatSheet({
   offline: boolean;
   /** Their camera, shown as a small floating preview (same track, no new media). */
   remoteVideo?: TrackReference;
+  /** Pause the call mic while a voice note records or plays; returns the release. */
+  holdMic: () => () => void;
 }) {
+  const micHeld = useSyncExternalStore(subscribeCallMic, callMicHeld);
+  // A voice note playing out loud must not leak into the live call.
+  useEffect(() => {
+    let release: (() => void) | null = null;
+    onPlaybackActive((active) => {
+      if (active && !release) release = holdMic();
+      else if (!active && release) {
+        release();
+        release = null;
+      }
+    });
+    return () => {
+      onPlaybackActive(null);
+      release?.();
+    };
+  }, [holdMic]);
   const insets = useSafeAreaInsets();
   const [slide] = useState(() => new Animated.Value(0));
   // Mount on first open, then stay mounted so the scroll position survives.
@@ -115,7 +136,9 @@ export function ChatSheet({
 
   const typing = Object.keys(state.typing).filter((id) => id !== state.me).length > 0;
   // Messages that arrived before a language switch: one quiet offer, not a label on each.
-  const untranslated = state.messages.filter((m) => m.id && displayFor(m, state.me, myLang).state === "available");
+  const untranslated = state.messages.filter(
+    (m) => m.id && (m.kind === "voice" ? voiceDisplayFor(m, state.me, myLang).state : displayFor(m, state.me, myLang).state) === "available",
+  );
   const first = peerName.split(" ")[0];
   const mineLang = myLang === "none" ? "" : langName(myLang);
 
@@ -172,6 +195,12 @@ export function ChatSheet({
             </Text>
           </View>
         )}
+        {micHeld && (
+          <View style={[styles.banner, styles.bannerQuiet]} accessibilityLiveRegion="polite">
+            <Icon name="micOff" size={16} color={colors.onDarkMuted} />
+            <Text style={[styles.bannerText, { color: colors.onDarkMuted }]}>Your call mic is paused while the voice note plays or records.</Text>
+          </View>
+        )}
 
         <FlatList
           ref={listRef}
@@ -189,9 +218,9 @@ export function ChatSheet({
               <View style={styles.emptyIcon}>
                 <Icon name="chat" size={26} color={colors.live} />
               </View>
-              <Text style={styles.emptyTitle}>Type in {mineLang || "your language"}</Text>
+              <Text style={styles.emptyTitle}>Type or speak in {mineLang || "your language"}</Text>
               <Text style={styles.emptyBody}>
-                Each message is translated for {first} as you send it. You can always see the original.
+                Each message and voice note is translated for {first} as you send it. You can always see or hear the original.
               </Text>
             </View>
           }
@@ -258,7 +287,7 @@ export function ChatSheet({
         )}
 
         <View style={{ paddingBottom: insets.bottom }}>
-          <ChatComposer chat={chat} placeholder={mineLang ? `Message in ${mineLang}` : "Message"} />
+          <ChatComposer chat={chat} placeholder={mineLang ? `Message in ${mineLang}` : "Message"} holdMic={holdMic} />
         </View>
       </KeyboardAvoidingView>
     </Animated.View>
@@ -278,6 +307,7 @@ const styles = StyleSheet.create({
   peerName: { color: colors.onDark, fontFamily: fonts.bold, fontSize: 16, lineHeight: 21 },
   peerLang: { color: colors.onDarkMuted, fontFamily: fonts.medium, fontSize: 13, lineHeight: 18 },
   banner: { flexDirection: "row", alignItems: "center", gap: space[2], marginHorizontal: space[3], marginTop: space[3], padding: space[3], borderRadius: radius.md, backgroundColor: colors.warningOnDarkSoft },
+  bannerQuiet: { backgroundColor: colors.pineRaised },
   bannerText: { flex: 1, color: colors.warningOnDark, fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18 },
   list: { paddingHorizontal: space[3], paddingTop: space[2], paddingBottom: space[3] },
   stamp: { alignSelf: "center", marginTop: space[4], marginBottom: space[1], color: colors.onDarkFaint, fontFamily: fonts.semibold, fontSize: 12 },

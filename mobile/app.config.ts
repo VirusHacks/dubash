@@ -82,6 +82,7 @@ const config: ExpoConfig = {
         ]
       : []),
     "./plugins/withReleaseSigning",
+    ["expo-audio", { microphonePermission: "Dubash uses the microphone so the other person can hear you, in their language." }],
   ],
   extra: { googleWebClientId: googleWebClientId() },
   experiments: { typedRoutes: false },
