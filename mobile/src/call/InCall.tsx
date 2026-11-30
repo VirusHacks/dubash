@@ -4,11 +4,12 @@ import {
   useLocalParticipant,
   useRemoteParticipants,
   useRoomContext,
+  useConnectionState,
   useTracks,
   VideoTrack,
 } from "@livekit/react-native";
 import * as Calls from "expo-callkit-telecom";
-import { ParticipantKind, Track } from "livekit-client";
+import { ConnectionState, ParticipantKind, Track } from "livekit-client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { LanguageList } from "../components/LanguageList";
@@ -32,10 +33,14 @@ export function InCall({ call }: { call: ActiveCall }) {
   useTranslationRouting(lang);
   const captions = useCaptions(lang);
 
-  // Keep our language attribute current (also set in the token for the agent's first look).
+  // The token already carries our language; only push a change, and only once
+  // connected (LiveKit rejects signal requests before that).
+  const connection = useConnectionState();
   useEffect(() => {
+    if (connection !== ConnectionState.Connected) return;
+    if (localParticipant.attributes?.lang === lang) return;
     localParticipant.setAttributes({ lang }).catch(() => {});
-  }, [localParticipant, lang]);
+  }, [connection, localParticipant, lang]);
 
   // Peer presence drives "connected" and "they hung up".
   const peerParticipant = useRemoteParticipants().find(
