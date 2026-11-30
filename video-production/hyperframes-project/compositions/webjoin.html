@@ -1,0 +1,33 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; color: #F7F7F2; font-family: Outfit, sans-serif; }
+    .wj-win { position: absolute; top: 170px; width: 820px; height: 760px; border-radius: 22px; overflow: hidden; background: #F7F7F2; box-shadow: 0 50px 140px rgba(0,0,0,.6); opacity: 0; }
+    #wj-a { left: 550px; } #wj-b { left: 970px; background: #0D1C18; }
+    .wj-bar { height: 46px; background: #E9ECE7; display: flex; align-items: center; padding: 0 16px; gap: 8px; font-size: 18px; color: #4A554F; }
+    .wj-bar span { width: 12px; height: 12px; border-radius: 6px; background: #C9CFC8; }
+    .wj-view { position: relative; width: 820px; height: 714px; overflow: hidden; }
+    /* Meenakshi's join form only (right half of the page), no marketing image */
+    #wj-va { position: absolute; left: -440px; top: -60px; width: 1440px; height: 900px; }
+    /* Aarav's call settings with the engine list */
+    #wj-vb { position: absolute; left: -310px; top: -90px; width: 1440px; height: 900px; }
+    .wj-l { position: absolute; top: 96px; font-size: 28px; font-weight: 500; opacity: 0; }
+    .wj-l b { color: #C8E6A3; font-weight: 600; }
+    #wj-la { left: 550px; } #wj-lb { left: 970px; }
+  </style>
+  <div id="root" data-composition-id="webjoin" data-width="1920" data-height="1080">
+    <div class="wj-l" id="wj-la"><b>Meenakshi</b> opens the link · no app · picks தமிழ்</div>
+    <div class="wj-l" id="wj-lb"><b>Aarav</b> sets the call's engine to <b>Sarvam</b></div>
+    <div class="wj-win" id="wj-a"><div class="wj-bar"><span></span><span></span><span></span>&nbsp; d1vw26x9q7xvj1.cloudfront.net/call?room=…</div><div class="wj-view"><video id="wj-va" class="clip" src="assets/meena_s.mp4" data-start="0" data-duration="8" data-media-start="11.5" data-track-index="1" muted playsinline></video></div></div>
+    <div class="wj-win" id="wj-b"><div class="wj-bar"><span></span><span></span><span></span>&nbsp; Aarav · in the call</div><div class="wj-view"><video id="wj-vb" class="clip" src="assets/aarav_s.mp4" data-start="0" data-duration="8" data-media-start="20.0" data-track-index="2" muted playsinline></video></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#wj-a", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0);
+    tl.fromTo("#wj-la", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.2);
+    tl.fromTo("#wj-b", { opacity: 0 }, { opacity: 0, duration: 0.01 }, 0);
+    tl.fromTo("#wj-lb", { opacity: 0 }, { opacity: 0, duration: 0.01 }, 0);
+    tl.to("#wj-a", { scale: 1.04, duration: 7, ease: "sine.inOut" }, 0.6);
+    tl.to(["#wj-a", "#wj-b", "#wj-la", "#wj-lb"], { opacity: 0, scale: 0.96, duration: 0.4, ease: "power2.in" }, 7.6);
+    window.__timelines["webjoin"] = tl;
+  </script>
+</template>

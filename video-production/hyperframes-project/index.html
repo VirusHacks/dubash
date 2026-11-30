@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0D1C18; }
+      #root { position: relative; width: 100%; height: 100%; font-family: Outfit, sans-serif; }
+      #bg { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 10%, #17302A 0%, #0D1C18 60%, #08130F 100%); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="180" data-width="1920" data-height="1080">
+      <div id="bg"></div>
+      <div id="problem" data-composition-id="problem" data-composition-src="compositions/problem.html" data-start="0" data-duration="20" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="title" data-composition-id="title" data-composition-src="compositions/title.html" data-start="20" data-duration="4.3" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="android" data-composition-id="android" data-composition-src="compositions/android.html" data-start="24.3" data-duration="38" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="webjoin" data-composition-id="webjoin" data-composition-src="compositions/webjoin.html" data-start="62.3" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="exchange" data-composition-id="exchange" data-composition-src="compositions/exchange.html" data-start="70.3" data-duration="47" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <!-- MESSAGING (126-142 s): real in-call chat captured live (local build + production translator). -->
+      <div id="chat" data-composition-id="chat" data-composition-src="compositions/chat.html" data-start="117.3" data-duration="16" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="arch" data-composition-id="arch" data-composition-src="compositions/arch3.html" data-start="133.3" data-duration="41.7" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="closing" data-composition-id="closing" data-composition-src="compositions/closing.html" data-start="175" data-duration="5" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <audio id="narration" class="clip" src="assets/narration.wav" data-start="0" data-duration="180" data-track-index="5" data-volume="1"></audio>
+      <audio id="callaudio" class="clip" src="assets/call.wav" data-start="0" data-duration="180" data-track-index="6" data-volume="1"></audio>
+      <audio id="music" class="clip" src="assets/music.wav" data-start="0" data-duration="180" data-track-index="7" data-volume="1"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

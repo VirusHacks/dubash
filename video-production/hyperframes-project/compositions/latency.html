@@ -1,0 +1,42 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; color: #F7F7F2; font-family: Outfit, sans-serif; }
+    #l-win { position: absolute; left: 70px; top: 130px; width: 1100px; height: 688px; border-radius: 20px; overflow: hidden; box-shadow: 0 40px 110px rgba(0,0,0,.6); }
+    #l-zoom { position: absolute; inset: 0; }
+    #l-v { position: absolute; inset: 0; width: 1100px; height: 688px; object-fit: cover; }
+    #l-cap { position: absolute; left: 70px; top: 845px; font-size: 24px; color: rgba(247,247,242,.6); opacity: 0; }
+    #l-card { position: absolute; left: 1240px; top: 170px; width: 610px; padding: 46px 48px; border-radius: 30px; background: rgba(23,48,42,.92); border: 1px solid #24413A; opacity: 0; }
+    .l-k { font-size: 21px; letter-spacing: .14em; text-transform: uppercase; color: #C8E6A3; font-weight: 600; }
+    #l-num { font-size: 104px; font-weight: 700; letter-spacing: -0.03em; margin-top: 14px; }
+    #l-num small { font-size: 46px; font-weight: 500; color: rgba(247,247,242,.7); }
+    .l-d { font-size: 26px; color: rgba(247,247,242,.78); margin-top: 8px; line-height: 1.35; }
+    .l-hr { height: 1px; background: #24413A; margin: 28px 0; }
+    .l-row { display: flex; justify-content: space-between; font-size: 24px; color: rgba(247,247,242,.8); margin-top: 12px; }
+    .l-row b { color: #F7F7F2; font-weight: 600; }
+    #l-note { font-size: 22px; color: rgba(247,247,242,.6); margin-top: 26px; line-height: 1.4; }
+  </style>
+  <div id="root" data-composition-id="latency" data-width="1920" data-height="1080">
+    <div id="l-win"><div id="l-zoom"><video id="l-v" class="clip" src="assets/aarav_screen.mp4" data-start="0" data-duration="12" data-media-start="77.6" data-track-index="1" muted playsinline></video></div></div>
+    <div id="l-cap">Aarav's live captions at the end of the call, as the app showed them</div>
+    <div id="l-card">
+      <div class="l-k">Measured on this call</div>
+      <div id="l-num">2.4–4.1<small> s</small></div>
+      <div class="l-d">from the moment someone starts speaking to the first translated audio</div>
+      <div class="l-hr"></div>
+      <div class="l-row"><span>English → Tamil</span><b>3.8 s · 4.1 s</b></div>
+      <div class="l-row"><span>Tamil → English</span><b>2.4 s · 3.1 s</b></div>
+      <div class="l-row"><span>Engine</span><b>Gemini Live (streaming)</b></div>
+      <div id="l-note">4 utterances in one call, 30 Nov 2026, timed on the recorded room tracks (−38 dB onset). Bhashini and Sarvam translate one sentence at a time, after a short pause.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#l-win", { opacity: 0, x: -60, scale: 0.95 }, { opacity: 1, x: 0, scale: 1, duration: 0.7, ease: "power3.out" }, 0);
+    tl.fromTo("#l-zoom", { scale: 1, x: 0, y: 0 }, { scale: 1.7, x: -640, y: 290, duration: 2.2, ease: "power2.inOut" }, 1.0);
+    tl.fromTo("#l-cap", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.4);
+    tl.fromTo("#l-card", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.8, ease: "power3.out" }, 4.2);
+    tl.fromTo("#l-num", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6 }, 4.6);
+    tl.to("#root", { opacity: 0, duration: 0.45, ease: "power2.in" }, 11.5);
+    window.__timelines["latency"] = tl;
+  </script>
+</template>

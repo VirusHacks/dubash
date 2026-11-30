@@ -1,0 +1,95 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; color: #F7F7F2; font-family: Outfit, sans-serif; }
+    .x-win { position: absolute; top: 120px; width: 900px; height: 563px; border-radius: 18px; overflow: hidden; background: #0D1C18; box-shadow: 0 30px 90px rgba(0,0,0,.55); outline: 3px solid rgba(200,230,163,0); }
+    #x-wa { left: 40px; } #x-wb { left: 980px; }
+    .x-v { position: absolute; inset: 0; width: 900px; height: 563px; object-fit: cover; }
+    .x-lab { position: absolute; top: 62px; font-size: 25px; font-weight: 500; color: rgba(247,247,242,.8); }
+    .x-lab b { color: #F7F7F2; font-weight: 600; }
+    #x-la { left: 44px; } #x-lb { left: 984px; }
+    .x-st { position: absolute; top: 60px; font-size: 23px; font-weight: 600; padding: 4px 16px; border-radius: 18px; opacity: 0; }
+    .x-spk { background: #F7F7F2; color: #142A24; }
+    .x-hear { background: #C8E6A3; color: #142A24; }
+    #x-real { position: absolute; left: 0; right: 0; top: 16px; text-align: center; font-size: 21px; letter-spacing: .12em; text-transform: uppercase; color: #C8E6A3; opacity: 0; }
+    #x-real i { display: inline-block; width: 12px; height: 12px; border-radius: 6px; background: #E05A5A; margin-right: 10px; }
+    #x-wave { position: absolute; top: 696px; left: 0; width: 220px; height: 56px; display: flex; gap: 6px; align-items: center; justify-content: center; opacity: 0; }
+    .x-b { width: 7px; border-radius: 4px; background: #C8E6A3; height: 12px; }
+    .x-word { position: absolute; top: 694px; font-size: 40px; font-weight: 600; color: #C8E6A3; opacity: 0; width: 300px; text-align: center; }
+    .x-sub { position: absolute; top: 770px; width: 900px; opacity: 0; }
+    .x-sub.l { left: 40px; } .x-sub.r { left: 980px; }
+    .x-who { font-size: 22px; letter-spacing: .08em; text-transform: uppercase; color: rgba(247,247,242,.6); margin-bottom: 10px; }
+    .x-who b { color: #C8E6A3; font-weight: 600; }
+    .x-txt { font-size: 34px; line-height: 1.32; font-weight: 500; }
+    .x-gl { font-size: 23px; color: rgba(247,247,242,.6); margin-top: 10px; font-style: italic; }
+    #x-eng { position: absolute; left: 0; right: 0; top: 994px; text-align: center; font-size: 24px; color: #ECC98A; opacity: 0; }
+    #x-foot { position: absolute; left: 0; right: 0; top: 1036px; text-align: center; font-size: 21px; color: rgba(247,247,242,.55); opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="exchange" data-width="1920" data-height="1080">
+    <div id="x-real"><i></i>Live call on the website · Gemini Live engine · translated audio recorded from the room, real timing</div>
+    <div class="x-lab" id="x-la"><b>Aarav's screen</b> · speaks and hears English</div>
+    <div class="x-lab" id="x-lb"><b>Meenakshi's screen</b> · speaks and hears தமிழ்</div>
+    <div class="x-st x-spk" id="x-sa" style="left:690px">Speaking</div>
+    <div class="x-st x-hear" id="x-ha" style="left:620px">Hearing Dubash</div>
+    <div class="x-st x-spk" id="x-sb" style="left:1630px">Speaking</div>
+    <div class="x-st x-hear" id="x-hb" style="left:1560px">Hearing Dubash</div>
+    <div class="x-win" id="x-wa"><video id="x-va" class="clip x-v" src="assets/aarav_g.mp4" data-start="0" data-duration="47" data-media-start="32.76" data-track-index="1" muted playsinline></video></div>
+    <div class="x-win" id="x-wb"><video id="x-vb" class="clip x-v" src="assets/meena_g.mp4" data-start="0" data-duration="47" data-media-start="32.76" data-track-index="2" muted playsinline></video></div>
+    <div id="x-wave"></div>
+    <div class="x-word" id="x-wta" style="left:1280px">தமிழ்</div>
+    <div class="x-word" id="x-wen" style="left:340px">English</div>
+    <div class="x-sub l" id="x-s1"><div class="x-who"><b>Aarav says</b> · English</div><div class="x-txt">“Hello Meenakshi aunty. Before I move in, can we talk about the deposit?”</div></div>
+    <div class="x-sub r" id="x-s2"><div class="x-who"><b>Meenakshi hears</b> · Tamil, from Gemini Live via Dubash</div><div class="x-txt">ஹலோ மீனாட்சி ஆன்ட்டி, நான் உள்ள போறதுக்கு முன்னாடி, டெபாசிட் பத்தி பேசலாமா?</div><div class="x-gl">≈ “Hello, Meenakshi aunty, before I move in, can we talk about the deposit?” (editor's gloss)</div></div>
+    <div class="x-sub r" id="x-s3"><div class="x-who"><b>Meenakshi says</b> · Tamil</div><div class="x-txt">வணக்கம் ஆரவ். டெபாசிட் இரண்டு மாத வாடகை. அதாவது முப்பதாயிரம் ரூபாய்.</div><div class="x-gl">≈ “Hello Aarav. The deposit is two months' rent, that is ₹30,000.” (editor's gloss)</div></div>
+    <div class="x-sub l" id="x-s4"><div class="x-who"><b>Aarav hears</b> · English, from Gemini Live via Dubash</div><div class="x-txt">“One hand, there's a deposit of two months. That means 30,000 rupees.”</div></div>
+    <div class="x-sub l" id="x-s5"><div class="x-who"><b>Aarav says</b> · English</div><div class="x-txt">“That works for me. Can I move in on the first of December?”</div></div>
+    <div class="x-sub r" id="x-s6"><div class="x-who"><b>Meenakshi hears</b> · Tamil, from Gemini Live via Dubash</div><div class="x-txt">அது எனக்கு ஓகே. நான் ஒன்னாம் தேதி உள்ள வரலாமா?</div><div class="x-gl">≈ “That's OK for me. Can I come in on the first?” (editor's gloss)</div></div>
+    <div class="x-sub r" id="x-s7"><div class="x-who"><b>Meenakshi says</b> · Tamil</div><div class="x-txt">சரி, டிசம்பர் ஒன்றாம் தேதி வாருங்கள். நான் சாவியை தருகிறேன்.</div><div class="x-gl">≈ “OK, come on the first of December. I'll give you the keys.” (editor's gloss)</div></div>
+    <div class="x-sub l" id="x-s8"><div class="x-who"><b>Aarav hears</b> · English, from Gemini Live via Dubash</div><div class="x-txt">“Okay. On December 1st, I'll hand over the key.”</div></div>
+    <div id="x-eng">Gemini Live translates while the person is still speaking · translated voice starts 2.6–3.9 s after they begin (measured on this call)</div>
+    <div id="x-foot">Speaker voices: synthesized stand-ins (Sarvam Bulbul) · camera feeds: stand-in images · what each person hears after “Hearing Dubash” is the product's real output, unedited</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const wave = document.querySelector("#x-wave");
+    for (let i = 0; i < 22; i++) { const b = document.createElement("div"); b.className = "x-b"; wave.appendChild(b); }
+    const bars = gsap.utils.toArray("#x-wave .x-b");
+    tl.fromTo(["#x-wa", "#x-wb"], { opacity: 0, y: 40, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "power3.out", stagger: 0.12 }, 0);
+    tl.fromTo(["#x-la", "#x-lb", "#x-real", "#x-foot", "#x-eng"], { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.3);
+    const subs = [["#x-s1", 0.7, 5.6], ["#x-s2", 4.4, 10.2], ["#x-s3", 14.2, 19.0], ["#x-s4", 16.8, 23.4], ["#x-s5", 25.7, 30.0], ["#x-s6", 29.7, 34.5], ["#x-s7", 39.0, 43.5], ["#x-s8", 41.8, 46.6]];
+    subs.forEach(([s, a, b]) => {
+      tl.fromTo(s, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, a);
+      tl.to(s, { opacity: 0, duration: 0.3 }, b - 0.3);
+    });
+    // [speaker chip, listener chip, listener window, speech start, speech end, tx start, tx end, from x, to x, script word]
+    const turns = [
+      ["#x-sa", "#x-hb", "#x-wb", 0.86, 5.48, 4.44, 9.17, 380, 1320, "#x-wta"],
+      ["#x-sb", "#x-ha", "#x-wa", 14.36, 18.66, 16.91, 22.80, 1320, 380, "#x-wen"],
+      ["#x-sa", "#x-hb", "#x-wb", 25.90, 29.58, 29.82, 32.85, 380, 1320, "#x-wta"],
+      ["#x-sb", "#x-ha", "#x-wa", 39.21, 43.16, 41.94, 45.99, 1320, 380, "#x-wen"],
+    ];
+    turns.forEach(([spk, hear, win, s0, s1, t0, t1, fx, tx, word]) => {
+      tl.fromTo(spk, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.25 }, s0);
+      tl.to(spk, { opacity: 0, duration: 0.25 }, s1);
+      tl.fromTo(hear, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.25 }, t0);
+      tl.to(hear, { opacity: 0, duration: 0.25 }, t1);
+      tl.to(win, { outlineColor: "rgba(200,230,163,0.95)", scale: 1.025, duration: 0.35, ease: "power2.out" }, t0);
+      tl.to(win, { outlineColor: "rgba(200,230,163,0)", scale: 1, duration: 0.45, ease: "power2.inOut" }, t1);
+      // signature: the spoken waveform travels to the listener and becomes their script
+      tl.fromTo("#x-wave", { x: fx, opacity: 0 }, { x: fx, opacity: 1, duration: 0.3 }, s0 + 0.05);
+      tl.to("#x-wave", { x: tx, duration: Math.max(t0 - s0 - 0.6, 1.2), ease: "power1.inOut" }, s0 + 0.35);
+      tl.to("#x-wave", { opacity: 0, scale: 0.6, duration: 0.3 }, t0 - 0.2);
+      tl.set("#x-wave", { scale: 1 }, t0 + 0.2);
+      tl.fromTo(word, { opacity: 0, scale: 0.7, filter: "blur(6px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.4, ease: "back.out(1.8)" }, t0 - 0.15);
+      tl.to(word, { opacity: 0, duration: 0.35 }, t1 - 0.2);
+      bars.forEach((b, i) => {
+        const n = Math.max(2, Math.round((t0 - s0) / 0.3));
+        for (let k = 0; k < n; k++) {
+          const h = 10 + 40 * Math.abs(Math.sin(i * 1.7 + k * 2.3 + s0));
+          tl.to(b, { height: h, duration: 0.3, ease: "sine.inOut" }, s0 + k * 0.3);
+        }
+      });
+    });
+    tl.to("#root", { opacity: 0, duration: 0.4 }, 46.6);
+    window.__timelines["exchange"] = tl;
+  </script>
+</template>

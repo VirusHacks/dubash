@@ -1,0 +1,15 @@
+# large intermediates
+captures/web/*/aarav/
+captures/web/*/meena/
+assets/*.y4m
+hyperframes-project/.hyperframes/
+hyperframes-project/renders/
+render.log
+# large media (kept locally; the final video is on YouTube)
+hyperframes-project/assets/*.mp4
+hyperframes-project/assets/*.wav
+hyperframes-project/assets/*.webp
+hyperframes-project/assets/arch_*.jpg
+hyperframes-project/node_modules/
+audio/
+captures/

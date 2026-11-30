@@ -1,0 +1,103 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; color: #142A24; font-family: Outfit, sans-serif; background: #F7F7F2; }
+    #r-k { position: absolute; left: 90px; top: 56px; font-size: 24px; letter-spacing: .14em; text-transform: uppercase; color: #237A61; font-weight: 700; opacity: 0; }
+    #r-h { position: absolute; left: 90px; top: 92px; font-size: 54px; font-weight: 700; letter-spacing: -0.02em; opacity: 0; }
+    #r-leg { position: absolute; left: 90px; top: 178px; display: flex; gap: 40px; font-size: 21px; color: #59645E; opacity: 0; }
+    #r-leg i { display: inline-block; width: 40px; height: 0; border-top: 4px solid #59645E; margin-right: 10px; vertical-align: middle; }
+    #r-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+    .r-img { position: absolute; opacity: 0; object-fit: contain; mix-blend-mode: multiply; }
+    #i-a { left: 70px; top: 250px; width: 230px; height: 260px; } #i-b { left: 70px; top: 600px; width: 230px; height: 260px; }
+    #i-sfu { left: 470px; top: 380px; width: 300px; height: 260px; } #i-wk { left: 900px; top: 380px; width: 300px; height: 260px; }
+    .r-l { position: absolute; opacity: 0; }
+    .r-l .t { font-size: 27px; font-weight: 700; } .r-l .s { font-size: 19px; color: #59645E; margin-top: 4px; line-height: 1.3; }
+    #l-a { left: 70px; top: 505px; } #l-b { left: 70px; top: 860px; }
+    #l-sfu { left: 470px; top: 650px; width: 320px; text-align: center; } #l-wk { left: 870px; top: 250px; width: 360px; text-align: center; }
+    #r-eng { position: absolute; left: 1310px; top: 240px; width: 540px; height: 560px; border: 2.5px dashed #9DB3A4; border-radius: 26px; opacity: 0; }
+    #r-eng .k { position: absolute; left: 26px; top: 18px; font-size: 19px; letter-spacing: .12em; color: #237A61; font-weight: 700; }
+    .r-e { position: absolute; left: 24px; width: 490px; height: 150px; opacity: 0; }
+    .r-e img { position: absolute; left: 0; top: 0; width: 160px; height: 150px; object-fit: contain; mix-blend-mode: multiply; }
+    .r-e .t { position: absolute; left: 175px; top: 22px; font-size: 27px; font-weight: 700; }
+    .r-e .s { position: absolute; left: 175px; top: 60px; width: 310px; font-size: 18px; color: #59645E; line-height: 1.3; }
+    .r-e .pill { display: inline-block; margin-top: 6px; font-size: 15px; padding: 2px 10px; border-radius: 10px; background: #E2EEE7; color: #237A61; font-weight: 700; }
+    #e-sv { top: 58px; } #e-bh { top: 220px; } #e-gm { top: 385px; }
+    .bh-ic { position: absolute; left: 30px; top: 25px; width: 100px; height: 100px; border-radius: 26px; background: #E2EEE7; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 700; color: #237A61; }
+    .r-card { position: absolute; top: 880px; height: 150px; border-radius: 24px; background: #FFFFFF; border: 1.5px solid #DDE3DB; padding: 24px 30px; opacity: 0; box-shadow: 0 16px 40px rgba(20,42,36,.08); }
+    .r-card .t { font-size: 26px; font-weight: 700; } .r-card .s { font-size: 20px; color: #59645E; margin-top: 6px; line-height: 1.35; }
+    #c-fb { left: 430px; width: 560px; } #c-aws { left: 1030px; width: 820px; }
+    .r-tag { position: absolute; font-size: 19px; color: #237A61; font-weight: 600; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="arch" data-width="1920" data-height="1080">
+    <div id="r-k">How Dubash works</div>
+    <div id="r-h">Keep video live. Translate audio independently.</div>
+    <div id="r-leg"><span><i style="border-top-style:dashed"></i>Video (no AI)</span><span><i></i>Original mic audio</span><span><i style="border-color:#237A61"></i>Translated audio</span></div>
+    <svg id="r-svg" viewBox="0 0 1920 1080">
+      <path id="q-va" d="M300 360 L 480 470" fill="none" stroke="#8A948E" stroke-width="3.5" stroke-dasharray="12 10" />
+      <path id="q-vb" d="M300 760 L 480 560" fill="none" stroke="#8A948E" stroke-width="3.5" stroke-dasharray="12 10" />
+      <path id="q-ma" d="M300 390 L 480 495" fill="none" stroke="#59645E" stroke-width="3.5" />
+      <path id="q-mb" d="M300 730 L 480 535" fill="none" stroke="#59645E" stroke-width="3.5" />
+      <path id="q-ta" d="M480 520 L 300 420" fill="none" stroke="#237A61" stroke-width="5" />
+      <path id="q-tb" d="M480 510 L 300 700" fill="none" stroke="#237A61" stroke-width="5" />
+      <path id="q-sw" d="M770 485 L 900 485" fill="none" stroke="#59645E" stroke-width="3.5" />
+      <path id="q-ws" d="M900 535 L 770 535" fill="none" stroke="#237A61" stroke-width="5" />
+      <path id="q-we" d="M1200 490 L 1310 490" fill="none" stroke="#59645E" stroke-width="3.5" />
+      <path id="q-ew" d="M1310 530 L 1200 530" fill="none" stroke="#237A61" stroke-width="5" />
+      <path id="q-fb" d="M200 870 C 260 960, 360 960, 430 955" fill="none" stroke="#ECC98A" stroke-width="3" stroke-dasharray="6 8" />
+      <circle id="q-d1" r="7" fill="#59645E" opacity="0" /><circle id="q-d2" r="7" fill="#59645E" opacity="0" />
+      <circle id="q-d3" r="8" fill="#237A61" opacity="0" /><circle id="q-d4" r="8" fill="#237A61" opacity="0" />
+    </svg>
+    <img class="r-img" id="i-a" src="assets/arch_phoneA.jpg" alt="" />
+    <img class="r-img" id="i-b" src="assets/arch_phoneB.jpg" alt="" />
+    <div class="r-l" id="l-a"><div class="t">Aarav</div><div class="s">English · Android app</div></div>
+    <div class="r-l" id="l-b"><div class="t">Meenakshi</div><div class="s">Tamil · any browser, no install</div></div>
+    <img class="r-img" id="i-sfu" src="assets/arch_sfu.jpg" alt="" />
+    <div class="r-l" id="l-sfu"><div class="t">LiveKit SFU · WebRTC</div><div class="s">forwards video directly · isolates each mic track</div></div>
+    <img class="r-img" id="i-wk" src="assets/arch_worker.jpg" alt="" />
+    <div class="r-l" id="l-wk"><div class="t">Python translation worker</div><div class="s">one isolated session per direction<br />A → B and B → A · captions out</div></div>
+    <div class="r-tag" id="t-mic" style="left:785px;top:448px">mic tracks</div>
+    <div class="r-tag" id="t-tx" style="left:790px;top:548px">translated</div>
+    <div id="r-eng"><div class="k">ENGINES · ONE PER SESSION</div>
+      <div class="r-e" id="e-sv"><img src="assets/arch_sarvam.jpg" alt="" /><div class="t">Sarvam</div><div class="s">Saaras STT › Translate › Bulbul voice<br /><span class="pill">Indian languages</span></div></div>
+      <div class="r-e" id="e-bh"><div class="bh-ic">भा</div><div class="t">Bhashini</div><div class="s">ASR › NMT › TTS · Govt. of India<br /><span class="pill">Indian languages</span></div></div>
+      <div class="r-e" id="e-gm"><img src="assets/arch_gemini.jpg" alt="" /><div class="t">Gemini Live</div><div class="s">continuous speech in › translated speech out<br /><span class="pill">foreign languages</span></div></div>
+    </div>
+    <div class="r-card" id="c-fb"><div class="t">Firebase</div><div class="s">phone and Google sign-in · push that rings the other phone</div></div>
+    <div class="r-card" id="c-aws"><div class="t">AWS · Mumbai</div><div class="s">CloudFront + S3 for the website · Lambda + DynamoDB call API (contacts, ringing, room tokens) · SSM secrets</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const len = (id) => document.querySelector(id).getTotalLength();
+    const hide = (id) => tl.fromTo(id, { strokeDasharray: len(id), strokeDashoffset: len(id) }, { strokeDashoffset: len(id), duration: 0.01 }, 0);
+    const draw = (id, at, d) => tl.fromTo(id, { strokeDasharray: len(id), strokeDashoffset: len(id) }, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, at);
+    const pop = (id, at) => tl.fromTo(id, { opacity: 0, scale: 0.85, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: "back.out(1.4)" }, at);
+    const fade = (id, at) => tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.5 }, at);
+    const flow = (dot, paths, at, end) => {
+      const el = document.querySelector(dot); const ps = paths.map((p) => document.querySelector(p));
+      const tot = ps.reduce((a, p) => a + p.getTotalLength(), 0); const pr = { v: 0 }; const n = Math.floor((end - at) / 1.8);
+      tl.set(dot, { opacity: 1 }, at);
+      tl.to(pr, { v: n, duration: n * 1.8, ease: "none", onUpdate: () => {
+        let d = (pr.v % 1) * tot;
+        for (const p of ps) { const l = p.getTotalLength(); if (d <= l) { const pt = p.getPointAtLength(d); el.setAttribute("cx", pt.x); el.setAttribute("cy", pt.y); return; } d -= l; }
+      } }, at);
+      tl.to(dot, { opacity: 0, duration: 0.2 }, end);
+    };
+    ["#q-ma","#q-mb","#q-ta","#q-tb","#q-sw","#q-ws","#q-we","#q-ew"].forEach(hide);
+    tl.fromTo(["#q-va","#q-vb","#q-fb"], { opacity: 0 }, { opacity: 0, duration: 0.01 }, 0);
+    tl.fromTo("#root", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0);
+    fade("#r-k", 0.2); tl.fromTo("#r-h", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6 }, 0.4); fade("#r-leg", 0.9);
+    pop("#i-a", 1.2); pop("#i-b", 1.4); fade("#l-a", 1.6); fade("#l-b", 1.7);
+    pop("#i-sfu", 2.0); fade("#l-sfu", 2.4);
+    tl.fromTo(["#q-va", "#q-vb"], { opacity: 0 }, { opacity: 1, duration: 0.8 }, 2.6);
+    draw("#q-ma", 5.0, 0.6); draw("#q-mb", 5.2, 0.6);
+    pop("#i-wk", 5.6); fade("#l-wk", 6.0); draw("#q-sw", 6.4, 0.5); fade("#t-mic", 6.6);
+    flow("#q-d1", ["#q-ma", "#q-sw"], 6.9, 26.5); flow("#q-d2", ["#q-mb", "#q-sw"], 7.8, 26.5);
+    fade("#r-eng", 10.6); draw("#q-we", 10.8, 0.4);
+    pop("#e-sv", 11.0); pop("#e-bh", 11.8); pop("#e-gm", 12.6);
+    draw("#q-ew", 14.0, 0.4); draw("#q-ws", 14.3, 0.4); draw("#q-ta", 14.6, 0.5); draw("#q-tb", 14.8, 0.5); fade("#t-tx", 14.8);
+    flow("#q-d3", ["#q-ws", "#q-ta"], 15.2, 26.5); flow("#q-d4", ["#q-ws", "#q-tb"], 16.1, 26.5);
+    pop("#c-fb", 16.6); tl.fromTo("#q-fb", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 17.0);
+    pop("#c-aws", 19.4);
+    tl.to("#root", { opacity: 0, duration: 0.45, ease: "power2.in" }, 26.5);
+    window.__timelines["arch"] = tl;
+  </script>
+</template>

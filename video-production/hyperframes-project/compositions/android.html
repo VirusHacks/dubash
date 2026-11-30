@@ -1,0 +1,41 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; color: #F7F7F2; font-family: Outfit, sans-serif; perspective: 2200px; }
+    #an-phone { position: absolute; left: 1090px; top: 46px; width: 452px; height: 988px; border-radius: 62px; background: #050B09; padding: 14px; box-shadow: 0 60px 140px rgba(0,0,0,.6), 0 0 0 2px #2A3F38 inset; }
+    #an-scr { position: relative; width: 424px; height: 960px; border-radius: 50px; overflow: hidden; background: #142A24; }
+    #an-v { position: absolute; left: 0; top: -12px; width: 424px; height: 942px; object-fit: cover; }
+    #an-badge { position: absolute; left: 170px; top: 120px; padding: 12px 22px; border-radius: 30px; background: rgba(200,230,163,.14); border: 1px solid rgba(200,230,163,.4); font-size: 25px; font-weight: 500; opacity: 0; }
+    #an-badge b { color: #C8E6A3; }
+    #an-apk { position: absolute; left: 170px; top: 195px; font-size: 22px; color: rgba(247,247,242,.62); opacity: 0; }
+    .an-s { position: absolute; left: 170px; top: 330px; width: 820px; opacity: 0; }
+    .an-k { font-size: 24px; letter-spacing: .14em; text-transform: uppercase; color: #C8E6A3; font-weight: 600; }
+    .an-h { font-size: 62px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; margin-top: 16px; }
+    .an-d { font-size: 30px; color: rgba(247,247,242,.74); margin-top: 20px; line-height: 1.35; }
+    #an-rec { position: absolute; left: 1120px; top: 1040px; font-size: 20px; color: rgba(247,247,242,.6); opacity: 0; }
+    #an-rec i { display: inline-block; width: 10px; height: 10px; border-radius: 5px; background: #E05A5A; margin-right: 8px; }
+  </style>
+  <div id="root" data-composition-id="android" data-width="1920" data-height="1080">
+    <div id="an-badge"><b>Real app</b> · the signed Android APK, running on Android</div>
+    <div id="an-apk">Dubash-0.1.0.apk · release build · screen recorded on Android 16 (emulator)</div>
+    <div class="an-s" id="an-1"><div class="an-k">Install and sign in</div><div class="an-h">Sign in with your phone number.</div><div class="an-d">Firebase sends and verifies the code. No forms, no passwords.</div></div>
+    <div class="an-s" id="an-2"><div class="an-k">One choice</div><div class="an-h">Pick the language you speak and hear.</div><div class="an-d">Then allow the microphone. That's the whole setup.</div></div>
+    <div class="an-s" id="an-3"><div class="an-k">Home</div><div class="an-h">Call any contact, voice or video.</div><div class="an-d">Each person hears the other in their own language, with live captions.</div></div>
+    <div class="an-s" id="an-4"><div class="an-k">Interpreter</div><div class="an-h">One phone, two people, face to face.</div><div class="an-d">At a clinic counter, a shop or the landlord's door: tap your half, speak, and the phone speaks for you.</div></div>
+    <div id="an-phone"><div id="an-scr"><video id="an-v" class="clip" src="assets/apk_cut.mp4" data-start="0" data-duration="38" data-media-start="0" data-track-index="1" muted playsinline></video></div></div>
+    <div id="an-rec"><i></i>actual screen recording · navigation sped up</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#an-phone", { x: 380, rotateY: -26, opacity: 0 }, { x: 0, rotateY: -8, opacity: 1, duration: 1.2, ease: "power3.out" }, 0);
+    tl.to("#an-phone", { rotateY: 6, y: -8, duration: 36, ease: "sine.inOut" }, 1.2);
+    tl.fromTo(["#an-badge", "#an-apk", "#an-rec"], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.15 }, 0.3);
+    [["#an-1", 0.3, 12.4], ["#an-2", 12.6, 21.0], ["#an-3", 21.2, 27.0], ["#an-4", 27.2, 37.6]].forEach(([s, a, b]) => {
+      tl.fromTo(s, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, a);
+      tl.to(s, { opacity: 0, y: -20, duration: 0.3, ease: "power2.in" }, b - 0.3);
+    });
+    tl.to("#an-phone", { scale: 1.08, duration: 3, ease: "sine.inOut" }, 21.5);
+    tl.to("#an-phone", { scale: 1, duration: 2, ease: "sine.inOut" }, 26.5);
+    tl.to("#root", { opacity: 0, duration: 0.4, ease: "power2.in" }, 37.6);
+    window.__timelines["android"] = tl;
+  </script>
+</template>

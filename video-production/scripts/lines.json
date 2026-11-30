@@ -1,0 +1,6 @@
+[
+ {"id": "a1", "lang": "en-IN", "speaker": "aditya", "text": "Hello Meenakshi aunty. Before I move in, can we talk about the deposit?"},
+ {"id": "b1", "lang": "ta-IN", "speaker": "ritu", "text": "வணக்கம் ஆரவ். டெபாசிட் இரண்டு மாத வாடகை. அதாவது முப்பதாயிரம் ரூபாய்."},
+ {"id": "a2", "lang": "en-IN", "speaker": "aditya", "text": "That works for me. Can I move in on the first of December?"},
+ {"id": "b2", "lang": "ta-IN", "speaker": "ritu", "text": "சரி, டிசம்பர் ஒன்றாம் தேதி வாருங்கள். நான் சாவியை தருகிறேன்."}
+]

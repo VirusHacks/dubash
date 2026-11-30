@@ -1,0 +1,75 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; color: #F7F7F2; font-family: Outfit, sans-serif; }
+    #p-scripts { position: absolute; inset: 0; }
+    .p-w { position: absolute; font-size: 54px; color: #A8BCA8; opacity: 0; font-weight: 500; }
+    #p-l1 { position: absolute; left: 0; right: 0; top: 400px; text-align: center; font-size: 84px; font-weight: 600; letter-spacing: -0.02em; opacity: 0; }
+    #p-l1 b { color: #C8E6A3; font-weight: 700; }
+    #p-l2 { position: absolute; left: 0; right: 0; top: 530px; text-align: center; font-size: 46px; color: rgba(247,247,242,.72); opacity: 0; }
+    #p-src { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font-size: 20px; color: rgba(247,247,242,.45); letter-spacing: .08em; text-transform: uppercase; opacity: 0; }
+    #p-story { position: absolute; inset: 0; opacity: 0; }
+    .p-card { position: absolute; top: 210px; width: 560px; height: 640px; border-radius: 36px; overflow: hidden; box-shadow: 0 40px 120px rgba(0,0,0,.55); }
+    .p-card img { width: 100%; height: 100%; object-fit: cover; }
+    .p-card .tag { position: absolute; left: 24px; bottom: 24px; right: 24px; padding: 18px 22px; border-radius: 22px; background: rgba(13,28,24,.78); }
+    .tag .nm { font-size: 34px; font-weight: 600; }
+    .tag .sb { font-size: 24px; color: #C8E6A3; margin-top: 4px; }
+    #p-a { left: 200px; } #p-b { right: 200px; }
+    .bub { position: absolute; padding: 22px 30px; border-radius: 28px; font-size: 32px; max-width: 520px; background: #F7F7F2; color: #17211D; opacity: 0; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+    #p-ba { left: 700px; top: 250px; border-bottom-left-radius: 6px; }
+    #p-bb { right: 700px; top: 470px; border-bottom-right-radius: 6px; background: #C8E6A3; }
+    .q { position: absolute; font-size: 120px; font-weight: 700; color: #ECC98A; opacity: 0; }
+    #p-q1 { left: 905px; top: 360px; } #p-q2 { left: 975px; top: 600px; font-size: 90px; }
+    #p-hard { position: absolute; left: 0; right: 0; top: 900px; text-align: center; font-size: 40px; color: rgba(247,247,242,.85); opacity: 0; }
+    #p-what { position: absolute; left: 0; right: 0; top: 470px; text-align: center; font-size: 78px; font-weight: 600; opacity: 0; letter-spacing: -0.02em; }
+  </style>
+  <div id="root" data-composition-id="problem" data-width="1920" data-height="1080">
+    <div id="p-scripts">
+      <span class="p-w" style="left:180px;top:150px">नमस्ते</span>
+      <span class="p-w" style="left:620px;top:110px">வணக்கம்</span>
+      <span class="p-w" style="left:1110px;top:150px">నమస్కారం</span>
+      <span class="p-w" style="left:1520px;top:120px">ನಮಸ್ಕಾರ</span>
+      <span class="p-w" style="left:120px;top:780px">নমস্কার</span>
+      <span class="p-w" style="left:560px;top:850px">നമസ്കാരം</span>
+      <span class="p-w" style="left:1040px;top:800px">નમસ્તે</span>
+      <span class="p-w" style="left:1460px;top:850px">ସତ ନମସ୍କାର</span>
+      <span class="p-w" style="left:300px;top:640px">ਸਤ ਸ੍ਰੀ ਅਕਾਲ</span>
+      <span class="p-w" style="left:1380px;top:650px">آداب</span>
+      <span class="p-w" style="left:860px;top:270px">নমস্কাৰ</span>
+    </div>
+    <div id="p-l1">India speaks in <b>22</b> scheduled languages.</div>
+    <div id="p-l2">But everyday conversations don't always cross those lines.</div>
+    <div id="p-src">Eighth Schedule, Constitution of India</div>
+    <div id="p-story">
+      <div class="p-card" id="p-a"><img src="assets/aarav-profile.webp" alt="" /><div class="tag"><div class="nm">Aarav</div><div class="sb">Just moved to Chennai · speaks English</div></div></div>
+      <div class="p-card" id="p-b"><img src="assets/meena-profile.webp" alt="" /><div class="tag"><div class="nm">Meenakshi</div><div class="sb">His landlord · பேசுவது தமிழ்</div></div></div>
+      <div class="bub" id="p-ba">Can we talk about the deposit before I move in?</div>
+      <div class="bub" id="p-bb">டெபாசிட் இரண்டு மாத வாடகை…</div>
+      <div class="q" id="p-q1">?</div><div class="q" id="p-q2">?</div>
+      <div id="p-hard">Even agreeing on a deposit gets hard.</div>
+    </div>
+    <div id="p-what">What if neither of them had to switch?</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const ws = gsap.utils.toArray("#root .p-w");
+    ws.forEach((w, i) => {
+      tl.fromTo(w, { opacity: 0.22, y: 24 }, { opacity: 0.55, y: 0, duration: 0.9, ease: "power2.out" }, 0 + i * 0.25);
+      tl.to(w, { y: -18, duration: 7, ease: "none" }, 1.2 + i * 0.28);
+    });
+    tl.fromTo("#p-l1", { opacity: 0, y: 30, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, 0.9);
+    tl.fromTo("#p-src", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 1.6);
+    tl.fromTo("#p-l2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 4.6);
+    tl.to(["#p-l1", "#p-l2", "#p-src", "#p-scripts"], { opacity: 0, y: -30, duration: 0.6, ease: "power2.in" }, 8.4);
+    tl.fromTo("#p-story", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 9.0);
+    tl.fromTo("#p-a", { x: -140, opacity: 0, rotateY: 12 }, { x: 0, opacity: 1, rotateY: 0, duration: 1.1, ease: "power3.out" }, 9.0);
+    tl.fromTo("#p-b", { x: 140, opacity: 0, rotateY: -12 }, { x: 0, opacity: 1, rotateY: 0, duration: 1.1, ease: "power3.out" }, 11.0);
+    tl.fromTo("#p-ba", { opacity: 0, scale: 0.85, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "back.out(1.6)" }, 12.6);
+    tl.fromTo("#p-bb", { opacity: 0, scale: 0.85, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "back.out(1.6)" }, 13.6);
+    tl.fromTo(["#p-q1", "#p-q2"], { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)", stagger: 0.25 }, 14.6);
+    tl.fromTo("#p-hard", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6 }, 15.2);
+    tl.to("#p-story", { opacity: 0, scale: 0.96, filter: "blur(6px)", duration: 0.6, ease: "power2.in" }, 17.3);
+    tl.fromTo("#p-what", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.7, ease: "power3.out" }, 17.7);
+    tl.to("#p-what", { opacity: 0, scale: 1.08, filter: "blur(8px)", duration: 0.3, ease: "power2.in" }, 19.68);
+    window.__timelines["problem"] = tl;
+  </script>
+</template>

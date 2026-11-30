@@ -1,0 +1,140 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; color: #F7F7F2; font-family: Outfit, sans-serif; background: radial-gradient(120% 100% at 50% 30%, #17302A 0%, #0D1C18 60%, #07110E 100%); }
+    #v-persp { position: absolute; inset: 0; perspective: 2000px; perspective-origin: 50% 40%; }
+    #v-world { position: absolute; left: 0; top: 0; width: 3200px; height: 1400px; transform-origin: 0 0; transform-style: preserve-3d; }
+    #v-floor { position: absolute; left: -400px; top: -300px; width: 4000px; height: 2000px; background-image: linear-gradient(rgba(168,188,168,.08) 2px, transparent 2px), linear-gradient(90deg, rgba(168,188,168,.08) 2px, transparent 2px); background-size: 100px 100px; }
+    #v-svg { position: absolute; left: 0; top: 0; width: 3200px; height: 1400px; overflow: visible; }
+    .v-n { position: absolute; opacity: 0; }
+    .v-tile { border-radius: 34px; background: #F7F7F2; overflow: hidden; box-shadow: 0 50px 90px rgba(0,0,0,.6), 0 0 0 2px rgba(200,230,163,.35); }
+    .v-tile img { width: 100%; height: 100%; object-fit: contain; }
+    .v-cap { margin-top: 18px; text-align: center; }
+    .v-cap .t { font-size: 44px; font-weight: 700; letter-spacing: -0.01em; }
+    .v-cap .s { font-size: 28px; color: rgba(247,247,242,.72); margin-top: 6px; line-height: 1.3; }
+    .v-card { border-radius: 30px; padding: 30px 36px; background: rgba(23,48,42,.97); border: 3px solid #2E5247; box-shadow: 0 40px 80px rgba(0,0,0,.55); }
+    .v-card .t { font-size: 46px; font-weight: 700; display: flex; align-items: center; gap: 18px; }
+    .v-card .s { font-size: 28px; color: rgba(247,247,242,.75); margin-top: 10px; line-height: 1.35; }
+    .v-ic { width: 64px; height: 64px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; flex: none; background: #F7F7F2; }
+    .v-ic img { width: 48px; height: 48px; object-fit: contain; }
+    .v-tag { display: inline-block; margin-top: 14px; font-size: 24px; padding: 6px 16px; border-radius: 14px; background: #C8E6A3; color: #142A24; font-weight: 700; }
+    .v-tag.mut { background: rgba(247,247,242,.14); color: #F7F7F2; font-weight: 500; }
+    .v-chip { display: inline-block; margin: 14px 12px 0 0; padding: 12px 18px; border-radius: 16px; background: rgba(143,184,232,.14); border: 2px solid rgba(143,184,232,.5); font-size: 26px; line-height: 1.3; }
+    .v-chip b { display: block; font-size: 28px; color: #F7F7F2; }
+    .v-lab { position: absolute; font-size: 30px; font-weight: 600; opacity: 0; }
+    #v-step { position: absolute; left: 50px; top: 36px; width: 960px; height: 118px; padding: 16px 24px; border-radius: 20px; background: rgba(13,28,24,.92); box-shadow: 0 20px 50px rgba(0,0,0,.5); opacity: 0; z-index: 5; }
+    #v-step .k { font-size: 22px; letter-spacing: .16em; text-transform: uppercase; color: #C8E6A3; font-weight: 700; }
+    .v-st { position: absolute; left: 24px; top: 50px; width: 900px; font-size: 44px; font-weight: 600; letter-spacing: -0.01em; opacity: 0; }
+    #v-cost { position: absolute; left: 0; right: 0; bottom: 46px; text-align: center; font-size: 28px; color: rgba(247,247,242,.9); opacity: 0; }
+    #v-cost b { color: #ECC98A; }
+    #v-leg { position: absolute; right: 70px; top: 60px; display: flex; flex-direction: column; gap: 10px; font-size: 22px; color: rgba(247,247,242,.8); opacity: 0; }
+    #v-leg i { display: inline-block; width: 44px; height: 0; border-top: 5px solid; margin-right: 12px; vertical-align: middle; }
+  </style>
+  <div id="root" data-composition-id="arch" data-width="1920" data-height="1080">
+    <div id="v-persp"><div id="v-world">
+      <div id="v-floor"></div>
+      <svg id="v-svg" viewBox="0 0 3200 1400">
+        <path id="w-fa" d="M470 330 C 560 240, 620 210, 700 200" fill="none" stroke="#ECC98A" stroke-width="6" stroke-dasharray="16 14" />
+        <path id="w-fb" d="M470 1030 C 600 900, 600 330, 700 240" fill="none" stroke="#ECC98A" stroke-width="6" stroke-dasharray="16 14" />
+        <path id="w-tok" d="M1700 330 C 1650 470, 1250 470, 1170 560" fill="none" stroke="#8FB8E8" stroke-width="6" stroke-dasharray="16 14" />
+        <path id="w-va" d="M470 470 C 700 560, 700 860, 470 930" fill="none" stroke="#A8BCA8" stroke-width="6" stroke-dasharray="20 16" />
+        <path id="w-ma" d="M480 420 C 650 430, 760 640, 900 680" fill="none" stroke="#C8E6A3" stroke-width="8" />
+        <path id="w-mb" d="M480 980 C 650 970, 760 780, 900 740" fill="none" stroke="#C8E6A3" stroke-width="8" />
+        <path id="w-sw" d="M1300 690 L 1580 690" fill="none" stroke="#C8E6A3" stroke-width="8" />
+        <path id="w-ws" d="M1580 760 L 1300 760" fill="none" stroke="#ECC98A" stroke-width="8" />
+        <path id="w-ta" d="M900 720 C 760 700, 650 470, 480 460" fill="none" stroke="#ECC98A" stroke-width="8" />
+        <path id="w-tb" d="M900 780 C 760 800, 650 940, 480 950" fill="none" stroke="#ECC98A" stroke-width="8" />
+        <path id="w-e1" d="M1990 700 C 2200 700, 2250 420, 2420 420" fill="none" stroke="#A8BCA8" stroke-width="6" />
+        <path id="w-e2" d="M1990 720 L 2420 720" fill="none" stroke="#A8BCA8" stroke-width="6" />
+        <path id="w-e3" d="M1990 740 C 2200 740, 2250 1020, 2420 1020" fill="none" stroke="#A8BCA8" stroke-width="6" />
+        <circle id="w-d1" r="14" fill="#C8E6A3" opacity="0" /><circle id="w-d2" r="14" fill="#C8E6A3" opacity="0" />
+        <circle id="w-d3" r="14" fill="#ECC98A" opacity="0" /><circle id="w-d4" r="14" fill="#ECC98A" opacity="0" />
+      </svg>
+      <div class="v-n" id="n-pa" style="left:170px;top:200px;width:300px"><div class="v-tile" style="width:300px;height:250px"><img src="assets/arch_phoneA.jpg" alt="" /></div><div class="v-cap"><div class="t">Aarav</div><div class="s">Android app · English</div></div></div>
+      <div class="v-n" id="n-pb" style="left:170px;top:880px;width:300px"><div class="v-tile" style="width:300px;height:230px"><img src="assets/arch_phoneB.jpg" alt="" /></div><div class="v-cap"><div class="t">Meenakshi</div><div class="s">any browser · தமிழ்</div></div></div>
+      <div class="v-n v-card" id="n-fb" style="left:700px;top:90px;width:560px;border-color:#ECC98A"><div class="t"><span class="v-ic" style="background:#ECC98A;color:#2B1F08">F</span>Firebase</div><div class="s">Phone and Google sign-in.<br />Push that rings the other phone.</div></div>
+      <div class="v-n v-card" id="n-aws" style="left:1380px;top:60px;width:880px;border-color:#8FB8E8"><div class="t"><span class="v-ic" style="background:#8FB8E8;color:#0D1C18;font-size:22px">aws</span>AWS · Mumbai</div>
+        <div><span class="v-chip"><b>CloudFront + S3</b>the website</span><span class="v-chip"><b>Lambda + DynamoDB</b>call API · contacts · tokens</span><span class="v-chip"><b>SSM</b>secrets</span></div></div>
+      <div class="v-n" id="n-sfu" style="left:900px;top:560px;width:400px"><div class="v-tile" style="width:400px;height:300px"><img src="assets/arch_sfu.jpg" alt="" /></div><div class="v-cap"><div class="t"><img src="assets/logos/livekit.png" alt="" style="width:40px;height:40px;vertical-align:middle;background:#F7F7F2;border-radius:8px;padding:4px;margin-right:10px" />LiveKit · WebRTC</div><div class="s">the call room · video goes straight through</div></div></div>
+      <div class="v-n" id="n-wk" style="left:1580px;top:560px;width:410px"><div class="v-tile" style="width:410px;height:300px"><img src="assets/arch_worker.jpg" alt="" /></div><div class="v-cap"><div class="t">Translator agent</div><div class="s">one isolated stream per direction<br />Aarav → தமிழ் · Meenakshi → English</div></div></div>
+      <div class="v-n v-card" id="n-sv" style="left:2420px;top:300px;width:640px;border-color:#C8E6A3"><div class="t"><span class="v-ic"><img src="assets/logos/sarvam.png" alt="" /></span>Sarvam</div><div class="s">speech-to-text › translate › Indian voice</div><span class="v-tag">Indian languages</span></div>
+      <div class="v-n v-card" id="n-bh" style="left:2420px;top:600px;width:640px;border-color:#C8E6A3"><div class="t"><span class="v-ic" style="background:#C8E6A3;color:#142A24">भा</span>Bhashini</div><div class="s">Government of India · 22 languages</div><span class="v-tag">Indian languages</span></div>
+      <div class="v-n v-card" id="n-gm" style="left:2420px;top:900px;width:640px"><div class="t"><span class="v-ic"><img src="assets/logos/googlegemini.png" alt="" /></span>Gemini Live</div><div class="s">streams translation as you speak</div><span class="v-tag">foreign languages</span></div>
+      <div class="v-lab" id="l-fb" style="left:500px;top:120px;color:#ECC98A">sign in · ring</div>
+      <div class="v-lab" id="l-tok" style="left:1330px;top:470px;color:#8FB8E8">room token</div>
+      <div class="v-lab" id="l-vid" style="left:560px;top:680px;color:#A8BCA8">video · no AI</div>
+      <div class="v-lab" id="l-mic" style="left:1340px;top:620px;color:#C8E6A3">original voice</div>
+      <div class="v-lab" id="l-tx" style="left:1320px;top:790px;color:#ECC98A">translated voice</div>
+    </div></div>
+    <div id="v-step"><div class="k">How Dubash works</div>
+      <div class="v-st" id="s1">1 · Sign in and ring with Firebase</div>
+      <div class="v-st" id="s2">2 · Website and call API on AWS</div>
+      <div class="v-st" id="s3">3 · Every call is a LiveKit room</div>
+      <div class="v-st" id="s4">4 · The agent hears each speaker</div>
+      <div class="v-st" id="s5">5 · The right engine per language</div>
+      <div class="v-st" id="s6">6 · Each listener hears their language</div>
+    </div>
+    <div id="v-leg"><span><i style="border-color:#C8E6A3"></i>original voice</span><span><i style="border-color:#ECC98A"></i>translated voice</span><span><i style="border-color:#A8BCA8;border-top-style:dashed"></i>video (no AI)</span></div>
+    <div id="v-cost"><b>Cost</b> grows with minutes of translated speech, not servers · free tiers today</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const W = "#v-world";
+    const cam = (cx, cy, s, rx, at, d) => tl.to(W, { x: 960 - cx * s, y: 600 - cy * s, scale: s, rotateX: rx, duration: d, ease: "sine.inOut" }, at);
+    const len = (id) => document.querySelector(id).getTotalLength();
+    const draw = (id, at, d) => tl.fromTo(id, { strokeDasharray: len(id), strokeDashoffset: len(id) }, { strokeDashoffset: 0, duration: d * 1.5, ease: "sine.inOut" }, at);
+    const hideLine = (id) => tl.fromTo(id, { strokeDasharray: len(id), strokeDashoffset: len(id) }, { strokeDashoffset: len(id), duration: 0.01 }, 0);
+    const showDash = (id, at) => tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 1.1, ease: "sine.inOut" }, at);
+    const pop = (id, at) => tl.fromTo(id, { opacity: 0, y: 40, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 1.0, ease: "power3.out" }, at);
+    const lab = (id, at) => tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "sine.inOut" }, at);
+    const step = (id, a, b) => { tl.fromTo(id, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, a); tl.to(id, { opacity: 0, y: -8, duration: 0.4, ease: "power2.in" }, b - 0.4); };
+    const flow = (dot, paths, at, end) => {
+      const el = document.querySelector(dot); const ps = paths.map((p) => document.querySelector(p));
+      const tot = ps.reduce((a, p) => a + p.getTotalLength(), 0); const pr = { v: 0 }; const n = Math.floor((end - at) / 2.4);
+      tl.set(dot, { opacity: 1 }, at);
+      tl.to(pr, { v: n, duration: n * 2.4, ease: "none", onUpdate: () => {
+        let d = (pr.v % 1) * tot;
+        for (const p of ps) { const l = p.getTotalLength(); if (d <= l) { const pt = p.getPointAtLength(d); el.setAttribute("cx", pt.x); el.setAttribute("cy", pt.y); return; } d -= l; }
+      } }, at);
+      tl.to(dot, { opacity: 0, duration: 0.2 }, end);
+    };
+    ["#w-ma","#w-mb","#w-sw","#w-ws","#w-ta","#w-tb","#w-e1","#w-e2","#w-e3"].forEach(hideLine);
+    tl.fromTo(["#w-fa","#w-fb","#w-tok","#w-va"], { opacity: 0 }, { opacity: 0, duration: 0.01 }, 0);
+    // opening: close on the two people
+    tl.fromTo(W, { x: 960 - 330 * 0.95, y: 600 - 680 * 0.95, scale: 0.95, rotateX: 24 }, { x: 960 - 330 * 0.95, y: 600 - 680 * 0.95, scale: 0.95, rotateX: 22, duration: 1.0, ease: "sine.out" }, 0);
+    tl.fromTo("#v-step", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.2);
+    [[620, 560, 0.82, 18, 1.2, 3.4], [1480, 440, 0.70, 16, 4.8, 3.4], [1560, 470, 0.70, 16, 8.2, 3.8],
+     [850, 720, 0.78, 20, 11.9, 2.6], [1250, 720, 0.74, 18, 15.2, 2.6], [1150, 730, 0.70, 19, 18.8, 2.8],
+     [2250, 700, 0.68, 15, 21.6, 3.0], [2280, 730, 0.66, 15, 24.6, 4.4], [900, 720, 0.70, 20, 29.0, 2.6],
+     [1620, 640, 0.52, 22, 31.8, 3.4], [1580, 650, 0.50, 16, 35.2, 6.0]].forEach(([cx, cy, s2, rx, at, d]) => cam(cx, cy, s2, rx, at, d));
+    pop("#n-pa", 0.1); pop("#n-pb", 0.4);
+    // 1 Firebase (narration ~1.6-4.7)
+    step("#s1", 1.6, 5.0);
+    pop("#n-fb", 2.0); showDash("#w-fa", 2.6); showDash("#w-fb", 2.8); lab("#l-fb", 3.0);
+    // 2 AWS (5.2-12.5)
+    step("#s2", 5.2, 12.4);
+    pop("#n-aws", 5.6); showDash("#w-tok", 9.2); lab("#l-tok", 9.6);
+    // 3 LiveKit (12.8-15.2)
+    step("#s3", 12.7, 15.9);
+    pop("#n-sfu", 12.8); showDash("#w-va", 13.6); lab("#l-vid", 13.9);
+    draw("#w-ma", 14.0, 0.8); draw("#w-mb", 14.2, 0.8);
+    // 4 agent: "Our translator agent hears each speaker" 16.0, "runs one stream per listener language" 19.2
+    step("#s4", 16.0, 21.8);
+    pop("#n-wk", 16.1); draw("#w-sw", 16.5, 0.6); lab("#l-mic", 17.0);
+    flow("#w-d1", ["#w-ma", "#w-sw"], 17.3, 41.0); flow("#w-d2", ["#w-mb", "#w-sw"], 18.4, 41.0);
+    draw("#w-ws", 19.3, 0.5); draw("#w-ta", 19.7, 0.6); draw("#w-tb", 19.9, 0.6); lab("#l-tx", 20.3);
+    flow("#w-d3", ["#w-ws", "#w-ta"], 20.6, 41.0); flow("#w-d4", ["#w-ws", "#w-tb"], 21.4, 41.0);
+    // 5 engines: Sarvam 22.6, Bhashini 23.5, Gemini 27.9
+    step("#s5", 22.0, 29.4);
+    pop("#n-sv", 22.6); draw("#w-e1", 22.8, 0.6);
+    pop("#n-bh", 23.5); draw("#w-e2", 23.7, 0.6);
+    pop("#n-gm", 27.9); draw("#w-e3", 28.1, 0.6);
+    // 6 "Video never touches the translator" 29.9, then the whole system
+    step("#s6", 29.6, 40.9);
+    tl.fromTo("#w-va", { strokeWidth: 6 }, { strokeWidth: 12, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: 1 }, 29.9);
+    tl.fromTo("#l-vid", { scale: 1 }, { scale: 1.25, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: 1 }, 29.9);
+    tl.fromTo("#v-leg", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 32.5);
+    tl.fromTo("#v-cost", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 34.0);
+    tl.to("#root", { opacity: 0, duration: 0.5, ease: "sine.in" }, 41.15);
+    window.__timelines["arch"] = tl;
+  </script>
+</template>

@@ -1,0 +1,5 @@
+[
+ {"id":"e01","lang":"en-IN","speaker":"priya","text":"We built Dubash on Sarvam and Bhashini, made for Indian languages and Indian voices, and Gemini for foreign languages. So a migrant worker, a family, or a traveller can talk to anyone, anywhere."},
+ {"id":"c01","lang":"en-IN","speaker":"priya","text":"And typed chat is translated for every reader, too."},
+ {"id":"r01","lang":"en-IN","speaker":"priya","text":"Here's the architecture. Video goes straight through LiveKit, untouched. Each microphone track goes to our Python translation worker, which runs one isolated session per direction, on Sarvam, Bhashini or Gemini, and sends the translated voice and captions back. Firebase handles sign-in and ringing, and the website and call API run on AWS."}
+]

@@ -1,0 +1,35 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; color: #F7F7F2; font-family: Outfit, sans-serif; }
+    #t-glow { position: absolute; left: 560px; top: 140px; width: 800px; height: 800px; border-radius: 50%; background: radial-gradient(circle, rgba(200,230,163,.22), rgba(200,230,163,0) 65%); opacity: 0; }
+    #t-mark { position: absolute; left: 0; right: 0; top: 330px; display: flex; align-items: center; justify-content: center; gap: 34px; }
+    #t-logo { width: 150px; height: 150px; border-radius: 38px; opacity: 0; }
+    #t-word { font-size: 150px; font-weight: 700; letter-spacing: -0.04em; opacity: 0; }
+    #t-tag { position: absolute; left: 0; right: 0; top: 560px; text-align: center; font-size: 64px; font-weight: 500; opacity: 0; }
+    #t-tag em { color: #C8E6A3; font-style: normal; }
+    #t-wave { position: absolute; left: 660px; top: 700px; width: 600px; height: 80px; display: flex; gap: 8px; align-items: center; justify-content: center; }
+    .t-bar { width: 8px; border-radius: 4px; background: #C8E6A3; height: 10px; opacity: .8; }
+  </style>
+  <div id="root" data-composition-id="title" data-width="1920" data-height="1080">
+    <div id="t-glow"></div>
+    <div id="t-mark"><img id="t-logo" src="assets/logo.png" alt="" /><div id="t-word">dubash</div></div>
+    <div id="t-tag">Your voice. <em>Their language.</em></div>
+    <div id="t-wave"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const wave = document.querySelector("#t-wave");
+    for (let i = 0; i < 36; i++) { const b = document.createElement("div"); b.className = "t-bar"; wave.appendChild(b); }
+    tl.fromTo("#t-glow", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 1.4, ease: "power2.out" }, 0);
+    tl.fromTo("#t-logo", { opacity: 0, scale: 0.5, rotate: -12 }, { opacity: 1, scale: 1, rotate: 0, duration: 0.8, ease: "back.out(1.7)" }, 0.1);
+    tl.fromTo("#t-word", { opacity: 0, x: -40, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.8, ease: "power3.out" }, 0.3);
+    tl.fromTo("#t-tag", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 0.9);
+    gsap.utils.toArray("#root .t-bar").forEach((b, i) => {
+      const h = 14 + 52 * Math.abs(Math.sin(i * 0.7)) * (1 - Math.abs(i - 18) / 22);
+      tl.fromTo(b, { height: 6 }, { height: h, duration: 0.5, ease: "power2.out" }, 1.1 + i * 0.02);
+      tl.to(b, { height: 8 + h * 0.4, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 1.7 + (i % 6) * 0.05);
+    });
+    tl.to("#root", { opacity: 0, scale: 1.04, duration: 0.45, ease: "power2.in" }, 3.85);
+    window.__timelines["title"] = tl;
+  </script>
+</template>

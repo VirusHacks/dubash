@@ -37,3 +37,7 @@ ios/Pods/
 google-services.json
 GoogleService-Info.plist
 backend/api/data/
+
+# demo video renders and capture intermediates (large)
+video-output/
+Dubash-*.apk

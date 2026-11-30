@@ -1,0 +1,66 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; color: #F7F7F2; font-family: Outfit, sans-serif; perspective: 2200px; }
+    #m-phone { position: absolute; left: 1060px; top: 70px; width: 440px; height: 940px; border-radius: 64px; background: #050B09; padding: 14px; box-shadow: 0 60px 140px rgba(0,0,0,.6), 0 0 0 2px #2A3F38 inset; transform-style: preserve-3d; }
+    #m-screen { position: relative; width: 100%; height: 100%; border-radius: 52px; overflow: hidden; background: #F7F7F2; }
+    .m-s { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; }
+    #m-notch { position: absolute; left: 190px; top: 26px; width: 60px; height: 18px; border-radius: 10px; background: #050B09; }
+    #m-copy { position: absolute; left: 190px; top: 330px; width: 760px; }
+    .m-step { position: absolute; left: 0; top: 0; width: 760px; opacity: 0; }
+    .m-k { font-size: 24px; letter-spacing: .14em; text-transform: uppercase; color: #C8E6A3; font-weight: 600; }
+    .m-h { font-size: 66px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.08; margin-top: 18px; }
+    .m-d { font-size: 30px; color: rgba(247,247,242,.72); margin-top: 22px; line-height: 1.35; }
+    #m-badge { position: absolute; left: 190px; top: 150px; padding: 12px 22px; border-radius: 30px; background: rgba(247,247,242,.1); font-size: 24px; display: flex; gap: 12px; align-items: center; opacity: 0; }
+    #m-badge i { width: 12px; height: 12px; border-radius: 6px; background: #C8E6A3; display: inline-block; }
+    #m-foot { position: absolute; left: 190px; bottom: 60px; font-size: 22px; color: rgba(247,247,242,.55); opacity: 0; }
+    #m-dots { position: absolute; left: 190px; top: 760px; display: flex; gap: 12px; }
+    .m-dot { width: 46px; height: 6px; border-radius: 3px; background: rgba(247,247,242,.18); }
+    .m-dot b { display: block; height: 100%; width: 0; border-radius: 3px; background: #C8E6A3; }
+  </style>
+  <div id="root" data-composition-id="mobile" data-width="1920" data-height="1080">
+    <div id="m-badge"><i></i>Dubash for Android</div>
+    <div id="m-copy">
+      <div class="m-step" id="m-t1"><div class="m-k">Step 1</div><div class="m-h">Sign in. Pick the one language you speak.</div><div class="m-d">You speak it, and you hear everyone in it.</div></div>
+      <div class="m-step" id="m-t2"><div class="m-k">Step 2</div><div class="m-h">Call anyone in your contacts.</div><div class="m-d">Voice or video. Each person hears the other in their own language, with live captions.</div></div>
+      <div class="m-step" id="m-t3"><div class="m-k">Interpreter</div><div class="m-h">One phone between two people.</div><div class="m-d">Face to face at a clinic counter or a shop. The phone listens, then speaks for each side.</div></div>
+      <div class="m-step" id="m-t4"><div class="m-k">After the call</div><div class="m-h">What you agreed, in both languages.</div><div class="m-d">A machine-made summary. Double-check amounts and dates.</div></div>
+    </div>
+    <div id="m-dots"><div class="m-dot"><b id="m-p1"></b></div><div class="m-dot"><b id="m-p2"></b></div><div class="m-dot"><b id="m-p3"></b></div><div class="m-dot"><b id="m-p4"></b></div></div>
+    <div id="m-phone"><div id="m-screen">
+      <img class="m-s" id="m-s1" src="assets/m/01.png" alt="" />
+      <img class="m-s" id="m-s2" src="assets/m/02.png" alt="" />
+      <img class="m-s" id="m-s3" src="assets/m/03.png" alt="" />
+      <img class="m-s" id="m-s4" src="assets/m/04.png" alt="" />
+      <img class="m-s" id="m-s5" src="assets/m/05.png" alt="" />
+      <img class="m-s" id="m-s6" src="assets/m/06.png" alt="" />
+      <img class="m-s" id="m-s7" src="assets/m/07.png" alt="" />
+      <div id="m-notch"></div>
+    </div></div>
+    <div id="m-foot">Android app (Expo / React Native) · screens rendered from the app's own code · names, captions and summary are sample data</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // scene-local times (scene starts at 24.3 s)
+    tl.fromTo("#m-phone", { x: 420, rotateY: -28, rotateX: 6, opacity: 0 }, { x: 0, rotateY: -10, rotateX: 2, opacity: 1, duration: 1.3, ease: "power3.out" }, 0);
+    tl.to("#m-phone", { rotateY: 8, rotateX: 0, y: -10, duration: 29, ease: "sine.inOut" }, 1.3);
+    tl.fromTo("#m-badge", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6 }, 0.4);
+    tl.fromTo("#m-foot", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 1.2);
+    const shots = [["#m-s1", 0.2], ["#m-s2", 2.8], ["#m-s3", 6.7], ["#m-s4", 9.8], ["#m-s5", 12.6], ["#m-s6", 17.3], ["#m-s7", 23.2]];
+    shots.forEach(([s, t], i) => {
+      tl.fromTo(s, { opacity: 0, y: 60, scale: 1.04 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, t);
+      if (i < shots.length - 1) tl.to(s, { opacity: 0, duration: 0.4 }, shots[i + 1][1] + 0.3);
+    });
+    // a slow push-in on the captions of the video call
+    tl.fromTo("#m-s5", { scale: 1 }, { scale: 1.12, transformOrigin: "50% 78%", duration: 4.4, ease: "sine.inOut" }, 13.0);
+    const steps = [["#m-t1", "#m-p1", 0.2, 6.5], ["#m-t2", "#m-p2", 6.7, 17.1], ["#m-t3", "#m-p3", 17.3, 23.0], ["#m-t4", "#m-p4", 23.2, 30.2]];
+    steps.forEach(([t, p, a, b]) => {
+      tl.fromTo(t, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, a);
+      tl.to(t, { opacity: 0, y: -24, duration: 0.35, ease: "power2.in" }, b - 0.35);
+      tl.fromTo(p, { width: "0%" }, { width: "100%", duration: b - a, ease: "none" }, a);
+    });
+    // exit: phone flies toward camera
+    tl.to("#m-phone", { scale: 1.6, x: -320, opacity: 0, duration: 0.6, ease: "power2.in" }, 30.1);
+    tl.to(["#m-badge", "#m-foot", "#m-dots"], { opacity: 0, duration: 0.4 }, 30.1);
+    window.__timelines["mobile"] = tl;
+  </script>
+</template>

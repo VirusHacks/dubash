@@ -1,0 +1,32 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; color: #F7F7F2; font-family: Outfit, sans-serif; }
+    #c-top { position: absolute; left: 0; right: 0; top: 34px; text-align: center; font-size: 22px; letter-spacing: .12em; text-transform: uppercase; color: #C8E6A3; opacity: 0; }
+    #c-top i { display: inline-block; width: 12px; height: 12px; border-radius: 6px; background: #E05A5A; margin-right: 10px; }
+    .c-win { position: absolute; top: 140px; width: 880px; height: 860px; border-radius: 20px; overflow: hidden; box-shadow: 0 40px 110px rgba(0,0,0,.6); opacity: 0; background: #0D1C18; }
+    #c-wa { left: 60px; } #c-wb { left: 980px; }
+    .c-v { position: absolute; left: -560px; top: -20px; width: 1440px; height: 900px; }
+    .c-l { position: absolute; top: 88px; font-size: 27px; font-weight: 500; opacity: 0; }
+    .c-l b { color: #C8E6A3; font-weight: 600; }
+    #c-la { left: 64px; } #c-lb { left: 984px; }
+    #c-foot { position: absolute; left: 0; right: 0; top: 1030px; text-align: center; font-size: 21px; color: rgba(247,247,242,.55); opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="chat" data-width="1920" data-height="1080">
+    <div id="c-top"><i></i>Live in-call chat · typing shown at 2× speed</div>
+    <div class="c-l" id="c-la"><b>Aarav</b> types in English</div>
+    <div class="c-l" id="c-lb"><b>Meenakshi</b> reads it in Tamil · replies in Tamil</div>
+    <div class="c-win" id="c-wa"><video id="c-va" class="clip c-v" src="assets/chat_aarav.mp4" data-start="0" data-duration="16" data-media-start="28" data-playback-rate="2" data-track-index="1" muted playsinline></video></div>
+    <div class="c-win" id="c-wb"><video id="c-vb" class="clip c-v" src="assets/chat_meena.mp4" data-start="0" data-duration="16" data-media-start="28" data-playback-rate="2" data-track-index="2" muted playsinline></video></div>
+    <div id="c-foot">Recorded from the latest build running locally, with the production translator on LiveKit Cloud · each message is translated per reader (Sarvam first) · ₹ and dates kept</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(["#c-wa", "#c-wb"], { opacity: 0, y: 60, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "power3.out", stagger: 0.15 }, 0);
+    tl.fromTo(["#c-top", "#c-la", "#c-lb", "#c-foot"], { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.3);
+    tl.to("#c-wb", { scale: 1.03, duration: 5, ease: "sine.inOut" }, 3.5);
+    tl.to("#c-wb", { scale: 1, duration: 1, ease: "sine.inOut" }, 8.5);
+    tl.to("#c-wa", { scale: 1.03, duration: 4, ease: "sine.inOut" }, 9.5);
+    tl.to("#root", { opacity: 0, duration: 0.4, ease: "power2.in" }, 15.6);
+    window.__timelines["chat"] = tl;
+  </script>
+</template>

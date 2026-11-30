@@ -1,0 +1,14 @@
+[
+ {"id":"n01","lang":"en-IN","speaker":"priya","text":"India speaks in twenty-two scheduled languages. But everyday conversations don't always cross those lines."},
+ {"id":"n02","lang":"en-IN","speaker":"priya","text":"Aarav just moved to Chennai. His landlord, Meenakshi, speaks Tamil. He speaks English. Even agreeing on a deposit gets hard."},
+ {"id":"n03","lang":"en-IN","speaker":"priya","text":"What if neither of them had to switch?"},
+ {"id":"n04","lang":"en-IN","speaker":"priya","text":"This is Dubash. On Android, you sign in, and choose the one language you speak and want to hear."},
+ {"id":"n05","lang":"en-IN","speaker":"priya","text":"Then call anyone in your contacts, by voice or video. Each person hears the other in their own language, with live captions."},
+ {"id":"n06","lang":"en-IN","speaker":"priya","text":"Talking face to face? Interpreter mode puts one phone between two people. And when a call ends, Dubash writes down what you agreed, in both languages."},
+ {"id":"n07","lang":"en-IN","speaker":"priya","text":"The other person doesn't even need the app. Share a link. They open it in any browser, pick their language, and join."},
+ {"id":"n08","lang":"en-IN","speaker":"priya","text":"That was a real call on our live website. Gemini Live translates while the person is still speaking, so the translated voice starts within about three to four seconds."},
+ {"id":"n09","lang":"en-IN","speaker":"priya","text":"Prefer to type? Chat inside the call is translated too. Everyone reads each message in their own language, with prices, dates and links kept exactly as written."},
+ {"id":"n10","lang":"en-IN","speaker":"priya","text":"Under the hood, everyone joins a LiveKit room over WebRTC. Our translator agent listens to each speaker, and runs one translation stream for every listener's language. Gemini Live by default, with Sarvam and Bhashini as alternate engines. Video travels untouched."},
+ {"id":"n11","lang":"en-IN","speaker":"priya","text":"The website and call API run on AWS. The agent runs on LiveKit Cloud. Costs grow with speech minutes, not with servers."},
+ {"id":"n12","lang":"en-IN","speaker":"priya","text":"Different languages. One conversation. Dubash."}
+]

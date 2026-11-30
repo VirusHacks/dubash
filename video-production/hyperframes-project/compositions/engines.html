@@ -1,0 +1,35 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; color: #F7F7F2; font-family: Outfit, sans-serif; }
+    #en-h { position: absolute; left: 0; right: 0; top: 120px; text-align: center; font-size: 58px; font-weight: 600; letter-spacing: -0.02em; opacity: 0; }
+    #en-h em { font-style: normal; color: #C8E6A3; }
+    .en-c { position: absolute; top: 300px; width: 520px; height: 440px; border-radius: 34px; padding: 40px 40px; background: rgba(23,48,42,.96); border: 1.5px solid #2E5247; opacity: 0; box-shadow: 0 40px 100px rgba(0,0,0,.45); }
+    .en-c.in { border-color: #C8E6A3; }
+    #en-1 { left: 130px; } #en-2 { left: 700px; } #en-3 { left: 1270px; }
+    .en-k { font-size: 22px; letter-spacing: .14em; text-transform: uppercase; color: #C8E6A3; font-weight: 600; }
+    .en-t { font-size: 54px; font-weight: 700; margin-top: 14px; letter-spacing: -0.02em; }
+    .en-d { font-size: 27px; color: rgba(247,247,242,.78); margin-top: 16px; line-height: 1.35; }
+    .en-s { font-size: 34px; margin-top: 22px; color: #C8E6A3; }
+    .en-n { position: absolute; left: 40px; bottom: 34px; font-size: 19px; color: rgba(247,247,242,.55); }
+    #en-who { position: absolute; left: 0; right: 0; top: 820px; text-align: center; font-size: 40px; font-weight: 500; opacity: 0; }
+    #en-who b { color: #C8E6A3; font-weight: 600; }
+  </style>
+  <div id="root" data-composition-id="engines" data-width="1920" data-height="1080">
+    <div id="en-h">The right engine for <em>every language</em></div>
+    <div class="en-c in" id="en-1"><div class="en-k">Indian languages</div><div class="en-t">Sarvam</div><div class="en-d">Built for Indian languages and Indian voices. Handles Hinglish and Tanglish.</div><div class="en-s">தமிழ் · हिन्दी · తెలుగు</div><div class="en-n">powered the live call you just heard</div></div>
+    <div class="en-c in" id="en-2"><div class="en-k">Indian languages</div><div class="en-t">Bhashini</div><div class="en-d">Government of India's language platform, for the 22 scheduled languages.</div><div class="en-s">ଓଡ଼ିଆ · অসমীয়া · कोंकणी</div><div class="en-n">integrated · key not yet set on the live agent</div></div>
+    <div class="en-c" id="en-3"><div class="en-k">Foreign languages</div><div class="en-t">Gemini Live</div><div class="en-d">World languages, translated as you speak.</div><div class="en-s">Español · Français · 日本語</div></div>
+    <div id="en-who">For <b>migrant workers</b>, <b>families</b> and <b>travellers</b>: anyone, anywhere.</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#en-h", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.2);
+    tl.fromTo("#en-1", { opacity: 0, y: 60, rotateX: 14 }, { opacity: 1, y: 0, rotateX: 0, duration: 0.7, ease: "power3.out" }, 1.0);
+    tl.fromTo("#en-2", { opacity: 0, y: 60, rotateX: 14 }, { opacity: 1, y: 0, rotateX: 0, duration: 0.7, ease: "power3.out" }, 2.0);
+    tl.fromTo("#en-3", { opacity: 0, y: 60, rotateX: 14 }, { opacity: 1, y: 0, rotateX: 0, duration: 0.7, ease: "power3.out" }, 4.8);
+    tl.fromTo("#en-who", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 7.6);
+    tl.to(["#en-1", "#en-2", "#en-3"], { y: -8, duration: 5, ease: "sine.inOut" }, 8.0);
+    tl.to("#root", { opacity: 0, duration: 0.4, ease: "power2.in" }, 13.1);
+    window.__timelines["engines"] = tl;
+  </script>
+</template>

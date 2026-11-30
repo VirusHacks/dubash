@@ -1,0 +1,42 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; color: #F7F7F2; font-family: Outfit, sans-serif; }
+    #d-h { position: absolute; left: 0; right: 0; top: 80px; text-align: center; font-size: 26px; letter-spacing: .16em; text-transform: uppercase; color: #C8E6A3; font-weight: 600; opacity: 0; }
+    .d-col { position: absolute; top: 170px; width: 520px; padding: 36px 38px; border-radius: 30px; background: rgba(23,48,42,.95); border: 1.5px solid #2E5247; opacity: 0; }
+    #d-c1 { left: 110px; } #d-c2 { left: 700px; } #d-c3 { left: 1290px; }
+    .d-t { font-size: 38px; font-weight: 600; }
+    .d-r { font-size: 21px; color: rgba(247,247,242,.55); margin-top: 4px; }
+    .d-i { margin-top: 24px; font-size: 25px; line-height: 1.3; }
+    .d-i b { display: block; font-weight: 600; } .d-i span { color: rgba(247,247,242,.68); font-size: 22px; }
+    #d-bar { position: absolute; left: 110px; top: 720px; width: 1700px; padding: 30px 40px; border-radius: 26px; background: rgba(236,201,138,.1); border: 1.5px solid rgba(236,201,138,.35); opacity: 0; }
+    .d-line { font-size: 27px; line-height: 1.45; } .d-line b { color: #ECC98A; font-weight: 600; }
+    #d-note { position: absolute; left: 110px; top: 960px; font-size: 22px; color: rgba(247,247,242,.55); opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="deploy" data-width="1920" data-height="1080">
+    <div id="d-h">Where it runs · what it costs</div>
+    <div class="d-col" id="d-c1"><div class="d-t">AWS</div><div class="d-r">Mumbai · ap-south-1</div>
+      <div class="d-i"><b>CloudFront + S3</b><span>the website and browser call</span></div>
+      <div class="d-i"><b>Lambda + DynamoDB</b><span>call API: accounts, contacts, ringing, tokens</span></div>
+      <div class="d-i"><b>SSM Parameter Store</b><span>server-side secrets</span></div></div>
+    <div class="d-col" id="d-c2"><div class="d-t">LiveKit Cloud</div><div class="d-r">ap-south (Mumbai)</div>
+      <div class="d-i"><b>WebRTC media</b><span>every call's audio and video</span></div>
+      <div class="d-i"><b>Translator agent hosting</b><span>one agent job per call</span></div></div>
+    <div class="d-col" id="d-c3"><div class="d-t">Speech engines</div><div class="d-r">usage-based APIs</div>
+      <div class="d-i"><b>Gemini Live</b><span>default, streaming speech to speech</span></div>
+      <div class="d-i"><b>Sarvam · Bhashini</b><span>Indian-language STT, translation and TTS</span></div></div>
+    <div id="d-bar">
+      <div class="d-line"><b>Cost grows with</b> translated speech minutes × listener languages, not with servers.</div>
+      <div class="d-line"><b>Main risks</b> provider rate limits and preview-model availability, covered by engine choice and a captions-only fallback.</div>
+    </div>
+    <div id="d-note">Today the prototype runs on free tiers (LiveKit Cloud: 1,000 agent minutes a month). The pricing model and go-to-market are in the pitch deck.</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#d-h", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.1);
+    ["#d-c1", "#d-c2", "#d-c3"].forEach((c, i) => tl.fromTo(c, { opacity: 0, y: 50, rotateX: 18 }, { opacity: 1, y: 0, rotateX: 0, duration: 0.7, ease: "power3.out" }, 0.2 + [0, 2.0, 3.6][i]));
+    tl.fromTo("#d-bar", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 5.4);
+    tl.fromTo("#d-note", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 6.4);
+    tl.to("#root", { opacity: 0, duration: 0.4, ease: "power2.in" }, 10.0);
+    window.__timelines["deploy"] = tl;
+  </script>
+</template>

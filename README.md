@@ -1,11 +1,40 @@
-# Dubash — Your voice. Their language.
+# Dubash: Your voice. Their language.
 
-Live-dubbed video calls for India. Each person speaks their own language and
-hears the other in theirs, with live captions. It replaces the "type into Google
-Translate, show the screen, wait" loop that migrants, traders and clinics fall
-back on today.
+**Live-dubbed voice and video calls for India.** Each person speaks their own language and hears the other person in theirs, as a natural voice with live captions, during a normal call.
 
-Built for the Scaler × Wispr Flow hackathon ("India Runs on Voice").
+> Built for the **Scaler × Wispr Flow "India Runs on Voice"** hackathon · Theme: **Everyday Access for All**
+
+**Live site:** <https://d1vw26x9q7xvj1.cloudfront.net> · **Demo video (3 min):** _YouTube link_ · **Pitch deck:** [`Dubash_Final_Presentation.pdf`](Dubash_Final_Presentation.pdf)
+
+## For judges: the 60-second version
+
+**The problem.** A student who has just moved to Chennai and a Tamil-speaking landlord need to agree on rent and a deposit. Today they type into a translator, show each other the screen and wait. The same thing happens with migrant workers and employers, patients at clinics, and traders with suppliers.
+
+**What Dubash does.** Voice is the whole interface. You pick one language, call someone, and talk. Dubash listens to each speaker, translates for each listener and speaks the translation in their language, with captions. Video is never touched.
+
+**What works today (shown in the demo video):**
+
+| | Status |
+|---|---|
+| Two-way voice translation in a live call (English ↔ Tamil, recorded on the live site) | ✅ working: Gemini Live streams while you speak; Sarvam translates after each sentence (~2.3–2.9 s, measured) |
+| Browser guest joins from a link, no app and no account | ✅ live site |
+| Android app (signed release APK): Firebase phone sign-in, language choice, voice and video calls, interpreter mode | ✅ built and running on Android |
+| Live captions, plus in-call chat translated for each reader | ✅ (chat is in this repo; the live site gets it on the next deploy) |
+| 22 Indian languages in the picker. Engines: Sarvam and Bhashini for Indian languages, Gemini Live for foreign languages | ✅ in code; English ↔ Tamil verified end to end |
+| `docker compose up` starts the app with no keys (it shows "key not set") | ✅ |
+
+**Try it in one minute:** open the live site, start a call, copy the invite link into a second browser or phone, pick two different languages and unmute.
+
+## What it looks like
+
+| Android app | Live call: English ↔ Tamil | In-call chat |
+|---|---|---|
+| <img src="docs/images/android-home.png" width="220" alt="Dubash Android home screen"> | <img src="docs/images/live-call.png" width="420" alt="Two browsers in a live dubbed call"> | <img src="docs/images/in-call-chat.png" width="420" alt="Chat translated for each reader"> |
+
+1. **Sign in** on Android with your phone number (Firebase), or open an invite link in any browser. The guest needs no app and no account.
+2. **Pick one language.** You speak it, and you hear everyone else in it.
+3. **Talk.** Dubash translates each speaker for each listener, as a natural voice with live captions. Typed chat is translated for every reader too.
+4. **Interpreter mode** (Android): one phone between two people, face to face.
 
 ## Repository layout
 
@@ -21,6 +50,9 @@ Built for the Scaler × Wispr Flow hackathon ("India Runs on Voice").
 │   ├── research/         Ideation doc, final architecture blueprint, hackathon brief
 │   ├── specs/            Design docs
 │   └── plans/            Implementation plans
+├── deploy/aws/           CDK app: S3 + CloudFront web, Lambda + DynamoDB API (Mumbai)
+├── presentation/         Pitch deck (PDF / PPTX) and its build workspace
+├── video-production/     How the demo video was captured: scripts, evidence, latency notes
 ├── scripts/setup.sh      One-time setup for web + translator
 └── package.json          Repo-root shortcuts (setup / dev / build / test)
 ```
@@ -30,19 +62,33 @@ LiveKit Cloud free tier, local Android builds, and the free Sarvam and Bhashini 
 
 ## How it works
 
+![Dubash architecture: video goes straight through LiveKit; each mic track goes to the translation worker, which runs one isolated session per direction on Sarvam, Bhashini or Gemini](docs/images/architecture-diagram.png)
+
+**Keep video live. Translate audio independently.**
+
+1. **Sign-in and ringing: Firebase.** Phone-number and Google sign-in, plus push notifications that ring the other phone.
+2. **Website and call API: AWS (Mumbai).** CloudFront + S3 serve the website. Lambda + DynamoDB run the call API (accounts, contact matching, ringing, LiveKit room tokens). SSM holds server secrets.
+3. **The call: LiveKit (WebRTC).** Everyone joins one room. Video goes straight from person to person, and no AI touches it.
+4. **The translator agent** (`backend/translator`, Python, LiveKit Agents) subscribes only to microphone audio. For each *(speaker → listener language)* pair it opens one isolated session and publishes a translated track `tx:<speaker>:<lang>` plus captions on `lk.translation`. Each app plays the track for its own language. People who share a language hear each other directly.
+5. **Engines.** Sarvam and Bhashini handle Indian languages and Indian voices. Gemini Live handles foreign languages and streams the translation while the person is still speaking.
+
+![The same system as a 3D walkthrough, from the demo video](docs/images/architecture-3d.png)
+
 ```mermaid
 flowchart LR
-    A(["Tenant<br/>English"]) -- mic --> T["<b>Translator agent</b><br/>backend/translator"]
-    B(["Landlord<br/>Tamil"]) -- mic --> T
-    T -- "tx:landlord:en + captions" --> A
-    T -- "tx:tenant:ta + captions" --> B
+    A(["Aarav · English<br/>Android app"]) -- mic --> L["LiveKit room<br/>(WebRTC SFU)"]
+    B(["Meenakshi · Tamil<br/>any browser"]) -- mic --> L
+    A <-.->|video, untouched| B
+    L -- mic tracks --> T["Translator agent<br/>one session per direction"]
+    T <--> E["Sarvam · Bhashini · Gemini Live"]
+    T -- "tx:aarav:ta + captions" --> L
+    T -- "tx:meenakshi:en + captions" --> L
+    L --> A
+    L --> B
+    F["Firebase<br/>sign-in · ringing"] -.-> A
+    W["AWS<br/>website · call API · tokens"] -.-> A
+    W -.-> B
 ```
-
-Both people join the same LiveKit room from `frontend/web`, each tagged with their
-language. The agent opens one translation session per (speaker → listener
-language) pair and publishes a translated audio track `tx:<speaker>:<lang>` plus
-captions on `lk.translation`. Each browser plays the track for its language.
-Same-language pairs hear each other directly.
 
 ### Translation engines
 

@@ -1,0 +1,31 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; color: #F7F7F2; font-family: Outfit, sans-serif; }
+    #e-glow { position: absolute; left: 560px; top: 140px; width: 800px; height: 800px; border-radius: 50%; background: radial-gradient(circle, rgba(200,230,163,.2), rgba(200,230,163,0) 65%); opacity: 0; }
+    #e-l1 { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 72px; font-weight: 600; letter-spacing: -0.02em; opacity: 0; }
+    #e-l2 { position: absolute; left: 0; right: 0; top: 420px; text-align: center; font-size: 72px; font-weight: 600; color: #C8E6A3; letter-spacing: -0.02em; opacity: 0; }
+    #e-mark { position: absolute; left: 0; right: 0; top: 600px; display: flex; align-items: center; justify-content: center; gap: 24px; opacity: 0; }
+    #e-mark img { width: 96px; height: 96px; border-radius: 24px; }
+    #e-mark div { font-size: 96px; font-weight: 700; letter-spacing: -0.04em; }
+    #e-url { position: absolute; left: 0; right: 0; top: 760px; text-align: center; font-size: 30px; color: rgba(247,247,242,.7); opacity: 0; }
+    #e-black { position: absolute; inset: 0; background: #000; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="closing" data-width="1920" data-height="1080">
+    <div id="e-glow"></div>
+    <div id="e-l1">Different languages.</div>
+    <div id="e-l2">One conversation.</div>
+    <div id="e-mark"><img src="assets/logo.png" alt="" /><div>dubash</div></div>
+    <div id="e-url">Your voice. Their language. · d1vw26x9q7xvj1.cloudfront.net</div>
+    <div id="e-black"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#e-glow", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 1.6, ease: "power2.out" }, 0);
+    tl.fromTo("#e-l1", { opacity: 0, y: 24, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out" }, 0.25);
+    tl.fromTo("#e-l2", { opacity: 0, y: 24, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out" }, 1.75);
+    tl.fromTo("#e-mark", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.7, ease: "back.out(1.6)" }, 3.1);
+    tl.fromTo("#e-url", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 3.2);
+    tl.to("#e-black", { opacity: 1, duration: 0.4, ease: "power1.in" }, 4.6);
+    window.__timelines["closing"] = tl;
+  </script>
+</template>

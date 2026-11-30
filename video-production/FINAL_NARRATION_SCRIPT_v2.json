@@ -1,0 +1,38 @@
+[
+ {
+  "id": "m04",
+  "text": "This is Dubash, a real Android app. Anyone can install the APK, and sign in with their phone number, verified by Firebase.",
+  "lang": "en-IN",
+  "speaker": "priya"
+ },
+ {
+  "id": "m05",
+  "text": "They choose the one language they speak and want to hear, allow the microphone, and they're in.",
+  "lang": "en-IN",
+  "speaker": "priya"
+ },
+ {
+  "id": "m06",
+  "text": "From home, they can call any contact by voice or video, and each person hears the other in their own language. Talking face to face? Interpreter mode turns one phone into a translator for two people.",
+  "lang": "en-IN",
+  "speaker": "priya"
+ },
+ {
+  "id": "m07",
+  "text": "On the web, there's nothing to install. Meenakshi opens the link and picks Tamil. Aarav switches the call to Sarvam.",
+  "lang": "en-IN",
+  "speaker": "priya"
+ },
+ {
+  "id": "m08",
+  "text": "That was a live call, translated by Sarvam. Chat works the same way. Aarav types in English, Meenakshi reads it in Tamil, and her reply comes back in English.",
+  "lang": "en-IN",
+  "speaker": "priya"
+ },
+ {
+  "id": "m10",
+  "text": "Here's how it works. Firebase verifies each phone number and rings the other phone. Our call API runs on AWS Lambda and DynamoDB, and the website is served from S3 through CloudFront. Every call is a LiveKit room over WebRTC. Our translator agent hears each speaker and runs one stream per listener language, with Sarvam and Bhashini for Indian languages and natural Indian voices, and Gemini Live for streaming. Video never touches the translator.",
+  "lang": "en-IN",
+  "speaker": "priya"
+ }
+]
