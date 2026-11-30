@@ -6,7 +6,7 @@
 
 **Live site:** <https://d1vw26x9q7xvj1.cloudfront.net> · **Android app:** [download the APK](https://github.com/VirusHacks/dubash/releases/latest/download/Dubash.apk) · **Demo video (3 min):** [watch on YouTube](https://www.youtube.com/watch?v=9jKtAO2stdU) · **Pitch deck:** [`Dubash_Final_Presentation.pdf`](Dubash_Final_Presentation.pdf)
 
-[![Dubash demo video: a live English ↔ Tamil call](https://img.youtube.com/vi/9jKtAO2stdU/maxresdefault.jpg)](https://www.youtube.com/watch?v=9jKtAO2stdU)
+[![Dubash demo video: a live English ↔ Tamil call](https://img.youtube.com/vi/9jKtAO2stdU/hqdefault.jpg)](https://www.youtube.com/watch?v=9jKtAO2stdU)
 
 ## For judges: the 60-second version
 
