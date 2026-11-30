@@ -6,6 +6,7 @@ import {
   useTextStream,
 } from "@livekit/components-react";
 import { getLanguageByCode } from "@/lib/languages";
+import { Icon } from "@/components/Icon";
 
 const TRANSLATION_TOPIC = "lk.translation";
 
@@ -104,50 +105,49 @@ export default function CaptionsSidebar({
   }, [entries, open]);
 
   const myLangInfo = getLanguageByCode(myLang);
+  const langName = (code: string | undefined) => (code ? (getLanguageByCode(code)?.name ?? code) : undefined);
 
   return (
-    <aside
-      className={`captions${open ? " open" : ""}`}
-      aria-hidden={!open}
-    >
-      {/* Inner has a fixed width so the outer can animate its width 0 -> 380px
-          without the content reflowing / squishing along the way. */}
+    <aside className="captions" aria-hidden={!open} aria-label="Live captions" inert={!open}>
+      {/* Inner has a fixed width so the outer can animate its width without the
+          content reflowing along the way. */}
       <div className="captions-inner">
-        <div className="captions-header">
-          <span>
-            Captions {myLangInfo && `· ${myLangInfo.flag} ${myLangInfo.name}`}
-          </span>
-          <button
-            className="captions-close"
-            onClick={onClose}
-            aria-label="Close captions"
-          >
-            Close
-          </button>
-        </div>
-        <div ref={bodyRef} className="captions-body">
-          {entries.length === 0 ? (
-            <div className="captions-empty">
-              No captions yet. Translation transcripts will appear here as
-              people speak.
+        <div className="captions-panel">
+          <div className="captions-head">
+            <div>
+              <h2 className="t-heading">Live captions</h2>
+              <span className="t-caption">
+                {myLangInfo ? `Translated into ${myLangInfo.name}` : "Translations for you"}
+              </span>
             </div>
-          ) : (
-            entries.map((entry) => (
-              <div className="captions-entry" key={entry.key}>
-                <div className="captions-speaker">
-                  <span className="captions-speaker-name">
-                    {names.get(entry.sourceIdentity) ?? entry.sourceIdentity}
-                  </span>
-                  {entry.sourceLang && (
-                    <span className="captions-speaker-lang">
-                      {entry.sourceLang} → {myLang}
-                    </span>
-                  )}
-                </div>
-                <p className="captions-text">{entry.text}</p>
+            <button type="button" className="icon-btn icon-btn-glass" onClick={onClose} aria-label="Close captions">
+              <Icon name="close" size={18} />
+            </button>
+          </div>
+          <div ref={bodyRef} className="captions-body" aria-live="polite" aria-relevant="additions text">
+            {entries.length === 0 ? (
+              <div className="captions-empty">
+                <Icon name="captions" size={28} />
+                <p>Captions appear here as people speak, already in {myLangInfo?.name ?? "your language"}.</p>
               </div>
-            ))
-          )}
+            ) : (
+              entries.map((entry) => (
+                <div className="captions-entry" key={entry.key}>
+                  <div className="captions-speaker">
+                    <span>{names.get(entry.sourceIdentity) ?? entry.sourceIdentity}</span>
+                    {entry.sourceLang && (
+                      <span className="captions-speaker-lang">
+                        {langName(entry.sourceLang)} → {langName(myLang)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="captions-text" lang={myLang}>
+                    {entry.text}
+                  </p>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       </div>
     </aside>

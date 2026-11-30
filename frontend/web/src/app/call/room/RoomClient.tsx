@@ -2,13 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  LiveKitRoom,
-  RoomAudioRenderer,
-  StartAudio,
-} from "@livekit/components-react";
-import "@livekit/components-styles";
+import { LiveKitRoom, RoomAudioRenderer, StartAudio } from "@livekit/components-react";
 import InCall from "./InCall";
+import { Icon } from "@/components/Icon";
 
 const STORAGE_KEY_NAME = "lt.displayName";
 const STORAGE_KEY_LANG = "lt.lang";
@@ -16,6 +12,16 @@ const STORAGE_KEY_LANG = "lt.lang";
 interface TokenResponse {
   token: string;
   serverUrl: string;
+}
+
+// Client-only (rendered under a Suspense boundary that reads the URL).
+function saved(key: string): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
 }
 
 export default function RoomClient({ sessionId }: { sessionId: string }) {
@@ -28,26 +34,18 @@ export default function RoomClient({ sessionId }: { sessionId: string }) {
       ? `peer-${crypto.randomUUID().slice(0, 8)}`
       : `peer-${Math.random().toString(36).slice(2, 10)}`,
   );
-  const [displayName, setDisplayName] = useState<string>("");
-  const [initialLang, setInitialLang] = useState<string>("en");
+  // Name + lang chosen on the pre-call screen.
+  const [displayName] = useState(() => saved(STORAGE_KEY_NAME) ?? "");
+  const [initialLang] = useState(() => saved(STORAGE_KEY_LANG) ?? "");
 
-  // Pull name + lang chosen in the pre-flight screen. If missing, send the
-  // user back to the pre-flight so they can pick.
+  // Missing either: send the user back to the pre-call screen to pick.
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const name = window.sessionStorage.getItem(STORAGE_KEY_NAME);
-    const lang = window.sessionStorage.getItem(STORAGE_KEY_LANG);
-    if (!name || !lang) {
-      router.replace(`/call?room=${encodeURIComponent(sessionId)}`);
-      return;
-    }
-    setDisplayName(name);
-    setInitialLang(lang);
-  }, [router, sessionId]);
+    if (!displayName || !initialLang) router.replace(`/call?room=${encodeURIComponent(sessionId)}`);
+  }, [displayName, initialLang, router, sessionId]);
 
   // Mint a LiveKit token.
   useEffect(() => {
-    if (!displayName) return;
+    if (!displayName || !initialLang) return;
     // Static deploys mint tokens on the call API (NEXT_PUBLIC_TOKEN_URL); the
     // Next.js server (Docker) uses its own /api/token route.
     const tokenUrl = process.env.NEXT_PUBLIC_TOKEN_URL || "/api/token";
@@ -67,7 +65,7 @@ export default function RoomClient({ sessionId }: { sessionId: string }) {
         setServerUrl(data.serverUrl);
       })
       .catch((err) => setError(err.message));
-  }, [sessionId, identity, displayName]);
+  }, [sessionId, identity, displayName, initialLang]);
 
   function handleLeave() {
     router.push("/");
@@ -75,30 +73,40 @@ export default function RoomClient({ sessionId }: { sessionId: string }) {
 
   if (error) {
     return (
-      <div className="page">
-        <div className="container" style={{ textAlign: "center" }}>
-          <h1 className="display display-md" style={{ marginBottom: 16 }}>
-            Couldn&apos;t join the call
-          </h1>
-          <p className="body" style={{ marginBottom: 24 }}>
-            {error}
-          </p>
-          <button className="btn btn-outline" onClick={() => router.push("/")}>
-            Back to home
-          </button>
+      <main className="status-screen on-dark">
+        <div className="status-card" role="alert">
+          <div className="status-glyph">
+            <Icon name="offline" size={30} />
+          </div>
+          <h1 className="t-title2">Couldn’t join the call</h1>
+          <p className="t-secondary">{error}</p>
+          <p className="t-secondary">Check your connection and try again. The link stays valid.</p>
+          <div className="status-actions">
+            <button className="btn btn-on-dark" onClick={() => window.location.reload()}>
+              <Icon name="retry" size={18} />
+              Try again
+            </button>
+            <button className="btn btn-glass" onClick={() => router.push("/")}>
+              Back to home
+            </button>
+          </div>
         </div>
-      </div>
+      </main>
     );
   }
 
   if (!token || !serverUrl) {
     return (
-      <div className="page">
-        <div className="container" style={{ textAlign: "center" }}>
-          <div className="spinner" style={{ margin: "0 auto 16px" }} />
-          <p className="mono">Connecting…</p>
+      <main className="status-screen on-dark" aria-busy="true">
+        <div className="status-card" role="status">
+          <div className="status-glyph status-glyph-pulse">
+            <Icon name="audio" size={30} />
+          </div>
+          <h1 className="t-title3">Connecting you to the call…</h1>
+          <p className="t-secondary">Getting the translator ready.</p>
+          <span className="status-code">Room {sessionId.slice(0, 8)}</span>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -111,8 +119,7 @@ export default function RoomClient({ sessionId }: { sessionId: string }) {
       audio={false}
       connect={true}
       onDisconnected={handleLeave}
-      data-lk-theme="default"
-      style={{ height: "100vh", background: "var(--bg)" }}
+      style={{ height: "100dvh", background: "var(--c-pine)" }}
     >
       <InCall initialLang={initialLang} onLeave={handleLeave} />
       <RoomAudioRenderer />
@@ -120,17 +127,7 @@ export default function RoomClient({ sessionId }: { sessionId: string }) {
           mic stays off never triggers that gesture, so inbound translation
           audio would silently never play. StartAudio renders only while
           playback is blocked and calls room.startAudio() on click. */}
-      <StartAudio
-        label="🔊 Tap to enable translated audio"
-        className="btn"
-        style={{
-          position: "fixed",
-          left: "50%",
-          bottom: 96,
-          transform: "translateX(-50%)",
-          zIndex: 1000,
-        }}
-      />
+      <StartAudio label="Tap to hear the translation" className="start-audio" />
     </LiveKitRoom>
   );
 }

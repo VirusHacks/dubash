@@ -11,32 +11,28 @@ export default function VideoGrid({
   participants: RemoteParticipant[];
   myLang: string;
 }) {
-  const layout = useMemo(() => deriveLayout(participants.length), [participants.length]);
+  const cols = useMemo(() => columnsFor(participants.length), [participants.length]);
+  const style = { "--cols": cols.wide, "--cols-narrow": cols.narrow } as React.CSSProperties;
 
   return (
     <div
       className="tile-grid"
-      style={{
-        gridTemplateColumns: `repeat(${layout.cols}, minmax(0, 1fr))`,
-        maxWidth: layout.maxWidth,
-      }}
+      data-count={participants.length}
+      style={style}
     >
       {participants.map((p) => (
-        <ParticipantTile key={p.identity} participant={p} myLang={myLang} />
+        <ParticipantTile key={p.identity} participant={p} myLang={myLang} solo={participants.length === 1} />
       ))}
     </div>
   );
 }
 
 /**
- * Pick column count + max grid width based on participant count.
- * Keeps tiles a sensible size — never the whole viewport on a 1:1 call.
+ * One person fills the stage edge to edge (FaceTime). Two sit side by side on
+ * wide screens and stack on phones; more form a grid. The room caps at 8.
  */
-function deriveLayout(n: number): { cols: number; maxWidth: string } {
-  if (n <= 1) return { cols: 1, maxWidth: "min(900px, 80vw)" };
-  if (n <= 2) return { cols: 2, maxWidth: "min(1400px, 92vw)" };
-  if (n <= 4) return { cols: 2, maxWidth: "min(1200px, 92vw)" };
-  if (n <= 6) return { cols: 3, maxWidth: "min(1400px, 96vw)" };
-  if (n <= 9) return { cols: 3, maxWidth: "min(1600px, 96vw)" };
-  return { cols: 4, maxWidth: "min(1700px, 96vw)" };
+function columnsFor(n: number): { wide: number; narrow: number } {
+  if (n <= 1) return { wide: 1, narrow: 1 };
+  if (n <= 4) return { wide: 2, narrow: n <= 3 ? 1 : 2 };
+  return { wide: 3, narrow: 2 };
 }

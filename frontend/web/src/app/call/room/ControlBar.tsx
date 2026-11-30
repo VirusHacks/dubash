@@ -1,41 +1,36 @@
 "use client";
 
-import { useState } from "react";
-import {
-  useLocalParticipant,
-  useRoomContext,
-} from "@livekit/components-react";
-import { Track } from "livekit-client";
-import {
-  CamOffIcon,
-  CamOnIcon,
-  CaptionsIcon,
-  LeaveIcon,
-  LinkIcon,
-  MicOffIcon,
-  MicOnIcon,
-} from "./icons";
+import { useConnectionState, useLocalParticipant, useRoomContext } from "@livekit/components-react";
+import { ConnectionState, Track } from "livekit-client";
+import { Icon, type IconName } from "@/components/Icon";
 
+/**
+ * Floating glass dock, same order as the Android call screen:
+ * mic · camera · captions · invite · settings | leave.
+ */
 export default function ControlBar({
   onLeave,
-  inviteUrl,
+  onInvite,
   captionsOpen,
   onToggleCaptions,
+  onSettings,
+  settingsWarning,
 }: {
   onLeave: () => void;
-  inviteUrl: string;
+  onInvite: () => void;
   captionsOpen: boolean;
   onToggleCaptions: () => void;
+  onSettings: () => void;
+  settingsWarning?: boolean;
 }) {
   const { localParticipant, microphoneTrack, cameraTrack } = useLocalParticipant();
   const room = useRoomContext();
-  const [copied, setCopied] = useState(false);
+  // Toggling a device before the room has connected silently does nothing, so
+  // mic and camera wait for the connection (a pre-existing race, now visible).
+  const ready = useConnectionState() === ConnectionState.Connected;
 
   const micOn = !!microphoneTrack && !microphoneTrack.isMuted;
-  const camOn =
-    !!cameraTrack &&
-    cameraTrack.source === Track.Source.Camera &&
-    !cameraTrack.isMuted;
+  const camOn = !!cameraTrack && cameraTrack.source === Track.Source.Camera && !cameraTrack.isMuted;
 
   async function toggleMic() {
     await localParticipant.setMicrophoneEnabled(!micOn);
@@ -43,81 +38,87 @@ export default function ControlBar({
   async function toggleCam() {
     await localParticipant.setCameraEnabled(!camOn);
   }
-  async function copyInvite() {
-    try {
-      await navigator.clipboard.writeText(inviteUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // ignored
-    }
-  }
   async function leave() {
     await room.disconnect();
     onLeave();
   }
 
   return (
-    <div className="control-bar">
-      <CtrlButton
-        active={micOn}
+    <nav className="dock" aria-label="Call controls">
+      <Ctrl
+        icon={micOn ? "mic" : "micOff"}
+        label={micOn ? "Mute microphone" : "Unmute microphone"}
+        tip={micOn ? "Mute" : "Unmute"}
+        state={micOn ? "on" : "off"}
+        pressed={micOn}
+        disabled={!ready}
         onClick={toggleMic}
-        label={micOn ? "Mic on" : "Mic off"}
-        icon={micOn ? <MicOnIcon /> : <MicOffIcon />}
       />
-      <CtrlButton
-        active={camOn}
+      <Ctrl
+        icon={camOn ? "video" : "videoOff"}
+        label={camOn ? "Turn camera off" : "Turn camera on"}
+        tip={camOn ? "Camera off" : "Camera on"}
+        state={camOn ? "on" : "off"}
+        pressed={camOn}
+        disabled={!ready}
         onClick={toggleCam}
-        label={camOn ? "Camera on" : "Camera off"}
-        icon={camOn ? <CamOnIcon /> : <CamOffIcon />}
       />
-      <CtrlButton
-        active={captionsOpen}
+      <Ctrl
+        icon="captions"
+        label={captionsOpen ? "Hide captions" : "Show captions"}
+        tip="Captions"
+        state={captionsOpen ? "on-accent" : "on"}
+        pressed={captionsOpen}
         onClick={onToggleCaptions}
-        label="Captions"
-        icon={<CaptionsIcon />}
       />
-      <CtrlButton
-        active={false}
-        onClick={copyInvite}
-        label={copied ? "Copied" : "Invite"}
-        icon={<LinkIcon />}
+      <Ctrl icon="link" label="Copy invite link" tip="Invite" onClick={onInvite} />
+      <Ctrl
+        icon="settings"
+        label={settingsWarning ? "Call settings (some engine keys are missing)" : "Call settings"}
+        tip="Settings"
+        warn={settingsWarning}
+        onClick={onSettings}
       />
-      <button
-        className="ctrl ctrl--warning ctrl-leave"
-        onClick={leave}
-        title="Leave the call"
-        aria-label="Leave"
-      >
-        <span className="ctrl-icon">
-          <LeaveIcon />
-        </span>
-        <span>Leave</span>
+      <span className="dock-sep" aria-hidden />
+      <button type="button" className="ctrl ctrl-leave" onClick={leave} aria-label="Leave the call">
+        <Icon name="phoneEnd" size={22} />
+        <span className="ctrl-leave-text">Leave</span>
       </button>
-    </div>
+    </nav>
   );
 }
 
-function CtrlButton({
-  active,
-  onClick,
-  label,
+function Ctrl({
   icon,
+  label,
+  tip,
+  state = "on",
+  pressed,
+  warn,
+  disabled,
+  onClick,
 }: {
-  active: boolean;
-  onClick: () => void;
+  icon: IconName;
   label: string;
-  icon: React.ReactNode;
+  tip: string;
+  state?: "on" | "off" | "on-accent";
+  pressed?: boolean;
+  warn?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
 }) {
   return (
     <button
-      className={`ctrl${active ? " ctrl--active" : ""}`}
-      onClick={onClick}
-      title={label}
+      type="button"
+      className={`ctrl${warn ? " icon-dot" : ""}`}
+      data-state={state}
+      data-tip={tip}
       aria-label={label}
+      aria-pressed={pressed}
+      disabled={disabled}
+      onClick={onClick}
     >
-      <span className="ctrl-icon">{icon}</span>
-      <span>{label}</span>
+      <Icon name={icon} size={22} />
     </button>
   );
 }

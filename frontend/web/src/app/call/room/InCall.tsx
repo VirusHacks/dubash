@@ -1,21 +1,24 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  useConnectionState,
   useLocalParticipant,
   useRemoteParticipants,
   useRoomContext,
 } from "@livekit/components-react";
-import { ConnectionState, ParticipantKind, RoomEvent } from "livekit-client";
+import { ConnectionState, ParticipantKind, RoomEvent, Track } from "livekit-client";
 import { PARTICIPANT_LANG_ATTR } from "@/lib/config";
-import { getLanguageByCode } from "@/lib/languages";
 import { useTranslationRouting } from "./useTranslationRouting";
+import { useDubashEngine } from "./useDubashEngine";
 import VideoGrid from "./VideoGrid";
 import SelfView from "./SelfView";
 import ControlBar from "./ControlBar";
-import EnginePill from "./EnginePill";
 import LanguagePill from "./LanguagePill";
+import CallSettings from "./CallSettings";
 import CaptionsSidebar from "./CaptionsSidebar";
+import { Icon } from "@/components/Icon";
+import { Toasts, copyText, useToasts } from "@/components/ui";
 
 export default function InCall({
   initialLang,
@@ -25,10 +28,14 @@ export default function InCall({
   onLeave: () => void;
 }) {
   const room = useRoomContext();
-  const { localParticipant } = useLocalParticipant();
+  const { localParticipant, cameraTrack } = useLocalParticipant();
   const remotes = useRemoteParticipants();
+  const connection = useConnectionState();
   const [lang, setLang] = useState(initialLang);
   const [captionsOpen, setCaptionsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const engine = useDubashEngine();
+  const toasts = useToasts();
 
   // Push the local lang into participant attributes so the agent + peers see
   // it. setAttributes is silently dropped before the room is connected, so we
@@ -61,96 +68,130 @@ export default function InCall({
     return map;
   }, [humanRemotes]);
 
-  const langInfo = getLanguageByCode(lang);
+  // "Meenakshi joined" / "left" toasts.
+  const { show } = toasts;
+  const seen = useRef(new Map<string, string>());
+  useEffect(() => {
+    const now = new Map(humanRemotes.map((p) => [p.identity, p.name || "Someone"]));
+    for (const [id, name] of now) if (!seen.current.has(id)) show(`${name} joined`, "user");
+    for (const [id, name] of seen.current) if (!now.has(id)) show(`${name} left the call`, "user");
+    seen.current = now;
+  }, [humanRemotes, show]);
+
   const inviteUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/call?room=${encodeURIComponent(room.name)}`
       : "";
 
+  async function copyInvite() {
+    if (await copyText(inviteUrl)) toasts.show("Invite link copied");
+  }
+
+  const alone = humanRemotes.length === 0;
+  const cameraOn = !!cameraTrack && cameraTrack.source === Track.Source.Camera && !cameraTrack.isMuted;
+  const people = humanRemotes.length + 1;
+
   return (
-    <div
-      className={`room-shell${captionsOpen ? " room-shell--captions-open" : ""}`}
-    >
-      <div className="room">
-        {/* Top chrome */}
-        <header className="room-chrome">
-          <div className="chrome-meta">
-            <span>
-              {humanRemotes.length + 1}{" "}
-              {humanRemotes.length === 0 ? "person" : "people"}
-            </span>
-            <span className="divider">·</span>
-            <span>
-              Hearing in{" "}
-              <strong style={{ color: "var(--fg)", fontWeight: 500 }}>
-                {langInfo?.name ?? lang}
-              </strong>
-            </span>
+    <div className="call" data-captions={captionsOpen ? "open" : "closed"}>
+      <div className="call-stage">
+        {alone ? (
+          <Waiting inviteUrl={inviteUrl} cameraOn={cameraOn} onCopy={copyInvite} />
+        ) : (
+          <VideoGrid participants={humanRemotes} myLang={lang} />
+        )}
+        <SelfView variant={alone ? "stage" : "pip"} />
+
+        <header className="call-top">
+          <div className="call-top-left">
+            <div className="chip-glass call-brand" style={{ borderRadius: 999 }}>
+              <span className="wordmark-glyph" aria-hidden>
+                <Icon name="audio" size={16} strokeWidth={2.25} />
+              </span>
+              <span className="call-brand-text">
+                <strong>{alone ? "Waiting room" : `${people} in this call`}</strong>
+                <span>
+                  {engine.agentReady ? "Live translation on" : "Translator starting…"}
+                </span>
+              </span>
+            </div>
           </div>
-          <div className="chrome-controls">
-            <EnginePill />
+          <div className="call-top-right">
             <LanguagePill value={lang} onChange={setLang} />
           </div>
         </header>
 
-        {/* Stage */}
-        <main className="room-stage">
-          {humanRemotes.length === 0 ? (
-            <EmptyStage inviteUrl={inviteUrl} />
-          ) : (
-            <VideoGrid participants={humanRemotes} myLang={lang} />
-          )}
-          <SelfView />
-        </main>
+        {connection === ConnectionState.Reconnecting && (
+          <div className="call-banner" role="status">
+            <span className="spinner spinner-sm" aria-hidden />
+            Reconnecting… your call will resume
+          </div>
+        )}
 
-        {/* Control bar */}
         <ControlBar
           onLeave={onLeave}
-          inviteUrl={inviteUrl}
+          onInvite={copyInvite}
           captionsOpen={captionsOpen}
           onToggleCaptions={() => setCaptionsOpen((v) => !v)}
+          onSettings={() => setSettingsOpen(true)}
+          settingsWarning={engine.missingKeys.length > 0}
         />
       </div>
 
-      {/* Captions — sibling column of .room so the room is pushed, not covered */}
+      {/* Captions: a side column on desktop (pushes the call), a sheet on phones. */}
       <CaptionsSidebar
         open={captionsOpen}
         onClose={() => setCaptionsOpen(false)}
         myLang={lang}
         peerLangs={peerLangs}
       />
+
+      <CallSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} engine={engine} />
+      <Toasts items={toasts.items} />
     </div>
   );
 }
 
-function EmptyStage({ inviteUrl }: { inviteUrl: string }) {
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(inviteUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // ignored
-    }
-  }
-
+function Waiting({
+  inviteUrl,
+  cameraOn,
+  onCopy,
+}: {
+  inviteUrl: string;
+  cameraOn: boolean;
+  onCopy: () => void;
+}) {
+  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
   return (
-    <div className="empty-stage enter">
-      <span className="empty-stage-eyebrow">You&apos;re alone in here</span>
-      <h2 className="display display-lg" style={{ marginBottom: 12 }}>
-        Waiting for others
-      </h2>
-      <p className="body">
-        Share the link below. Translation spins up automatically when someone
-        joins with a different language.
-      </p>
-      <div className="invite-card">
-        <div className="invite-card-url">{inviteUrl}</div>
-        <button className="invite-card-btn" onClick={copy}>
-          {copied ? "Copied" : "Copy"}
-        </button>
+    <section className="waiting" data-camera={cameraOn ? "on" : "off"} aria-labelledby="waiting-title">
+      <div className="waiting-card">
+        <span className="t-label">
+          <span className="live-dot" aria-hidden />
+          You’re in the call
+        </span>
+        <h1 id="waiting-title">Waiting for others</h1>
+        <p>Share the link. Translation starts by itself when someone joins in a different language.</p>
+        <div className="invite-card">
+          <span className="invite-card-url">{inviteUrl.replace(/^https?:\/\//, "")}</span>
+          <button type="button" className="btn btn-mint btn-sm" onClick={onCopy}>
+            <Icon name="copy" size={16} />
+            Copy link
+          </button>
+        </div>
+        {canShare && (
+          <div className="invite-actions">
+            <button
+              type="button"
+              className="btn btn-glass btn-sm"
+              onClick={() =>
+                navigator.share({ title: "Join my Dubash call", text: "Let’s talk, you in your language and me in mine.", url: inviteUrl }).catch(() => {})
+              }
+            >
+              <Icon name="share" size={16} />
+              Share invite
+            </button>
+          </div>
+        )}
       </div>
-    </div>
+    </section>
   );
 }

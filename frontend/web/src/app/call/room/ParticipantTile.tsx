@@ -1,21 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  useIsSpeaking,
-  useParticipantAttributes,
-} from "@livekit/components-react";
+import { useIsSpeaking, useParticipantAttributes } from "@livekit/components-react";
 import { Track, type RemoteParticipant } from "livekit-client";
 import { NATIVE_LANG, PARTICIPANT_LANG_ATTR } from "@/lib/config";
 import { getLanguageByCode } from "@/lib/languages";
-import { MicOffIcon } from "./icons";
+import { Avatar } from "@/components/ui";
+import { Icon } from "@/components/Icon";
 
 export default function ParticipantTile({
   participant,
   myLang,
+  solo,
 }: {
   participant: RemoteParticipant;
   myLang: string;
+  solo?: boolean;
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [cameraOn, setCameraOn] = useState(false);
@@ -24,11 +24,11 @@ export default function ParticipantTile({
   const { attributes } = useParticipantAttributes({ participant });
   const speakerLang = attributes?.[PARTICIPANT_LANG_ATTR];
   const langInfo = speakerLang ? getLanguageByCode(speakerLang) : undefined;
+  const myLangInfo = getLanguageByCode(myLang);
 
   // True iff we should be hearing their voice via the agent's translator
   // track right now — i.e., we want translation AND their lang differs.
-  const needsTranslation =
-    myLang !== NATIVE_LANG && !!speakerLang && speakerLang !== myLang;
+  const needsTranslation = myLang !== NATIVE_LANG && !!speakerLang && speakerLang !== myLang;
 
   useEffect(() => {
     const video = videoRef.current;
@@ -74,10 +74,19 @@ export default function ParticipantTile({
   }, [participant]);
 
   const displayName = participant.name || participant.identity;
-  const initial = displayName.slice(0, 1).toUpperCase();
+  const speaking = isSpeaking && micOn;
+  const langLine = langInfo
+    ? needsTranslation
+      ? `${langInfo.name} → ${myLangInfo?.name ?? myLang}`
+      : `Speaks ${langInfo.name}`
+    : null;
 
   return (
-    <div className={`tile${isSpeaking && micOn ? " tile-speaking" : ""}`}>
+    <div
+      className={`tile${speaking ? " tile-speaking" : ""}`}
+      aria-label={`${displayName}${langLine ? `, ${langLine}` : ""}${micOn ? "" : ", microphone off"}${cameraOn ? "" : ", camera off"}`}
+      role="group"
+    >
       <video
         ref={videoRef}
         autoPlay
@@ -88,24 +97,19 @@ export default function ParticipantTile({
       />
       {!cameraOn && (
         <div className="tile-placeholder">
-          <span className="tile-placeholder-initial">{initial}</span>
-        </div>
-      )}
-
-      {!micOn && (
-        <div className="tile-mic-off" title="Microphone off">
-          <MicOffIcon />
+          <Avatar name={displayName} dark size={solo ? 140 : 96} />
+          <span className="tile-placeholder-note">
+            <Icon name="videoOff" size={16} />
+            {displayName.split(" ")[0]}’s camera is off
+          </span>
         </div>
       )}
 
       <div className="tile-name">
+        {!micOn && <Icon name="micOff" size={16} className="tile-mic-off" />}
+        {speaking && <span className="live-dot" aria-hidden />}
         <span className="tile-name-text">{displayName}</span>
-        {langInfo && (
-          <span className="tile-badge" title={langInfo.name}>
-            <span aria-hidden>{langInfo.flag}</span>
-            {needsTranslation ? `→ ${myLang.toUpperCase()}` : langInfo.code.toUpperCase()}
-          </span>
-        )}
+        {langLine && <span className="tile-lang">· {langLine}</span>}
       </div>
     </div>
   );
