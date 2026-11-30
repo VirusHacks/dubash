@@ -1,6 +1,6 @@
 import { FlatList, Pressable, StyleSheet, Text } from "react-native";
 import { INDIAN_LANGUAGES } from "../lib/languages";
-import { colors } from "./ui";
+import { colors } from "../theme";
 
 /** Indian languages (incl. English) with native script — the ones Dubash is for. */
 export function LanguageList({ value, onChange }: { value: string; onChange: (code: string) => void }) {
