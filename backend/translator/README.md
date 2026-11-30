@@ -4,9 +4,9 @@
 
 # Translator agent (Python)
 
-Per-room LiveKit Agents worker for [Live Translate](../README.md). One process per room, one Gemini Live session per `(speaker → target_lang)` pair, audio + caption text-streams published back into the room.
+Per-room LiveKit Agents worker for [Dubash](../../README.md). One process per room, one translation session (Gemini, Bhashini or Sarvam) per `(speaker → target_lang)` pair, audio + caption text-streams published back into the room.
 
-For the project overview and quick start (which runs this worker alongside the frontend), see the [root README](../README.md). This file covers running, testing, and deploying the agent on its own.
+For the project overview and quick start (which runs this worker alongside the frontend), see the [root README](../../README.md). This file covers running, testing, and deploying the agent on its own.
 
 ## What it does
 
@@ -32,12 +32,12 @@ Or from the repo root, which runs the agent alongside the Next.js frontend:
 pnpm run dev
 ```
 
-The agent reads `translator/.env.local` for `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, and `GEMINI_API_KEY`.
+The agent reads `.env.local` in this directory for `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` and the engine keys (`GEMINI_API_KEY`, `SARVAM_API_KEY`, `BHASHINI_USER_ID`, `BHASHINI_API_KEY`); see `.env.example`.
 
 ## Test and lint
 
 ```bash
-uv run pytest          # router unit tests
+uv run pytest          # router, engine selection, providers, audio tests
 uv run ruff check      # lint
 uv run ruff format     # format
 ```
@@ -51,7 +51,7 @@ lk agent create --secrets-file .env.local .   # first time only
 lk agent deploy
 ```
 
-The included `Dockerfile` is also suitable for any container host. Set `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, and `GEMINI_API_KEY` on the host.
+The included `Dockerfile` is also suitable for any container host. Set the same variables as `.env.example` on the host.
 
 ## Working with coding agents
 
