@@ -1,0 +1,122 @@
+[
+  {
+    "name": "translator joined",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "sender sees original and an ack",
+    "ok": true,
+    "detail": "21:23 · Sent"
+  },
+  {
+    "name": "receiver gets an unread badge",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "English → Tamil translated",
+    "ok": true,
+    "detail": "டெபாசிட் கொஞ்சம் குறைக்க முடியுமா? வாடகை மாதம் ₹15,000, நான் டிசம்பர் 5-ம் தேதி குடிபோகிறேன். விவரங்கள்: https://dubash.example/flat/12"
+  },
+  {
+    "name": "numbers, money, date and link kept",
+    "ok": true,
+    "detail": "1298 ms end to end"
+  },
+  {
+    "name": "sender sees a real read receipt",
+    "ok": true,
+    "detail": "21:23 · Read"
+  },
+  {
+    "name": "View original shows the English",
+    "ok": true,
+    "detail": "Original English · Show translation"
+  },
+  {
+    "name": "typing indicator reaches the other side",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Tamil → English translated",
+    "ok": true,
+    "detail": "Okay, twenty thousand rupees is enough. I'll give you the key on December 5th."
+  },
+  {
+    "name": "same language is not translated",
+    "ok": true,
+    "detail": "21:23"
+  },
+  {
+    "name": "English → Gujarati after a language change",
+    "ok": true,
+    "detail": "કૃપા કરીને આજે જ વૉટ્સએપ દ્વારા ભાડા કરાર મોકલો."
+  },
+  {
+    "name": "earlier messages get one 'Translate' offer",
+    "ok": true,
+    "detail": "2 earlier messages aren’t in Gujarati · Translate"
+  },
+  {
+    "name": "retranslated earlier messages on demand",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "offer disappears once translated",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Hindi → Tamil translated",
+    "ok": true,
+    "detail": "வாடகை எவ்வளவு, மின்சாரக் கட்டணத்தை யார் செலுத்துவார்கள்?"
+  },
+  {
+    "name": "Tamil → Hindi translated",
+    "ok": true,
+    "detail": "किराया पंद्रह हजार है। आपको बिजली का बिल भरना होगा।"
+  },
+  {
+    "name": "code-mixed Hinglish → Tamil",
+    "ok": true,
+    "detail": "நாளை காலை 10 மணிக்கு வாருங்கள், டெபாசிட் செய்வதற்கான காசோலையைready வைத்திருங்கள்."
+  },
+  {
+    "name": "rapid sends stay in order (sender)",
+    "ok": true,
+    "detail": "Message One / Message Two / Message Three / Message Four / Message Five"
+  },
+  {
+    "name": "no duplicates on the receiver",
+    "ok": true,
+    "detail": "10 incoming messages"
+  },
+  {
+    "name": "Shift+Enter makes a multiline message with emoji",
+    "ok": true,
+    "detail": "\"Line one\\nLine two 🙏\""
+  },
+  {
+    "name": "messages survive closing the chat",
+    "ok": true,
+    "detail": "13 messages"
+  },
+  {
+    "name": "video stream untouched by opening/closing chat",
+    "ok": true,
+    "detail": "a1b6344b-db54-480b-9b6c-d0512f5e51b8"
+  },
+  {
+    "name": "message sent while offline arrives after reconnect",
+    "ok": true,
+    "detail": "நீங்கள் ஆஃப்லைனில் இருந்தபோது அனுப்பப்பட்டது."
+  },
+  {
+    "name": "no duplicate after reconnect",
+    "ok": true,
+    "detail": "1"
+  }
+]

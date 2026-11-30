@@ -58,6 +58,14 @@ Bhashini and Sarvam translate one utterance at a time, after a ~0.6 s pause. If 
 engine has no voice for a language, listeners get captions only. Any subset of
 keys works, and missing ones show "… key not set" in the call header.
 
+### In-call chat
+
+Both people can also type during a call, each in their own language. The translator agent accepts
+the message, acknowledges it at once and translates it for the other person (Sarvam text
+translation, Gemini as fallback), with view-original, typing, delivery and read states. Chat runs
+on LiveKit RPC and text streams inside the call, so there is no extra service, and messages are kept
+in memory for the call only. Details: [`docs/specs/2026-11-30-in-call-chat.md`](docs/specs/2026-11-30-in-call-chat.md).
+
 ## Run everything with Docker
 
 ```bash
