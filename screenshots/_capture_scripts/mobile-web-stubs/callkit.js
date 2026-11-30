@@ -1,0 +1,14 @@
+const sub = () => ({ remove() {} });
+export const startOutgoingCall = async () => "os-session-1";
+export const reportOutgoingCallConnected = async () => {};
+export const endCall = async () => {};
+export const reportCallEnded = async () => {};
+export const registerVoIPPush = () => {};
+export const addVoIPPushTokenUpdatedListener = sub;
+export const getVoIPPushToken = () => null;
+export const addCallAnsweredListener = sub;
+export const addCallEndedListener = sub;
+export const getActiveCallSession = async () => null;
+export const failIncomingCallConnected = async () => {};
+export const fulfillIncomingCallConnected = async () => {};
+export const setMuted = async () => {};
