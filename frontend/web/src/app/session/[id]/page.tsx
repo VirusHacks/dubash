@@ -2,6 +2,8 @@
 
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
 import LanguageOptions from "./room/LanguageOptions";
 
 const STORAGE_KEY_NAME = "lt.displayName";
@@ -49,6 +51,10 @@ export default function PreFlightPage({
   return (
     <div className="page">
       <div className="container">
+        <Link className="precall-brand" href="/">
+          <Image src="/dubash-icon.png" alt="" width={28} height={28} />
+          Dubash
+        </Link>
         <h1 className="display display-lg enter" style={{ marginBottom: 8 }}>
           Join the call
         </h1>
@@ -56,8 +62,7 @@ export default function PreFlightPage({
           className="body enter-d1"
           style={{ marginBottom: 32 }}
         >
-          Pick your language — that&apos;s what you&apos;ll speak and what you&apos;ll
-          hear everyone else in.
+          Pick your language. You’ll speak it, and you’ll hear everyone else in it.
         </p>
 
         <div className="enter-d2" style={{ display: "flex", flexDirection: "column", gap: 20, marginBottom: 32 }}>
@@ -67,7 +72,7 @@ export default function PreFlightPage({
               type="text"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="e.g. Jesse"
+              placeholder="e.g. Priya"
               autoFocus
               className="select-field"
               style={{ marginTop: 8, backgroundImage: "none", paddingRight: 16 }}
