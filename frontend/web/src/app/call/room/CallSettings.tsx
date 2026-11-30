@@ -30,16 +30,26 @@ export default function CallSettings({
   open,
   onClose,
   engine,
+  onInvite,
 }: {
   open: boolean;
   onClose: () => void;
   engine: ReturnType<typeof useDubashEngine>;
+  onInvite: () => void;
 }) {
   const { agentReady, mode, missingKeys, setMode } = engine;
   const missing = new Set(missingKeys);
 
   return (
     <Dialog open={open} onClose={onClose} title="Call settings" subtitle="Applies to everyone in this call." dark>
+      <section className="settings-section">
+        <span className="t-label">Invite</span>
+        <button type="button" className="btn btn-glass btn-block" onClick={onInvite}>
+          <Icon name="link" size={18} />
+          Copy invite link
+        </button>
+      </section>
+
       <section className="settings-section">
         <span className="t-label">Translation engine</span>
         {!agentReady && (

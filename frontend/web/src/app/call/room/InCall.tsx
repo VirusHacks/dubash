@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   useConnectionState,
   useLocalParticipant,
@@ -16,9 +16,28 @@ import SelfView from "./SelfView";
 import ControlBar from "./ControlBar";
 import LanguagePill from "./LanguagePill";
 import CallSettings from "./CallSettings";
-import CaptionsSidebar from "./CaptionsSidebar";
+import SidePanel, { type PanelTab } from "./SidePanel";
+import ChatView from "./ChatView";
+import { useChat } from "@/lib/chat/useChat";
+import type { RoomLike, RoomParticipantLike } from "@/lib/chat/client";
 import { Icon } from "@/components/Icon";
 import { Toasts, copyText, useToasts } from "@/components/ui";
+
+/** The browser's own online signal: it flips at once, before LiveKit notices. */
+function subscribeOnline(fn: () => void) {
+  window.addEventListener("online", fn);
+  window.addEventListener("offline", fn);
+  return () => {
+    window.removeEventListener("online", fn);
+    window.removeEventListener("offline", fn);
+  };
+}
+const useOnline = () => useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
+
+/** Stable (module-level) so useChat doesn't rebuild its client every render. */
+function isAgent(p: RoomParticipantLike): boolean {
+  return (p as { kind?: unknown }).kind === ParticipantKind.AGENT;
+}
 
 export default function InCall({
   initialLang,
@@ -31,8 +50,15 @@ export default function InCall({
   const { localParticipant, cameraTrack } = useLocalParticipant();
   const remotes = useRemoteParticipants();
   const connection = useConnectionState();
+  const online = useOnline();
   const [lang, setLang] = useState(initialLang);
-  const [captionsOpen, setCaptionsOpen] = useState(false);
+  // One side panel with two tabs; `panel` is the open tab (null: closed).
+  const [panel, setPanel] = useState<PanelTab | null>(null);
+  const [lastTab, setLastTab] = useState<PanelTab>("chat");
+  const captionsOpen = panel === "captions";
+  // Chat lives at call level: opening or closing the panel never resets it,
+  // and nothing here touches the media tracks.
+  const { chat, state: chatState } = useChat(room as unknown as RoomLike, { isAgent });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const engine = useDubashEngine();
   const toasts = useToasts();
@@ -87,12 +113,18 @@ export default function InCall({
     if (await copyText(inviteUrl)) toasts.show("Invite link copied");
   }
 
+  const names = useMemo(() => new Map(humanRemotes.map((p) => [p.identity, p.name || "Guest"])), [humanRemotes]);
+  const togglePanel = (tab: PanelTab) => {
+    setLastTab(tab);
+    setPanel((open) => (open === tab ? null : tab));
+  };
+
   const alone = humanRemotes.length === 0;
   const cameraOn = !!cameraTrack && cameraTrack.source === Track.Source.Camera && !cameraTrack.isMuted;
   const people = humanRemotes.length + 1;
 
   return (
-    <div className="call" data-captions={captionsOpen ? "open" : "closed"}>
+    <div className="call" data-captions={panel ? "open" : "closed"} data-panel={panel ?? "closed"}>
       <div className="call-stage">
         {alone ? (
           <Waiting inviteUrl={inviteUrl} cameraOn={cameraOn} onCopy={copyInvite} />
@@ -120,7 +152,7 @@ export default function InCall({
           </div>
         </header>
 
-        {connection === ConnectionState.Reconnecting && (
+        {(connection === ConnectionState.Reconnecting || !online) && (
           <div className="call-banner" role="status">
             <span className="spinner spinner-sm" aria-hidden />
             Reconnecting… your call will resume
@@ -131,21 +163,42 @@ export default function InCall({
           onLeave={onLeave}
           onInvite={copyInvite}
           captionsOpen={captionsOpen}
-          onToggleCaptions={() => setCaptionsOpen((v) => !v)}
+          onToggleCaptions={() => togglePanel("captions")}
+          chatOpen={panel === "chat"}
+          onToggleChat={() => togglePanel("chat")}
+          unread={chatState.unread}
           onSettings={() => setSettingsOpen(true)}
           settingsWarning={engine.missingKeys.length > 0}
         />
       </div>
 
-      {/* Captions: a side column on desktop (pushes the call), a sheet on phones. */}
-      <CaptionsSidebar
-        open={captionsOpen}
-        onClose={() => setCaptionsOpen(false)}
+      {/* Chat + captions: a side column on desktop (pushes the call), a
+          full-screen chat or a captions sheet on phones. */}
+      <SidePanel
+        open={panel !== null}
+        tab={panel ?? lastTab}
+        onTab={(t) => {
+          setLastTab(t);
+          setPanel(t);
+        }}
+        onClose={() => setPanel(null)}
         myLang={lang}
         peerLangs={peerLangs}
+        unread={chatState.unread}
+        chat={
+          <ChatView
+            chat={chat}
+            state={chatState}
+            myLang={lang}
+            names={names}
+            visible={panel === "chat"}
+            offline={!online || connection === ConnectionState.Reconnecting}
+            onCopied={() => toasts.show("Message copied")}
+          />
+        }
       />
 
-      <CallSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} engine={engine} />
+      <CallSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} engine={engine} onInvite={copyInvite} />
       <Toasts items={toasts.items} />
     </div>
   );

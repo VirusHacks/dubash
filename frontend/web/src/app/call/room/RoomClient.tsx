@@ -29,11 +29,24 @@ export default function RoomClient({ sessionId }: { sessionId: string }) {
   const [token, setToken] = useState<string | null>(null);
   const [serverUrl, setServerUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [identity] = useState(() =>
-    typeof crypto !== "undefined" && crypto.randomUUID
-      ? `peer-${crypto.randomUUID().slice(0, 8)}`
-      : `peer-${Math.random().toString(36).slice(2, 10)}`,
-  );
+  // Same identity for this call for the life of the tab: a reload rejoins as the
+  // same participant, so chat history comes back. sessionStorage is per tab, so
+  // a second tab is still a second participant.
+  const [identity] = useState(() => {
+    const key = `lt.identity.${sessionId}`;
+    const existing = saved(key);
+    if (existing) return existing;
+    const fresh =
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? `peer-${crypto.randomUUID().slice(0, 8)}`
+        : `peer-${Math.random().toString(36).slice(2, 10)}`;
+    try {
+      window.sessionStorage.setItem(key, fresh);
+    } catch {
+      // storage blocked: fall back to a fresh identity each load
+    }
+    return fresh;
+  });
   // Name + lang chosen on the pre-call screen.
   const [displayName] = useState(() => saved(STORAGE_KEY_NAME) ?? "");
   const [initialLang] = useState(() => saved(STORAGE_KEY_LANG) ?? "");

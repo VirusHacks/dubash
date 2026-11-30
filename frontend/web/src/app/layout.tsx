@@ -46,6 +46,9 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: dark)", color: "#0D1C18" },
   ],
   viewportFit: "cover",
+  // Android Chrome: shrink the layout when the keyboard opens, so the chat
+  // composer stays above it.
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

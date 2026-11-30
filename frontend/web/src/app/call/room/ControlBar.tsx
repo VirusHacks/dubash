@@ -15,6 +15,9 @@ export default function ControlBar({
   onToggleCaptions,
   onSettings,
   settingsWarning,
+  chatOpen,
+  onToggleChat,
+  unread,
 }: {
   onLeave: () => void;
   onInvite: () => void;
@@ -22,6 +25,9 @@ export default function ControlBar({
   onToggleCaptions: () => void;
   onSettings: () => void;
   settingsWarning?: boolean;
+  chatOpen: boolean;
+  onToggleChat: () => void;
+  unread: number;
 }) {
   const { localParticipant, microphoneTrack, cameraTrack } = useLocalParticipant();
   const room = useRoomContext();
@@ -71,7 +77,16 @@ export default function ControlBar({
         pressed={captionsOpen}
         onClick={onToggleCaptions}
       />
-      <Ctrl icon="link" label="Copy invite link" tip="Invite" onClick={onInvite} />
+      <Ctrl
+        icon="chat"
+        label={unread && !chatOpen ? `Chat, ${unread} unread` : "Chat"}
+        tip="Chat"
+        state={chatOpen ? "on-accent" : "on"}
+        pressed={chatOpen}
+        badge={chatOpen ? 0 : unread}
+        onClick={onToggleChat}
+      />
+      <Ctrl icon="link" label="Copy invite link" tip="Invite" className="ctrl-invite" onClick={onInvite} />
       <Ctrl
         icon="settings"
         label={settingsWarning ? "Call settings (some engine keys are missing)" : "Call settings"}
@@ -96,6 +111,8 @@ function Ctrl({
   pressed,
   warn,
   disabled,
+  badge,
+  className = "",
   onClick,
 }: {
   icon: IconName;
@@ -105,12 +122,14 @@ function Ctrl({
   pressed?: boolean;
   warn?: boolean;
   disabled?: boolean;
+  badge?: number;
+  className?: string;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
-      className={`ctrl${warn ? " icon-dot" : ""}`}
+      className={`ctrl${warn ? " icon-dot" : ""} ${className}`}
       data-state={state}
       data-tip={tip}
       aria-label={label}
@@ -119,6 +138,11 @@ function Ctrl({
       onClick={onClick}
     >
       <Icon name={icon} size={22} />
+      {badge ? (
+        <span className="ctrl-badge" aria-hidden>
+          {badge > 9 ? "9+" : badge}
+        </span>
+      ) : null}
     </button>
   );
 }
