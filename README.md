@@ -58,7 +58,22 @@ Bhashini and Sarvam translate one utterance at a time, after a ~0.6 s pause. If 
 engine has no voice for a language, listeners get captions only. Any subset of
 keys works, and missing ones show "… key not set" in the call header.
 
-## Quick start
+## Run everything with Docker
+
+```bash
+docker compose up --build
+```
+
+No `.env` needed. This starts a local LiveKit server (dev keys), the web app on
+<http://localhost:3000>, the call API on <http://localhost:8787/health> and the
+translator. Without engine keys, calls still connect and the UI shows "key not
+set". To translate, copy `.env.example` to `.env` and add `GEMINI_API_KEY`
+and/or `SARVAM_API_KEY` (and optionally LiveKit Cloud or Firebase values).
+
+Production (one server with HTTPS via Caddy) uses the overlay:
+`docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build`.
+
+## Quick start (without Docker)
 
 You need Node.js 20+ with [pnpm](https://pnpm.io/), Python 3.11+ with
 [uv](https://docs.astral.sh/uv/), and a [LiveKit Cloud](https://cloud.livekit.io)

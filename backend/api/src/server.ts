@@ -17,9 +17,15 @@ mkdirSync(dirname(dbPath), { recursive: true });
 const missing: string[] = [];
 
 let firebase: Pick<Deps, "verifyIdToken" | "push"> = { verifyIdToken: null, push: null };
+// Service-account key: a file path (local), or base64 JSON in an env var (containers/cloud).
 const saPath = env.FIREBASE_SERVICE_ACCOUNT;
-if (saPath && existsSync(saPath)) {
-  const fb = initializeApp({ credential: cert(JSON.parse(readFileSync(saPath, "utf8")) as ServiceAccount) });
+const saJson = env.FIREBASE_SERVICE_ACCOUNT_B64
+  ? Buffer.from(env.FIREBASE_SERVICE_ACCOUNT_B64, "base64").toString("utf8")
+  : saPath && existsSync(saPath)
+    ? readFileSync(saPath, "utf8")
+    : null;
+if (saJson) {
+  const fb = initializeApp({ credential: cert(JSON.parse(saJson) as ServiceAccount) });
   const auth = getAuth(fb);
   const messaging = getMessaging(fb);
   firebase = {
@@ -36,12 +42,17 @@ if (saPath && existsSync(saPath)) {
     },
   };
 } else {
-  missing.push("FIREBASE_SERVICE_ACCOUNT");
+  missing.push("FIREBASE_SERVICE_ACCOUNT / FIREBASE_SERVICE_ACCOUNT_B64");
 }
 
 const livekit =
   env.LIVEKIT_URL && env.LIVEKIT_API_KEY && env.LIVEKIT_API_SECRET
-    ? createLiveKit({ url: env.LIVEKIT_URL, apiKey: env.LIVEKIT_API_KEY, apiSecret: env.LIVEKIT_API_SECRET })
+    ? createLiveKit({
+        url: env.LIVEKIT_URL,
+        publicUrl: env.LIVEKIT_PUBLIC_URL,
+        apiKey: env.LIVEKIT_API_KEY,
+        apiSecret: env.LIVEKIT_API_SECRET,
+      })
     : (missing.push("LIVEKIT_URL/LIVEKIT_API_KEY/LIVEKIT_API_SECRET"), null);
 
 const app = createApp({

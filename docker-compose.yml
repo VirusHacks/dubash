@@ -1,0 +1,67 @@
+# Dubash — everything with one command:  docker compose up --build
+#
+# Works with no .env at all: a local LiveKit server (dev keys) carries the
+# calls, the web app shows its landing page, and the translator reports
+# "key not set" for engines you haven't configured. Copy .env.example to .env
+# to add engine keys, Firebase (for the mobile app) or LiveKit Cloud.
+#
+#   http://localhost:3000   web (landing + browser calls)
+#   http://localhost:8787   call API for the Android app (/health)
+
+name: dubash
+
+services:
+  livekit:
+    image: livekit/livekit-server:v1.13.11
+    # Dev mode: API key "devkey", secret "secret". LIVEKIT_NODE_IP is the address
+    # browsers/phones use for media (your LAN IP to call from a phone).
+    command: --dev --bind 0.0.0.0 --node-ip ${LIVEKIT_NODE_IP:-127.0.0.1}
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
+    restart: unless-stopped
+
+  web:
+    build: ./frontend/web
+    ports:
+      - "3000:8080"
+    environment:
+      LIVEKIT_URL: ${LIVEKIT_URL:-ws://livekit:7880}
+      LIVEKIT_PUBLIC_URL: ${LIVEKIT_PUBLIC_URL:-ws://localhost:7880}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-devkey}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-secret}
+    depends_on: [livekit]
+    restart: unless-stopped
+
+  api:
+    build: ./backend/api
+    ports:
+      - "8787:8787"
+    environment:
+      LIVEKIT_URL: ${LIVEKIT_URL:-ws://livekit:7880}
+      LIVEKIT_PUBLIC_URL: ${LIVEKIT_PUBLIC_URL:-ws://localhost:7880}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-devkey}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-secret}
+      FIREBASE_SERVICE_ACCOUNT_B64: ${FIREBASE_SERVICE_ACCOUNT_B64:-}
+    volumes:
+      - api-data:/app/data
+    depends_on: [livekit]
+    restart: unless-stopped
+
+  translator:
+    build: ./backend/translator
+    environment:
+      LIVEKIT_URL: ${LIVEKIT_URL:-ws://livekit:7880}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-devkey}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-secret}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      BHASHINI_USER_ID: ${BHASHINI_USER_ID:-}
+      BHASHINI_API_KEY: ${BHASHINI_API_KEY:-}
+      BHASHINI_PIPELINE_ID: ${BHASHINI_PIPELINE_ID:-}
+    depends_on: [livekit]
+    restart: unless-stopped
+
+volumes:
+  api-data:

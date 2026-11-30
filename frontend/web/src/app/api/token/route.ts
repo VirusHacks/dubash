@@ -75,5 +75,6 @@ export async function GET(req: NextRequest) {
 
   const token = await at.toJwt();
 
-  return NextResponse.json({ token, serverUrl });
+  // In Docker the server reaches LiveKit internally; browsers need the public URL.
+  return NextResponse.json({ token, serverUrl: process.env.LIVEKIT_PUBLIC_URL || serverUrl });
 }

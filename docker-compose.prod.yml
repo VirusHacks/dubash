@@ -1,0 +1,44 @@
+# Production overlay for a single server (AWS EC2):
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Uses LiveKit Cloud (LIVEKIT_* from .env) instead of the local dev server,
+# and puts Caddy in front for HTTPS on DUBASH_HOST and api.DUBASH_HOST.
+
+services:
+  livekit:
+    profiles: ["local-livekit"] # not started in production
+
+  web:
+    ports: !reset []
+    environment:
+      LIVEKIT_URL: ${LIVEKIT_URL:?set LIVEKIT_URL in .env}
+      LIVEKIT_PUBLIC_URL: ${LIVEKIT_URL}
+    depends_on: !reset []
+
+  api:
+    ports: !reset []
+    environment:
+      LIVEKIT_URL: ${LIVEKIT_URL:?set LIVEKIT_URL in .env}
+      LIVEKIT_PUBLIC_URL: ${LIVEKIT_URL}
+    depends_on: !reset []
+
+  translator:
+    environment:
+      LIVEKIT_URL: ${LIVEKIT_URL:?set LIVEKIT_URL in .env}
+    depends_on: !reset []
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DUBASH_HOST: ${DUBASH_HOST:?set DUBASH_HOST in .env, e.g. 13-233-10-20.sslip.io}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [web, api]
+    restart: unless-stopped
+
+volumes:
+  caddy-data:

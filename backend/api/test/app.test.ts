@@ -243,6 +243,13 @@ test("missing LiveKit or push config -> 503 on calls", async () => {
   assert.match((await res.json()).error, /livekit not configured/);
 });
 
+test("public LiveKit URL is what clients get; internal URL stays private", () => {
+  const lk = createLiveKit({ url: "ws://livekit:7880", publicUrl: "wss://calls.example.com", apiKey: "k", apiSecret: "s".repeat(32) });
+  assert.equal(lk.url, "wss://calls.example.com");
+  const same = createLiveKit({ url: "wss://x.livekit.cloud", apiKey: "k", apiSecret: "s".repeat(32) });
+  assert.equal(same.url, "wss://x.livekit.cloud");
+});
+
 test("real token mint carries room grant, lang attribute and translator dispatch", async () => {
   const lk = createLiveKit({ url: "wss://x", apiKey: "devkey", apiSecret: "secret-secret-secret-secret-secret" });
   const jwt = await lk.mintToken("call-1", "alice", "Alice", "ta", { "dubash.f2f_lang": "hi" });

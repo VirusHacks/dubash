@@ -15,11 +15,15 @@ export interface LiveKit {
   deleteRoom(room: string): Promise<void>;
 }
 
-export function createLiveKit(cfg: { url: string; apiKey: string; apiSecret: string }): LiveKit {
+/**
+ * `url` is how this server reaches LiveKit (in Docker: ws://livekit:7880);
+ * `publicUrl` is what phones and browsers connect to (defaults to `url`).
+ */
+export function createLiveKit(cfg: { url: string; publicUrl?: string; apiKey: string; apiSecret: string }): LiveKit {
   const httpUrl = cfg.url.replace(/^ws/, "http");
   const rooms = new RoomServiceClient(httpUrl, cfg.apiKey, cfg.apiSecret);
   return {
-    url: cfg.url,
+    url: cfg.publicUrl || cfg.url,
     async mintToken(room, identity, name, lang, extra) {
       const at = new AccessToken(cfg.apiKey, cfg.apiSecret, {
         identity,

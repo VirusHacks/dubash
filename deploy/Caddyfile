@@ -1,0 +1,11 @@
+# HTTPS for Dubash on one server. Caddy fetches free Let's Encrypt certificates.
+# DUBASH_HOST is e.g. 13-233-10-20.sslip.io (sslip.io resolves to the IP in the name).
+{$DUBASH_HOST} {
+	encode zstd gzip
+	reverse_proxy web:8080
+}
+
+api.{$DUBASH_HOST} {
+	encode zstd gzip
+	reverse_proxy api:8787
+}
