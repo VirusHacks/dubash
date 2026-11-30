@@ -126,6 +126,15 @@ translation, Gemini as fallback), with view-original, typing, delivery and read 
 on LiveKit RPC and text streams inside the call, so there is no extra service, and messages are kept
 in memory for the call only. Details: [`docs/specs/2026-11-30-in-call-chat.md`](docs/specs/2026-11-30-in-call-chat.md).
 
+### Voice notes
+
+The chat also takes voice notes. Tap the mic, speak in your language, and the other person hears
+it in theirs: Sarvam transcribes it, translates the words and reads them out in a neutral voice
+that is labelled "AI voice", with the transcript underneath. Your own recording and words are one
+tap away. Your call mic pauses while a note records or plays, so notes never leak into live
+dubbing. Recordings travel on LiveKit byte streams to the translator agent and stay in memory for
+the call only. Details: [`docs/specs/2026-11-30-voice-notes.md`](docs/specs/2026-11-30-voice-notes.md).
+
 ## Run everything with Docker
 
 ```bash

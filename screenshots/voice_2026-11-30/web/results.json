@@ -1,0 +1,197 @@
+[
+  {
+    "name": "both call mics live",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "translator joined",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mic button shown in an empty composer",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mic turns into send while typing",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "call mic paused while recording",
+    "ok": true,
+    "detail": "before true"
+  },
+  {
+    "name": "recording banner explains the paused mic",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "live recording timer runs",
+    "ok": true,
+    "detail": "0:03"
+  },
+  {
+    "name": "stop goes to preview",
+    "ok": true,
+    "detail": "0:10"
+  },
+  {
+    "name": "preview plays back the recording",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "sender's note is acknowledged",
+    "ok": true,
+    "detail": "Listening… | 23:40 · Sent"
+  },
+  {
+    "name": "call mic back on after sending",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "video stream untouched by recording",
+    "ok": true,
+    "detail": "f2c00326-9af3-4599-915b-fd23d53376e0,842eedae-1ccf-487e-b43f-e7a1db454b42"
+  },
+  {
+    "name": "receiver gets an unread badge",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "English voice → Tamil AI voice",
+    "ok": true,
+    "detail": "AI voice · Tamil · 5317 ms send→playable"
+  },
+  {
+    "name": "Tamil transcript shown",
+    "ok": true,
+    "detail": "டிசம்பர் 5ஆம் தேதி 20000 ரூபாய் டெபாசிட். தயவு செய்து இந்த வீட்டை வேறு யாருக்கும் கொடுக்க வேண்டாம். ஹாய் மீனாட்சி, டிசம்பர் 5ஆம் தேதி 20000 ரூபாய் டெபாசிட் செலுத்தி விடுகிறேன்."
+  },
+  {
+    "name": "amount and date kept",
+    "ok": true,
+    "detail": "டிசம்பர் 5ஆம் தேதி 20000 ரூபாய் டெபாசிட். தயவு செய்து இந்த வீட்டை வேறு யாருக்கும் கொடுக்க வேண்டாம். ஹாய் மீனாட்சி, டிசம்பர் 5ஆம் தேதி 20000 ரூபாய் டெபாசிட் செலுத்தி விடுகிறேன்."
+  },
+  {
+    "name": "sender sees their own transcript",
+    "ok": true,
+    "detail": "Deposit of 20000 rupees on the 5th of December. Please do not give the flat to anyone else. Hi Meenakshi, I will pay the deposit of 20000 rupees on the 5th."
+  },
+  {
+    "name": "sender sees a real read receipt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "translated voice plays",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "receiver's call mic paused during playback",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "playhead moves along the waveform",
+    "ok": true,
+    "detail": "6 bars played"
+  },
+  {
+    "name": "speed cycles to 1.5×",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "speed cycles to 2×",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "tapping the waveform seeks",
+    "ok": true,
+    "detail": "30/36 bars after seeking to 80%"
+  },
+  {
+    "name": "mic restored after pausing",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "switch to the original recording",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "original recording plays",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "original English transcript on request",
+    "ok": true,
+    "detail": "Deposit of 20000 rupees on the 5th of December. Please do not give the flat to anyone else. Hi Meenakshi, I will pay the deposit of 20000 rupees on the 5th."
+  },
+  {
+    "name": "Tamil voice → English AI voice",
+    "ok": true,
+    "detail": "The rent is ₹15,000 per month. Okay, Aarav, I will give you the key on December 5th. The rent is ₹15,000 per month."
+  },
+  {
+    "name": "English transcript is English",
+    "ok": true,
+    "detail": "The rent is ₹15,000 per month. Okay, Aarav, I will give you the key on December 5th. The rent is ₹15,000 per month."
+  },
+  {
+    "name": "voice then text arrive in send order",
+    "ok": true,
+    "detail": "voice,text"
+  },
+  {
+    "name": "cancelled recording sends nothing",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mic restored after cancelling",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "same language: original voice, no AI voice",
+    "ok": true,
+    "detail": "(no tag) · Deposit of 20000 rupees on the 5th of December. Please do not give the flat to anyone else. Hi Meenakshi, I will pay the deposit of 20000 rupees on the 5th."
+  },
+  {
+    "name": "earlier voice notes offer Translate after a language switch",
+    "ok": true,
+    "detail": "2 earlier messages aren’t in Gujarati · Translate"
+  },
+  {
+    "name": "retranslated into Gujarati voice on demand",
+    "ok": true,
+    "detail": "5મી ડિસેમ્બરના રોજ 20000 રૂપિયા. મહેરબાની કરીને આ ફ્લેટ કોઈ બીજાને આપશો નહીં. હાય મીનાક્ષી, હું 20000 રૂપિયાની ડિપોઝિટ ચૂકવીશ."
+  },
+  {
+    "name": "voice note sent while offline arrives after reconnect",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "no duplicate voice note after reconnect",
+    "ok": true,
+    "detail": "3 incoming"
+  },
+  {
+    "name": "denied microphone explains how to allow it",
+    "ok": true,
+    "detail": "Microphone access is blocked. Allow it in your browser’s site settings to record."
+  }
+]
