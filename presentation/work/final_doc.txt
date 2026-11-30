@@ -1,0 +1,427 @@
+DUBASH / FINAL PRODUCT BLUEPRINT
+
+WISPR FLOW × SCALER
+
+
+
+
+Your voice.
+Their language.
+A FaceTime-inspired calling experience for multilingual India,
+powered by simultaneous speech-to-speech translation.
+
+
+
+
+USER-SUPPLIED VISUAL REFERENCE / NOT A WORKING PRODUCT SCREEN
+
+
+
+
+IDEATION / UX / REAL-TIME MEDIA / AI ARCHITECTURE
+
+30 NOVEMBER 2026 • GEMINI + SARVAM
+DUBASH / PRODUCT & ENGINEERING
+
+
+01 / PRODUCT THESIS
+
+
+
+Language should never end a
+conversation.
+Dubash turns a normal video call into a two-way conversation across languages, without requiring the
+receiver to install an app.
+
+The problem
+The original ideation began with a Tamil-speaking landlord explaining rent, deposit and move-in dates to
+someone who could only understand part of the conversation. Misunderstandings in these moments
+have real financial and practical consequences.
+
+
+
+  Migrants & students                                   Small businesses
+  Speak to landlords, local services and employers in   Negotiate prices, quantities and delivery dates
+  a familiar language.                                  with buyers and suppliers.
+
+
+
+
+  Clinics & offices                                     Families & everyday users
+  Improve access across languages, with human           Talk naturally across regional languages without
+  confirmation of critical details.                     relying on an interpreter.
+
+
+
+
+The product
+A caller creates a room and shares a link. Both participants choose their preferred language, grant
+microphone and camera permission, and consent to translation. Each sees the other person live and
+hears translated speech in their own language.
+
+Why Dubash is different
+Indian-language-first design; code-mixed speech; optional voice characteristic preservation; speech
+polishing; shared confirmation of amounts and dates; bilingual summaries. These are proposed
+differentiators, not verified market-exclusive claims.
+
+
+
+
+FINAL IDEATION • 30 NOV 2026                                                                              02 / 09
+DUBASH / PRODUCT & ENGINEERING
+
+
+02 / SCOPE & POSITIONING
+
+
+
+Voice-first, not another meeting app.
+The first release focuses on one-to-one browser calls. Native mobile apps, voice notes and
+phone-number calling are later extensions.
+
+
+
+ Capability                    First release                              Later scope
+
+
+ Calling                       Two-person video and audio, guest link,    Native iOS/Android, telephone bridge
+                               mic/camera controls
+
+ Translation                   English ↔ Hindi and Tamil; validate        Broader Indian language coverage
+                               code-mixed speech
+
+ Voice                         Neutral voice or consented                 Explicit voice profiles, opt-in voice
+                               preservation where supported               notes
+
+ Intelligence                  Live critical-detail alerts, optional      Controlled polish, shared agreement
+                               summary                                    workflow
+
+ Access                        Mobile browser, no receiver installation   Native notifications and contact
+                                                                          integration
+
+
+Wispr Flow alignment
+Dubash adapts the principle of natural speech becoming clean, useful output to multilingual
+conversation. The controlled Sarvam path can remove fillers and repetitions while preserving intent; it
+must not change commitments, negation or numbers. No Wispr API dependency is assumed.
+
+Commercial direction
+Free access for individuals is the proposed entry point; paid plans for traders, exporters, brokers and
+organizations are a future hypothesis. Usage projections are planning assumptions, not traction: 10,000
+users and 500,000 translated minutes/month at year-one exit; 100,000 users and 5 million
+minutes/month at year-two exit.
+
+
+
+
+FINAL IDEATION • 30 NOV 2026                                                                                      03 / 09
+DUBASH / PRODUCT & ENGINEERING
+
+
+03 / EXPERIENCE DESIGN
+
+
+
+Make translation feel invisible.
+Design reference: the supplied three-screen mobile calling and messaging concept. Visual direction:
+warm, restrained, immersive and FaceTime-inspired.
+
+
+
+
+Reference supplied by the team. It is inspiration, not an existing Dubash screen or evidence of implementation.
+
+
+
+
+   Immersive call                                                    Language controls
+   Full-screen remote video, floating self-view,                     A compact language pair indicator,
+   discreet timer and translucent controls.                          translated/original audio toggle and live status.
+
+
+
+
+   Guest experience                                                  Trust & accessibility
+   One link, language choice, consent and device                     Clear translation disclosure, readable controls,
+   preview; no mandatory guest account.                              optional captions and confirmation cards.
+
+FINAL IDEATION • 30 NOV 2026                                                                                            04 / 09
+DUBASH / PRODUCT & ENGINEERING
+
+
+04 / SYSTEM ARCHITECTURE
+
+
+
+Keep video live. Translate audio
+separately.
+Foundation: fork the LiveKit Gemini Live Translate example, subject to setup, license and hackathon
+reuse checks. Next.js remains the application layer.
+
+
+
+  Participant A                                                     Participant B
+  English microphone + camera                                       Hindi / Tamil microphone + camera
+
+
+
+
+  LiveKit / WebRTC SFU
+  Forward video independently. Route isolated original microphone tracks to the worker.
+
+
+
+
+  Session A → B                                                     Session B → A
+  A microphone → Gemini or Sarvam → B                               B microphone → Gemini or Sarvam → A
+  target-language audio                                             target-language audio
+
+
+
+
+  Selective playback
+  B subscribes to A translated track; A subscribes to B translated track. No worker loopback.
+
+
+
+Parallel intelligence path
+Optional transcripts feed amount/date extraction, bilingual confirmations and call summary generation.
+Keep this off the critical audio path; post-playback alerts cannot retroactively prevent incorrect speech.
+
+Media isolation
+Use per-participant identities and track metadata, scoped room tokens, server-enforced subscription
+permissions where supported, browser echo cancellation and explicit original-audio fallback. Never mix
+both microphones into one translation session.
+
+
+
+
+FINAL IDEATION • 30 NOV 2026                                                                              05 / 09
+DUBASH / PRODUCT & ENGINEERING
+
+
+05 / TRANSLATION ENGINES
+
+
+
+Two providers. One media contract.
+Gemini is the native simultaneous baseline; Sarvam is the controllable Indian-language pipeline. Both are
+replaceable behind the same worker interface.
+
+
+
+                      Gemini Instant                            Sarvam Flow
+
+
+ Processing           Continuous audio → audio                  Streaming STT → incremental translation
+                                                                → streaming TTS
+
+ Input                Persistent audio session;                 Saaras streaming partial transcripts
+                      provider-recommended frame size
+
+ Output               Translated PCM audio as produced          Bulbul streaming audio from committed
+                                                                target text
+
+ Control              Provider manages linguistic context       Adaptive read/write, explicit polishing and
+                                                                checks
+
+ Voice                Vocal characteristic preservation where   Neutral TTS first; consented cloning
+                      supported                                 separately
+
+ Risk                 Preview access, quality, stalls           Segmentation, API overhead, fragmented
+                                                                prosody
+
+
+Gemini implementation
+Start with the dedicated Gemini Live Translate preview, not a turn-based conversational voice assistant.
+Open one persistent session per speaker/target direction. Stream input continuously and publish
+returned audio frames immediately. Confirm model ID, supported target languages, region and access
+before integrating.
+
+Sarvam implementation
+Start with managed streaming speech recognition and synthesis APIs, plus the managed translation
+endpoint. Use the latest available low-latency Saaras and Bulbul models (V4 / V4 Flash candidates).
+Verify exact IDs and streaming contracts against the current provider documentation.
+
+Provider contract
+start(source, target, consent), pushAudio(frame), translatedAudio events, transcript events, status/error
+events, close(). Maintain per-direction state and bounded queues; switch engines at safe segment
+boundaries rather than duplicating playback.
+
+
+
+
+FINAL IDEATION • 30 NOV 2026                                                                           06 / 09
+DUBASH / PRODUCT & ENGINEERING
+
+
+06 / STREAMING ALGORITHM
+
+
+
+Translate meaning, not arbitrary word
+counts.
+Do not wait for the whole statement unless meaning requires it. Do not blindly translate every two or
+three words either.
+
+Full statement baseline
+Listen → finish statement → translate → play.
+                   0s           1s            2s            3s            4s            5s            6s           7s              8s
+
+Source
+
+
+Translated
+
+
+
+Simultaneous streaming
+Listen continuously; commit stable meaning and play while speech continues.
+                   0s           1s            2s            3s            4s            5s            6s           7s              8s
+
+Source
+
+
+Translated
+
+
+
+
+Illustrative timing only: five seconds of speech, 1.5 seconds of hypothetical initial processing. Not a measured API result.
+
+
+Adaptive Sarvam controller
+Consume partial transcript revisions; identify a stable source prefix; translate using prior context;
+compare successive target hypotheses; commit only a stable, meaningful target segment; stream it to
+TTS. Keep listening while synthesis and playback run. Never replay already committed content.
+
+
+
+  Tuning parameter                            Starting experiment
+
+
+  Audio framing                               20 ms media frames; aggregate per provider contract
+
+  Context evaluation                          100–200 ms; compare 2–3 transcript updates
+
+  Segmentation                                2–3 stable words minimum candidate; typically 3–7 words or clause
+
+  Critical meaning                            Hold incomplete amounts, dates, negation and commitments
+
+  Playback                                    Small adaptive jitter buffer; bound queue and monitor lag
+
+
+
+
+FINAL IDEATION • 30 NOV 2026                                                                                                   07 / 09
+DUBASH / PRODUCT & ENGINEERING
+
+
+07 / PERFORMANCE & DEPLOYMENT
+
+
+
+Measure the delay that people feel.
+No end-to-end performance has been measured for Dubash. The figures below are engineering
+acceptance targets, not provider guarantees.
+
+
+
+  First audible output                                      Continuous semantic lag
+  Target < 1 s where meaning permits; report                Target median < 1.5 s and P95 < 2.5 s.
+  P50/P95.
+
+
+
+
+  Quality                                                   Long calls
+  Test Hindi/Tamil in both directions, Hinglish and         Monitor lag accumulation, gaps, interruption
+  Tanglish; score fidelity and numbers.                     behavior and reconnects.
+
+
+
+
+Benchmark design
+Replay identical consented speech samples into each engine, capture actual receiver playback, align
+source and translated meaning, and measure first audio and semantic lag separately. Repeat with short
+and long sentences, overlapping speakers, Wi-Fi and Indian mobile networks. Compare full-statement,
+Wait-2, Wait-3, Wait-5 and adaptive Sarvam against native Gemini.
+
+
+
+ Deployment                           Decision
+
+
+ Managed APIs                         Default: latest supported models, warm connections, minimal operational
+                                      burden.
+
+ Self-hosted translation              Only if profiling proves a bottleneck. Evaluate Sarvam Translate weights,
+                                      licensing, warm GPU and regional availability.
+
+ Full self-hosting                    Not assumed faster; speech model availability and inference optimization
+                                      must be verified.
+
+
+Latency engineering
+Co-locate worker and media services where practical; avoid cold starts, repeated handshakes and file
+uploads. Monitor capture, network, context wait, inference, queue and playback independently. Prefer
+bounded buffering over arbitrary early output.
+
+
+
+
+FINAL IDEATION • 30 NOV 2026                                                                               08 / 09
+DUBASH / PRODUCT & ENGINEERING
+
+
+08 / DELIVERY & TRUST
+
+
+
+Build the baseline. Prove the
+advantage.
+Implementation sequence and source references for the final architecture.
+
+
+
+  Phase                       Deliverable
+
+
+  01 / Foundation             Clone LiveKit example; validate two-device video, guest link and bidirectional Gemini
+                              streaming.
+
+  02 / Product                FaceTime-style responsive UI, consent flow, language choice, track routing and
+                              recovery.
+
+  03 / Sarvam                 Managed STT + translation + TTS; adaptive controller; compare with full-statement
+                              baseline.
+
+  04 / Intelligence           Critical-detail checks, controlled polishing, optional bilingual summaries.
+
+  05 / Validation             Device/network tests, latency report, quality evaluation and transparent demo.
+
+
+Privacy and safety
+Disclose AI translation before capture; obtain explicit consent for voice preservation or cloning. Default
+to no stored call audio, opt-in summaries, deletion controls, scoped credentials and minimal logs.
+Provider processing and retention must be disclosed and verified. Do not treat translations as
+authoritative for medical or financial decisions.
+
+Risks and fallback
+Preview API access or stalls, mistranslation, lip mismatch, echo, overlapping speech and network loss.
+Keep video connected, show a clear translation status, offer original audio or retry, and ask both parties
+to confirm sensitive details.
+
+Technical references
+Original Dubash ideation document (team supplied, 30 Nov 2026)
+LiveKit Gemini Live Translate repository
+Gemini Live Translate documentation
+Sarvam real-time speech documentation
+Sarvam self-hosting documentation
+Apple software design / supplied design reference
+
+
+
+
+FINAL IDEATION • 30 NOV 2026                                                                                   09 / 09
+

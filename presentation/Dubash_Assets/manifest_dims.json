@@ -1,0 +1,472 @@
+{
+  "feat1_voice": {
+    "src": "feat1_voice.png",
+    "mode": "object",
+    "bg_before": [
+      246.0,
+      245.0,
+      241.0
+    ],
+    "w": 1109,
+    "h": 918,
+    "file": "feat1_voice.jpg"
+  },
+  "feat2_bidir": {
+    "src": "feat2_bidir.png",
+    "mode": "object",
+    "bg_before": [
+      246.0,
+      245.0,
+      241.0
+    ],
+    "w": 1097,
+    "h": 854,
+    "file": "feat2_bidir.jpg"
+  },
+  "feat3_polish": {
+    "src": "feat3_polish.png",
+    "mode": "object",
+    "bg_before": [
+      246.0,
+      246.0,
+      242.0
+    ],
+    "w": 1188,
+    "h": 817,
+    "file": "feat3_polish.jpg"
+  },
+  "feat4_codemix": {
+    "src": "feat4_codemix.png",
+    "mode": "object",
+    "bg_before": [
+      246.0,
+      246.0,
+      242.0
+    ],
+    "w": 1019,
+    "h": 807,
+    "file": "feat4_codemix.jpg"
+  },
+  "feat5_critical": {
+    "src": "feat5_critical.png",
+    "mode": "object",
+    "bg_before": [
+      246.0,
+      245.0,
+      241.0
+    ],
+    "w": 1085,
+    "h": 944,
+    "file": "feat5_critical.jpg"
+  },
+  "feat6_summary": {
+    "src": "feat6_summary.png",
+    "mode": "object",
+    "bg_before": [
+      246.0,
+      245.0,
+      241.0
+    ],
+    "w": 984,
+    "h": 890,
+    "file": "feat6_summary.jpg"
+  },
+  "arch_phoneA": {
+    "src": "arch_phoneA.png",
+    "mode": "object",
+    "bg_before": [
+      245.0,
+      245.0,
+      241.0
+    ],
+    "w": 762,
+    "h": 1224,
+    "file": "arch_phoneA.jpg"
+  },
+  "arch_phoneB": {
+    "src": "arch_phoneB_v2.png",
+    "mode": "object",
+    "bg_before": [
+      244.0,
+      243.0,
+      241.0
+    ],
+    "w": 761,
+    "h": 1222,
+    "file": "arch_phoneB.jpg"
+  },
+  "idea_diorama": {
+    "src": "idea_diorama.png",
+    "mode": "objectfull",
+    "bg_before": [
+      244.0,
+      243.0,
+      239.0
+    ],
+    "w": 1448,
+    "h": 1086,
+    "file": "idea_diorama.jpg"
+  },
+  "process_env": {
+    "src": "process_env.png",
+    "mode": "objectfull",
+    "bg_before": [
+      246.0,
+      245.0,
+      241.0
+    ],
+    "w": 1600,
+    "h": 687,
+    "file": "process_env.jpg"
+  },
+  "problem_before": {
+    "src": "problem_before.png",
+    "mode": "photo",
+    "w": 1600,
+    "h": 900,
+    "file": "problem_before.jpg"
+  },
+  "closing": {
+    "src": "closing.png",
+    "mode": "photo",
+    "w": 1939,
+    "h": 811,
+    "file": "closing.jpg"
+  },
+  "arch_sfu": {
+    "src": "arch_sfu.png",
+    "mode": "object",
+    "bg_before": [
+      246.0,
+      245.0,
+      242.0
+    ],
+    "w": 1199,
+    "h": 941,
+    "file": "arch_sfu.jpg"
+  },
+  "arch_worker": {
+    "src": "arch_worker.png",
+    "mode": "object",
+    "bg_before": [
+      246.0,
+      245.0,
+      242.0
+    ],
+    "w": 1077,
+    "h": 931,
+    "file": "arch_worker.jpg"
+  },
+  "arch_gemini": {
+    "src": "arch_gemini.png",
+    "mode": "object",
+    "bg_before": [
+      247.0,
+      246.0,
+      242.0
+    ],
+    "w": 1105,
+    "h": 929,
+    "file": "arch_gemini.jpg"
+  },
+  "arch_sarvam": {
+    "src": "arch_sarvam.png",
+    "mode": "object",
+    "bg_before": [
+      247.0,
+      246.0,
+      243.0
+    ],
+    "w": 1254,
+    "h": 912,
+    "file": "arch_sarvam.jpg"
+  },
+  "arch_intel": {
+    "src": "arch_intel.png",
+    "mode": "object",
+    "bg_before": [
+      247.0,
+      246.0,
+      241.0
+    ],
+    "w": 1159,
+    "h": 969,
+    "file": "arch_intel.jpg"
+  },
+  "stack": {
+    "src": "stack.png",
+    "mode": "object",
+    "bg_before": [
+      246.0,
+      245.0,
+      242.0
+    ],
+    "w": 652,
+    "h": 1430,
+    "file": "stack.jpg"
+  },
+  "waveform": {
+    "src": "waveform.png",
+    "mode": "object",
+    "bg_before": [
+      247.0,
+      245.0,
+      241.0
+    ],
+    "w": 1600,
+    "h": 269,
+    "file": "waveform.jpg"
+  },
+  "waveform_src": {
+    "src": "waveform.png",
+    "mode": "object",
+    "bg_before": [
+      247.0,
+      245.0,
+      241.0
+    ],
+    "w": 1600,
+    "h": 269,
+    "file": "waveform_src.jpg",
+    "derived": "waveform tinted to ink2"
+  },
+  "waveform_long": {
+    "file": "waveform_long.jpg",
+    "w": 3200,
+    "h": 269,
+    "derived": "waveform + mirror"
+  },
+  "waveform_src_long": {
+    "file": "waveform_src_long.jpg",
+    "w": 3200,
+    "h": 269,
+    "derived": "waveform_src + mirror"
+  },
+  "hero_phone": {
+    "src": "hero_phone.png",
+    "mode": "object",
+    "bg_before": [
+      246.0,
+      245.0,
+      241.0
+    ],
+    "w": 802,
+    "h": 1442,
+    "file": "hero_phone.jpg"
+  },
+  "arch_trust": {
+    "src": "arch_trust.png",
+    "mode": "object",
+    "bg_before": [
+      246.0,
+      245.0,
+      242.0
+    ],
+    "w": 993,
+    "h": 1054,
+    "file": "arch_trust.jpg"
+  },
+  "arch_monitor": {
+    "src": "arch_monitor.png",
+    "mode": "object",
+    "bg_before": [
+      248.0,
+      246.0,
+      243.0
+    ],
+    "w": 926,
+    "h": 1042,
+    "file": "arch_monitor.jpg"
+  },
+  "arch_gemini_w": {
+    "src": "arch_gemini.png",
+    "mode": "object",
+    "bg_before": [
+      247.0,
+      246.0,
+      242.0
+    ],
+    "w": 1105,
+    "h": 929,
+    "file": "arch_gemini_w.jpg",
+    "variant": "white background"
+  },
+  "arch_sarvam_w": {
+    "src": "arch_sarvam.png",
+    "mode": "object",
+    "bg_before": [
+      247.0,
+      246.0,
+      243.0
+    ],
+    "w": 1254,
+    "h": 912,
+    "file": "arch_sarvam_w.jpg",
+    "variant": "white background"
+  },
+  "arch_intel_w": {
+    "src": "arch_intel.png",
+    "mode": "object",
+    "bg_before": [
+      247.0,
+      246.0,
+      241.0
+    ],
+    "w": 1159,
+    "h": 969,
+    "file": "arch_intel_w.jpg",
+    "variant": "white background"
+  },
+  "arch_trust_w": {
+    "src": "arch_trust.png",
+    "mode": "object",
+    "bg_before": [
+      246.0,
+      245.0,
+      242.0
+    ],
+    "w": 993,
+    "h": 1054,
+    "file": "arch_trust_w.jpg",
+    "variant": "white background"
+  },
+  "arch_monitor_w": {
+    "src": "arch_monitor.png",
+    "mode": "object",
+    "bg_before": [
+      248.0,
+      246.0,
+      243.0
+    ],
+    "w": 926,
+    "h": 1042,
+    "file": "arch_monitor_w.jpg",
+    "variant": "white background"
+  },
+  "ui_join": {
+    "src": "ui_join.png",
+    "mode": "object",
+    "bg_before": [
+      246.0,
+      245.0,
+      242.0
+    ],
+    "w": 806,
+    "h": 1431,
+    "file": "ui_join.jpg"
+  },
+  "ui_language": {
+    "src": "ui_language.png",
+    "mode": "object",
+    "bg_before": [
+      246.0,
+      245.0,
+      242.0
+    ],
+    "w": 808,
+    "h": 1437,
+    "file": "ui_language.jpg"
+  },
+  "ui_consent": {
+    "src": "ui_consent.png",
+    "mode": "object",
+    "bg_before": [
+      246.0,
+      245.0,
+      242.0
+    ],
+    "w": 803,
+    "h": 1435,
+    "file": "ui_consent.jpg"
+  },
+  "ui_call": {
+    "src": "ui_call_tamil.png",
+    "mode": "object",
+    "bg_before": [
+      244.0,
+      243.0,
+      242.0
+    ],
+    "w": 809,
+    "h": 1439,
+    "file": "ui_call.jpg"
+  },
+  "ui_confirm": {
+    "src": "ui_confirm.png",
+    "mode": "object",
+    "bg_before": [
+      246.0,
+      245.0,
+      243.0
+    ],
+    "w": 796,
+    "h": 1435,
+    "file": "ui_confirm.jpg"
+  },
+  "ui_summary": {
+    "src": "ui_summary.png",
+    "mode": "object",
+    "bg_before": [
+      245.0,
+      245.0,
+      241.0
+    ],
+    "w": 811,
+    "h": 1432,
+    "file": "ui_summary.jpg"
+  },
+  "cover_phones": {
+    "src": "cover_phones.png",
+    "mode": "photo",
+    "w": 1672,
+    "h": 941,
+    "file": "cover_phones.jpg"
+  },
+  "problem_after": {
+    "src": "problem_after.png",
+    "mode": "photo",
+    "w": 1600,
+    "h": 900,
+    "file": "problem_after.jpg"
+  },
+  "impact_students": {
+    "src": "impact_students.png",
+    "mode": "photo",
+    "grade": "saturation x0.8 (series grade)",
+    "w": 960,
+    "h": 1200,
+    "file": "impact_students.jpg"
+  },
+  "impact_traders": {
+    "src": "impact_traders.png",
+    "mode": "photo",
+    "grade": "saturation x0.8 (series grade)",
+    "w": 960,
+    "h": 1200,
+    "file": "impact_traders.jpg"
+  },
+  "impact_exporters": {
+    "src": "impact_exporters.png",
+    "mode": "photo",
+    "grade": "saturation x0.8 (series grade)",
+    "w": 960,
+    "h": 1200,
+    "file": "impact_exporters.jpg"
+  },
+  "impact_clinics": {
+    "src": "impact_clinics_v2.png",
+    "mode": "photo",
+    "grade": "saturation x0.8 (series grade)",
+    "w": 960,
+    "h": 1200,
+    "file": "impact_clinics.jpg"
+  },
+  "impact_families": {
+    "src": "impact_families.png",
+    "mode": "photo",
+    "grade": "saturation x0.8 (series grade)",
+    "w": 960,
+    "h": 1200,
+    "file": "impact_families.jpg"
+  }
+}

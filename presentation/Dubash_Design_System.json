@@ -1,0 +1,194 @@
+{
+  "name": "Dubash Design System",
+  "version": "1.0.0-locked",
+  "canvas": {
+    "widthIn": 10,
+    "heightIn": 5.625,
+    "aspect": "16:9",
+    "note": "Original template dimensions (9144000 x 5143500 EMU). Type sizes are the brief's 13.333in scale x 0.75."
+  },
+  "fonts": {
+    "display": {
+      "family": "Gagalin",
+      "use": "Section number + section label only"
+    },
+    "text": {
+      "regular": "Poppins",
+      "medium": "Poppins Medium",
+      "semibold": "Poppins SemiBold",
+      "bold": {
+        "family": "Poppins",
+        "bold": true
+      }
+    },
+    "scriptCompanion": {
+      "family": "Noto Sans Tamil / Noto Sans Devanagari",
+      "use": "Only inside UI mockup imagery when Indic glyphs are required"
+    },
+    "autoFit": "none (shrink-on-overflow disabled on every text box)"
+  },
+  "type": {
+    "coverName": {
+      "font": "text.bold",
+      "size": 36,
+      "color": "white",
+      "lineSpacingMultiple": 0.9
+    },
+    "coverTagline": {
+      "font": "text.semibold",
+      "size": 24,
+      "color": "mint",
+      "lineSpacingMultiple": 0.9
+    },
+    "sectionLabel": {
+      "font": "display",
+      "size": 12,
+      "color": "green",
+      "charSpacing": 1,
+      "caps": true,
+      "lineSpacingMultiple": 1.0
+    },
+    "headline": {
+      "font": "text.semibold",
+      "size": 22,
+      "color": "ink",
+      "lineSpacingMultiple": 0.9
+    },
+    "subheading": {
+      "font": "text.semibold",
+      "size": 13.5,
+      "color": "ink",
+      "lineSpacingMultiple": 0.95
+    },
+    "body": {
+      "font": "text.regular",
+      "size": 11,
+      "color": "ink2",
+      "lineSpacingMultiple": 0.95
+    },
+    "bullet": {
+      "font": "text.regular",
+      "size": 11,
+      "color": "ink2",
+      "lineSpacingMultiple": 0.95,
+      "paraSpaceAfter": 3
+    },
+    "label": {
+      "font": "text.medium",
+      "size": 9.5,
+      "color": "ink",
+      "lineSpacingMultiple": 0.95
+    },
+    "caption": {
+      "font": "text.regular",
+      "size": 8,
+      "color": "ink2",
+      "lineSpacingMultiple": 0.95
+    },
+    "metric": {
+      "font": "text.bold",
+      "size": 27,
+      "color": "green",
+      "lineSpacingMultiple": 0.9
+    },
+    "inverse": "On dark surfaces: headline/name -> white, tagline/accent -> mint, body -> onDark2, section label -> mint",
+    "note": "Poppins line box = 1.4-1.5em; multipliers < 1 keep pitch ~1.35-1.43em. Fit audit budgets 1.5em x multiplier."
+  },
+  "colors": {
+    "canvas": "F7F7F2",
+    "surface": "FFFFFF",
+    "ink": "142A24",
+    "ink2": "53635D",
+    "green": "237A61",
+    "mint": "C8E6A3",
+    "divider": "DCE4DE",
+    "dark": "142A24",
+    "white": "FFFFFF",
+    "red": "C94C4C",
+    "tint": "E9F2EC",
+    "onDark2": "B9C8C1"
+  },
+  "colorRoles": {
+    "tint": "Derived 8% brand-green wash: number chips, legend swatches, highlighted rows. Not a new hue.",
+    "onDark2": "Derived inverse secondary text on the dark surface. Not a new hue.",
+    "red": "Call termination UI only"
+  },
+  "semanticLines": {
+    "originalAudio": {
+      "color": "ink2",
+      "width": 1.25,
+      "dash": "solid"
+    },
+    "translatedAudio": {
+      "color": "green",
+      "width": 2.0,
+      "dash": "solid"
+    },
+    "video": {
+      "color": "ink2",
+      "width": 1.25,
+      "dash": "dash"
+    },
+    "intelligence": {
+      "color": "green",
+      "width": 1.5,
+      "dash": "sysDot"
+    },
+    "leader": {
+      "color": "ink2",
+      "width": 0.5,
+      "dash": "solid"
+    }
+  },
+  "layout": {
+    "marginX": 0.5,
+    "sectionLabelY": 0.36,
+    "headlineY": 0.6,
+    "headlineH": 0.5,
+    "contentTop": 1.3,
+    "contentBottom": 5.2,
+    "footerY": 5.3,
+    "gutter": 0.3,
+    "grid": "12 columns across 9.0in, 0.3in gutters",
+    "footer": "Left: 'DUBASH  \u00b7  WISPR FLOW \u00d7 SCALER' caption; right: page 'NN / 11' caption"
+  },
+  "shape": {
+    "cardRadius": 0.08,
+    "chipRadius": 0.5,
+    "cardFill": "surface",
+    "cardBorder": {
+      "color": "divider",
+      "width": 0.75
+    },
+    "cardShadow": {
+      "type": "outer",
+      "color": "142A24",
+      "opacity": 0.06,
+      "blur": 8,
+      "offset": 2,
+      "angle": 90
+    },
+    "numberChip": {
+      "diameter": 0.26,
+      "fill": "green",
+      "text": "white",
+      "font": "text.semibold",
+      "size": 9
+    }
+  },
+  "icons": {
+    "style": "Monochrome glyphs in ink on a 0.34in white rounded-square tile with divider border",
+    "tile": 0.34,
+    "glyph": 0.2
+  },
+  "imagery": {
+    "photography": "Warm natural daylight, editorial documentary realism, Indian characters, muted greens/neutrals, shallow depth of field, no oversaturation.",
+    "3d": "Matte ivory clay and frosted glass, brand-green (#237A61) and mint (#C8E6A3) accents only, soft top-left key light, gentle contact shadows, 30-degree isometric, flat seamless #F7F7F2 background.",
+    "device": "Frameless flagship smartphone, thin uniform black bezel, pill camera cutout, warm natural-titanium frame.",
+    "ui": "Full-bleed remote video, frosted-glass controls, mint/green live waveform, compact language pill, discreet captions, red only for end call.",
+    "characters": {
+      "aarav": "English-speaking student, 21, short wavy black hair, thin round wire glasses, olive-green overshirt over white tee",
+      "meenakshi": "Tamil-speaking landlord in Chennai, mid-50s, greying hair in a low bun, small bindi, deep teal-green cotton saree with thin gold border"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# Machine-specific or regenerable: recreate with `python -m venv .venv` / `npm ci` in src/.
+.venv/
+node_modules/
+__pycache__/
+work/fccache/
+.DS_Store

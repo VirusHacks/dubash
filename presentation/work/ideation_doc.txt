@@ -1,0 +1,590 @@
+Dubash: Ideation Doc
+
+
+
+
+  Dubash: Ideation Doc
+
+  The problem
+  When you move to a city where people speak a different language, every phone call
+  becomes a guessing game. Dubash is our answer to that.
+
+  It started with a real call. One of us was on a video call with a Tamil-speaking landlord in
+  Chennai. She was explaining the rent, the deposit and the move-in date, and we could only
+  follow half of it. Nodding along on a call like that is how people lose money.
+
+  This is not a rare problem. India has 22 scheduled languages and more than 19,500 mother
+  tongues. The 2011 Census counted around 450 million people living away from where they
+  were born. A worker from Bihar in Chennai, a nurse from Bengal in Bengaluru, a student
+  from Tamil Nadu in Delhi: all of them make calls they can't fully follow.
+
+  The calls that go wrong are the ones that matter most:
+
+         Landlord: rent, deposit, repairs, notice period
+         Clinic or hospital: appointments, medicines, reports
+         Employer or contractor: wages, hours, joining date
+         Buyer or supplier: prices, quantities, delivery dates (small exporters and traders face
+         this daily)
+
+  Today people get by on half-understanding, or by asking a friend to sit in. Neither works
+  when you're alone and the call is about money.
+
+
+  What exists today
+  Big companies already translate calls live by voice, but only on their own phones or apps,
+  and none of them handles Tamil. Here is what we found when we checked each one in
+  November 2026.
+
+
+     Product               Where it works          Indian languages      What's missing for us
+
+     Google Pixel          Normal phone calls,     Hindi only (English   No Tamil. You need to
+     Voice Translate       on Pixel 10 and later   plus 10 languages)    own a Pixel
+
+
+
+
+                                                                                            Page 1 of 13
+Dubash: Ideation Doc
+
+
+
+
+     Product                Where it works          Indian languages       What's missing for us
+
+     Samsung Galaxy         Samsung dialer,         Hindi, Gujarati        No Tamil (users are
+     AI Live Translate      WhatsApp and other                             asking for it). Galaxy
+                            call apps                                      phones only
+
+     iPhone Live            Phone app on recent     None                   About 10 languages, all
+     Translation            iPhones                                        foreign
+
+     Google Meet            Meet calls, paid        None at launch         Launched with 5
+     Speech                 Google plans                                   European pairs. A 70+
+     Translation                                                           language model
+                                                                           (Gemini 3.5 Live
+                                                                           Translate) is in private
+                                                                           preview
+
+     Microsoft Teams        Teams meetings,         None                   9 to 10 languages
+     Interpreter            Copilot licence
+
+     Zoom Voice             Zoom meetings, paid     None                   5 languages at launch
+     Translator             plans
+
+
+  Two things stand out. First, the idea is proven: Google and Samsung both ship live call
+  dubbing, so people clearly want it. Second, meeting apps don't fit our users at all. A
+  landlord in Chennai is not going to join a Google Meet.
+
+
+  Startups already in this space
+  Several startups do live voice translation, and two of them work on normal phone calls.
+  None of them lists Tamil, and none is built around Indian users.
+
+
+     Startup             What it does              How the other person    Gap for Indian users
+                                                   joins
+
+     AI Phone            Two-way translation on    Normal call through a   Tamil not listed. Paid
+                         phone calls, plus voice   second number, or a     yearly plan plus extra
+                         and video calls through   shared link             minutes
+                         a shared link, 150+
+                         languages. 10 lakh+
+                         downloads, 4.6 stars
+
+
+
+
+                                                                                                Page 2 of 13
+Dubash: Ideation Doc
+
+
+
+
+     Startup           What it does              How the other person      Gap for Indian users
+                                                 joins
+
+     AI Call           Two-way translated        Dials normal numbers,     Tamil not confirmed.
+                       voice and bilingual       or a call link            Generic, not built for
+                       subtitles on voice and                              India
+                       video calls
+
+     VoxisLive         Translates WhatsApp       Nothing, but you          Too technical for a
+                       Desktop calls both        need a laptop and a       normal person
+                       ways                      virtual audio cable
+
+     Maestra Live      Meeting dubbing with      Meeting link or bot       Built for meetings, not
+                       voice cloning, 125+                                 personal calls
+                       languages
+
+     Talo, DeepL       A bot joins Zoom, Meet    Join the meeting          Meeting apps only
+     Voice, JotMe      or Teams and translates
+
+     BeLora            Virtual mic and speaker   Nothing                   Desktop only
+     Connect           for any desktop call
+                       app, 40+ languages
+
+     Bridgecall        Browser video calls       Open a browser link       Small, generic, no
+                       with translated voice                               Indian focus
+
+
+  So translated video calls exist already. AI Phone and AI Call both do them through a link,
+  with translated voice and subtitles. What none of them offers is the combination we're
+  building: Tamil and other Indian languages, mixed speech, your own voice on both sides,
+  polished and respectful output, locked numbers, and a shared summary after the call.
+
+  In India, the building blocks exist but nobody has packaged them for calls. Sarvam AI
+  offers speech recognition and translation across 22 Indian languages, Indian voices, and
+  voice cloning. Bhashini, the government's language platform, has dubbed the Prime
+  Minister's speeches live. These are parts we can use, not products a migrant can open and
+  use today.
+
+  Our next step here is to install AI Phone and try a real Tamil call. If it fails or sounds bad,
+  that test becomes our strongest evidence.
+
+
+
+
+                                                                                                 Page 3 of 13
+Dubash: Ideation Doc
+
+
+
+
+  The gap nobody covers
+  No product today lets an ordinary Indian call anyone, on any phone, and be understood in
+  Tamil or another Indian language. Every option breaks on at least one of these:
+
+     1. Indian languages. Tamil is missing almost everywhere. Mixed speech like Tanglish and
+        Hinglish, which is how people actually talk, is not handled at all.
+     2. The other person. Most tools expect both people to use the same phone brand or join
+        a meeting. A landlord with a keypad phone is left out.
+     3. Respect and tone. Translators turn your words over literally. They don't add the
+         "amma" or "sir" that decides how an Indian conversation goes.
+     4. Money and dates. A wrong number in a translation costs real money, and no tool
+         double-checks it.
+     5. A record. After the call, nobody has proof of what was agreed, in a language both
+        sides can read.
+     6. Voice notes. India talks in WhatsApp voice notes, and none of the call translators
+        touch them.
+
+
+  What Dubash is
+  Dubash is a FaceTime-style video calling app for Android and iOS with live dubbing built in.
+  You see each other's faces, and each of you hears the other in your own language, in the
+  speaker's own voice. Only the caller needs to install it.
+
+  The pitch in one line: Your voice. Their language.
+
+  Why the name. In old Madras, from the 1600s to the 1800s, a dubash was the interpreter
+  who stood between foreign traders and local people. The word means "two languages".
+  It's Chennai history, it fits our exporters, and it's one easy word.
+
+  What it feels like to use. You open Dubash and video call your landlord. She taps the link
+  you sent on WhatsApp, and the call opens on her phone. You see her face, she sees yours.
+  You speak English, maybe a bit messily, and she hears clear, polite Tamil in your voice. She
+  replies in Tamil, and you hear English in her voice. When the call ends, you both get the
+  same summary of what was agreed, each in your own language.
+
+  Who it's for:
+
+         Migrants and students who live in a city that speaks a different language. Free for
+         them.
+
+
+
+
+                                                                                             Page 4 of 13
+Dubash: Ideation Doc
+
+
+
+
+         Small exporters, traders and brokers who deal with suppliers and buyers in other
+         languages every day. This is who would pay.
+         Clinics and offices that serve people from other states.
+
+
+  How Dubash works
+  The main product is live video calls with dubbing, like FaceTime that speaks every Indian
+  language. Voice notes are the second mode, for when there's no time to call. Both run on
+  the same translation engine on our server, and in both only you need the app.
+
+
+  Mode 1: live video calls with dubbing
+  Why we need our own app: Android and iOS don't let any outside app listen to or change
+  the audio of a normal phone call or a WhatsApp call. Only Google and Samsung can,
+  because they make the phone. So the call has to go through Dubash itself. That way we
+  control both sides of the audio.
+
+  There are three ways to call, depending on who you're calling:
+
+
+     Who you call                   How the call happens                    What they need
+
+     Another Dubash user            App-to-app video call, like             The Dubash app
+                                    FaceTime. Both sides dubbed, both
+                                    in their own voices
+
+     Someone with a smartphone      You send a link on WhatsApp. They       Nothing to install
+                                    tap it, and a dubbed video call
+                                    opens in their browser
+
+     Someone with a keypad          Dubash dials their normal number        Nothing. It's a normal
+     phone (fallback)               through a calling service like          phone call
+                                    Exotel or Plivo. Voice only, no video
+
+
+  The browser link is the heart of it: a dubbed video call with someone who never installed
+  anything. FaceTime can't call Android users, and WhatsApp video calls don't translate.
+
+
+
+
+                                                                                                 Page 5 of 13
+Dubash: Ideation Doc
+
+
+
+
+  live call flow · 3 steps on our server
+
+  Your English goes through three steps on our server before she hears it as Tamil, and her
+  reply makes the same trip back.
+
+
+  Mode 2: voice notes
+     1. The landlord sends you a Tamil voice note on WhatsApp.
+     2. You share it into Dubash from WhatsApp's share menu.
+     3. Dubash plays it to you in English and shows the key points: amounts, dates, names.
+     4. You reply by speaking, however messily.
+     5. Dubash shows you the Tamil reply translated back into English, so you can check the
+         meaning.
+     6. You approve it, and the Tamil voice note, in your voice, goes back to her chat.
+
+
+  What makes it different
+         Your own voice. She hears you, not a robot. You set this up once by reading a sentence
+         aloud.
+         Flow for calls. You say "umm, like, ask if the deposit, uh, can come down a bit". She
+         hears "அம்மா, டெபாசிட் கொஞ்சம் குறைக்க முடியுமா?" (Amma, could the deposit
+         come down a little?). The filler is gone and the meaning stays.
+         Respect built in. Dubash adds "amma", "sir" or "anna" and uses respectful verb forms,
+         the way a local would.
+         Locked numbers. When anyone says an amount, a date or an address, Dubash shows
+         it on screen and reads it back to both sides: "Just to confirm, fifteen thousand
+         rupees?"
+
+
+
+
+                                                                                             Page 6 of 13
+Dubash: Ideation Doc
+
+
+
+
+         One record for both. After the call, both people get a WhatsApp summary of what
+         was agreed, in their own language.
+         Mixed speech. It understands Tanglish and Hinglish, because that's how people really
+         talk.
+         A short intro in their language. When the call connects, a line in Tamil tells them the
+         call is being translated, so elders aren't confused.
+
+
+  How this relates to Wispr Flow
+  Dubash takes Wispr Flow's core idea, speaking messily and getting clean output, and
+  applies it to conversations between two languages.
+
+  What Wispr Flow does. Wispr Flow is a dictation app for Mac, Windows, iPhone and
+  Android. You speak naturally, with umms and restarts, and it types clean, formatted text
+  into any app. It drops the filler words and keeps what you meant.
+
+  What Dubash does with that idea. Flow turns messy speech into clean text in the same
+  language. Dubash turns messy speech into clean, polite speech in another language, in
+  your voice. On the hackathon page, Flow's demo literally shows "filler removed". Our "Flow
+  for calls" feature is the same moment, with a second language in it.
+
+  Can we use Wispr's software inside Dubash? As far as we could find, no. Flow is a
+  finished app that types wherever your cursor is, not a public service our server can call.
+  We found no public developer API, so we'll build our own cleanup step: the transcript goes
+  to a language model that removes filler and fixes broken sentences before translation. If
+  Wispr does offer an API to hackathon teams, we'd swap it in.
+
+  Where Flow fits in our work. The hackathon's rule is to build by talking, not typing. We'll
+  use Flow for everything we write: specs, prompts to our coding tools, docs, commit
+  messages, even this document. We'll keep screen recordings as proof, and say so in the
+  pitch: built entirely by voice, for people who'd rather talk.
+
+  Fit with the hackathon theme. The theme is "India Runs on Voice": tools where voice is
+  the main way in, made for how India lives. Dubash fits the small business track (exporters,
+  traders) and the everyday access track (migrants, elders).
+
+
+  Voice cloning and consent
+  The person on the other end hears your real voice speaking their language. That's what
+  makes Dubash feel human, and it's also the part we have to handle most carefully.
+
+
+
+                                                                                             Page 7 of 13
+Dubash: Ideation Doc
+
+
+
+
+  How it works. Cross-lingual voice cloning can copy a voice from a short clip and make it
+  speak a language that person doesn't know. Sarvam's Instant Voice Cloning can clone an
+  English voice and have it speak Tamil or Hindi, and it streams, so audio starts after the first
+  sentence. ElevenLabs lists Tamil and clones from short clips too. We'll test both on real
+  Tamil sentences and keep the one that sounds natural.
+
+  Why we need rules. Voice cloning scams are already a real problem in India: fake "your son
+  is in trouble" calls and "digital arrest" fraud. If Dubash could clone anyone's voice, it would
+  be a scam tool. So these rules are part of the product, not an afterthought:
+
+         You only clone yourself. You set up your voice inside the app by reading a sentence
+         we show on screen, live. You can't upload someone else's recording.
+         Both people agree. On a call, the other person's own voice is only used if they also
+         turn on Dubash and agree. Otherwise you hear them in a natural neutral voice.
+         Their voice is never kept. When we use someone's voice to play a translation back to
+         you, it's used for that one translation and then deleted. It's never saved or sent
+         anywhere.
+         Every call and note is labelled. Each call starts with a short line saying it's translated
+         by Dubash, and every voice note carries the same tag. Nobody is fooled into thinking
+         you suddenly speak fluent Tamil.
+         You can delete your voice. One tap removes your voice model from our servers.
+         No recordings by default. We don't store call audio. Only the text summary is kept,
+         and only if you want it.
+
+
+  Flaws and how we tackle them
+  The idea has real weaknesses. A judge will find them, so we'd rather name them first and
+  show our answer to each.
+
+
+     Flaw                       Why it matters                     How we tackle it
+
+     Big companies could        Google's 70+ language model        They stay locked to their own
+     add Tamil                  and Samsung may support Tamil      phones and meeting apps. We
+                                soon. "What happens then?"         work on any phone, with
+                                                                   polishing, respect, locked
+                                                                   numbers and shared
+                                                                   summaries that they don't do
+
+
+
+
+                                                                                               Page 8 of 13
+Dubash: Ideation Doc
+
+
+
+
+     Flaw                    Why it matters                    How we tackle it
+
+     Lag between speaking    Each step adds delay, so          Translate while the person is
+     and hearing             conversation can feel like a      still talking, in short chunks. A
+                             walkie-talkie                     soft tone shows translation is
+                                                               coming. The intro line tells both
+                                                               sides to expect a short pause.
+                                                               We'll measure our real delay
+                                                               and show it
+
+     Lips don't match the    On video, her mouth moves to      Keep the original audio faint
+     dubbed voice            Tamil while you hear English,     under the dub so it feels like an
+                             which can feel odd                interpreter, not a fake. Lip-
+                                                               syncing the video is a later
+                                                               idea, not version 1
+
+     A mistake sounds like   A wrong translation in your own   Locked numbers for anything
+     you                     voice feels like you said it      that matters. Before a voice
+                                                               note goes, you see it translated
+                                                               back into English
+
+     Polishing changes       If Dubash softens your words,     Polishing only removes filler
+     meaning                 it's speaking for you             and adds respect words. It
+                                                               never changes amounts, yes or
+                                                               no, or what you're asking for.
+                                                               Voice notes need your approval
+
+     Voice cloning misuse    Cloned voices are already used    The consent rules above: clone
+                             in scams in India                 only yourself, label everything,
+                                                               store nothing
+
+     The other person        Their speech goes through our     A consent screen on the
+     never agreed            server                            browser link, a spoken intro on
+                                                               phone calls, nothing stored
+
+     Unknown number on       People in India often ignore      Send a WhatsApp message
+     phone calls             unknown numbers                   first. The intro line names you
+                                                               as soon as they pick up. Video
+                                                               calls via your own WhatsApp
+                                                               link avoid this completely
+
+
+
+
+                                                                                            Page 9 of 13
+Dubash: Ideation Doc
+
+
+
+
+     Flaw                     Why it matters                     How we tackle it
+
+     Poor phone audio and     Phone calls carry low-quality      Test on real phone audio, not
+     dialects                 audio, and Tamil varies a lot by   clean recordings. Prefer the
+                              region                             link video call, which carries
+                                                                 better audio
+
+     Calls they make to you   Dubash can't translate a normal    Version 1 works for calls you
+                              incoming call                      make. Later, each user gets a
+                                                                 Dubash number people can call
+
+     Who pays?                Migrants won't pay much            Free for individuals. Paid plans
+                                                                 for exporters, brokers and
+                                                                 clinics who make these calls
+                                                                 daily
+
+
+
+
+  Technical plan
+  Because every call runs through our own app and server, we hold both audio streams
+  ourselves. That removes the biggest blocker: we never need access to the phone's normal
+  call audio, which Android and iOS don't allow.
+
+
+  What each part runs on
+
+     Part                       What we'll use                    Why
+
+     Mobile app                 React Native or Flutter           One codebase for Android
+                                                                  and iOS
+
+     Video calls and the        LiveKit, open source, built on    The same call room works app
+     browser link               WebRTC                            to app and in a browser.
+                                                                  Google lists LiveKit as a
+                                                                  partner for Gemini's live
+                                                                  translation
+
+     Phone-number fallback      Exotel or Plivo, bridged into     Indian numbers, works on
+                                the LiveKit room                  keypad phones
+
+     Speech to text             Sarvam's Indian speech            Built for Indian languages and
+                                models                            mixed speech
+
+
+
+
+                                                                                             Page 10 of 13
+Dubash: Ideation Doc
+
+
+
+
+     Part                          What we'll use                    Why
+
+     Cleanup, respect words,       A large language model            Removes filler, adds "amma"
+     number spotting                                                 or "sir", pulls out amounts and
+                                                                     dates
+
+     Translation                   sarvam-translate, or the          22 Indian languages plus
+                                   language model                    English
+
+     Speech in your voice          Sarvam voice cloning              Speaks Tamil in an English
+                                   (streaming), ElevenLabs as        speaker's voice
+                                   backup
+
+     Summary after the call        Language model, sent to both      One record in two languages
+                                   people on WhatsApp
+
+
+  We'll also try Google's Gemini Live API, which does speech-to-speech translation in one
+  step, and compare its speed and Tamil quality with our step-by-step chain.
+
+
+  What happens to one sentence
+     1. She speaks Tamil into her phone. The audio reaches our server through the call room.
+     2. Speech to text turns it into Tamil text, chunk by chunk, while she's still talking.
+     3. The language model cleans it up, spots any amounts or dates, and translates it into
+         English.
+     4. Voice cloning speaks the English in her voice (if she agreed) or a neutral voice.
+     5. You hear it, a moment after she speaks, with her original voice faint underneath.
+     6. Amounts and dates pop up on both screens to confirm.
+
+  The same chain runs the other way for your English.
+
+
+  The hard technical problems
+         Delay. Four steps in a row add up. We need streaming at every step, starting the next
+         step before the last one finishes, and we'll measure the real delay on Indian mobile
+         data.
+         When to translate. If we wait for a full stop, it's slow. If we translate too early, the
+         meaning breaks. Finding the right moment to cut a sentence is tricky, especially in
+         Tamil, where the verb comes at the end.
+
+
+
+
+                                                                                                Page 11 of 13
+Dubash: Ideation Doc
+
+
+
+
+         Talking over each other. Real calls have interruptions and quick "haan, haan"s. We
+         have to decide what to translate and what to skip.
+         Echo. On speaker, the dubbed voice can be picked up by the mic and translated again.
+         We need echo cancellation and to mute translated audio from our own input.
+         Cloned Tamil quality. An English speaker's cloned voice speaking Tamil may sound
+         accented or flat. We need a fallback voice if it sounds wrong.
+         Test data. Clean demo audio isn't enough. We'll record our own test calls in Tamil and
+         Tanglish, with consent from everyone recorded, on real phones and real networks.
+         Cost per minute. Calling, speech to text, translation and voice each charge per
+         minute or per word. We'll track the real cost of one call early on.
+
+
+  Open questions and next steps
+  These are the things we still need to find out, roughly in the order we'd tackle them.
+
+         Try a real Tamil video call on AI Phone and AI Call, and record how they do
+         Test Sarvam and ElevenLabs voice cloning on 10 real Tamil sentences, and pick one
+         Compare Gemini Live API against our step-by-step chain for delay and Tamil quality
+         Build a bare browser video call on LiveKit with one-way Tamil-to-English dubbing
+         Measure the real delay on Indian mobile data
+         Record 5 to 10 short clips of real migrants describing a call that went wrong, with their
+         consent, for the pitch
+         Read the hackathon's shared problem statement and check how Dubash fits it
+         Ask Wispr whether hackathon teams can use any Flow API
+         Work out the cost of one 10-minute call
+
+  Open questions:
+
+         Which second language do we demo besides Tamil: Hindi, Kannada or Bengali?
+         Do we keep the phone-number fallback in version 1, or show only video calls in the
+         demo?
+         How does the other person agree to their own voice being used on a browser call,
+         without slowing down joining?
+
+
+
+
+                                                                                            Page 12 of 13
+Dubash: Ideation Doc
+
+
+
+
+  Sources
+  All checked on 30 November 2026: Scaler × Wispr hackathon, Pixel call translation,
+  Samsung Live Translate, Gemini 3.5 Live Translate, phones that translate calls, AI Phone,
+  Sarvam voice cloning, WhatsApp 2026 AI policy.
+
+
+
+
+                                                                                        Page 13 of 13
+

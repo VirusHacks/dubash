@@ -1,0 +1,218 @@
+{
+  "slides": 11,
+  "text_style_combinations": [
+    {
+      "font": "Poppins",
+      "bold": true,
+      "size": 36.0,
+      "color": "FFFFFF",
+      "roles": [
+        "coverName"
+      ],
+      "runs": 2
+    },
+    {
+      "font": "Poppins",
+      "bold": true,
+      "size": 27.0,
+      "color": "237A61",
+      "roles": [
+        "metric"
+      ],
+      "runs": 5
+    },
+    {
+      "font": "Poppins SemiBold",
+      "bold": false,
+      "size": 24.0,
+      "color": "C8E6A3",
+      "roles": [
+        "coverTagline"
+      ],
+      "runs": 3
+    },
+    {
+      "font": "Poppins SemiBold",
+      "bold": false,
+      "size": 22.0,
+      "color": "142A24",
+      "roles": [
+        "headline"
+      ],
+      "runs": 9
+    },
+    {
+      "font": "Poppins SemiBold",
+      "bold": false,
+      "size": 22.0,
+      "color": "FFFFFF",
+      "roles": [
+        "headline"
+      ],
+      "runs": 2
+    },
+    {
+      "font": "Poppins SemiBold",
+      "bold": false,
+      "size": 13.5,
+      "color": "142A24",
+      "roles": [
+        "subheading"
+      ],
+      "runs": 20
+    },
+    {
+      "font": "Poppins SemiBold",
+      "bold": false,
+      "size": 13.5,
+      "color": "237A61",
+      "roles": [
+        "subheading"
+      ],
+      "runs": 2
+    },
+    {
+      "font": "Poppins SemiBold",
+      "bold": false,
+      "size": 13.5,
+      "color": "FFFFFF",
+      "roles": [
+        "subheading"
+      ],
+      "runs": 1
+    },
+    {
+      "font": "Gagalin",
+      "bold": false,
+      "size": 12.0,
+      "color": "C8E6A3",
+      "roles": [
+        "sectionLabel"
+      ],
+      "runs": 2
+    },
+    {
+      "font": "Gagalin",
+      "bold": false,
+      "size": 12.0,
+      "color": "237A61",
+      "roles": [
+        "sectionLabel"
+      ],
+      "runs": 9
+    },
+    {
+      "font": "Poppins",
+      "bold": false,
+      "size": 11.0,
+      "color": "B9C8C1",
+      "roles": [
+        "body",
+        "bullet"
+      ],
+      "runs": 2
+    },
+    {
+      "font": "Poppins",
+      "bold": false,
+      "size": 11.0,
+      "color": "53635D",
+      "roles": [
+        "body",
+        "bullet"
+      ],
+      "runs": 20
+    },
+    {
+      "font": "Poppins Medium",
+      "bold": false,
+      "size": 9.5,
+      "color": "FFFFFF",
+      "roles": [
+        "label"
+      ],
+      "runs": 7
+    },
+    {
+      "font": "Poppins Medium",
+      "bold": false,
+      "size": 9.5,
+      "color": "142A24",
+      "roles": [
+        "label"
+      ],
+      "runs": 52
+    },
+    {
+      "font": "Poppins Medium",
+      "bold": false,
+      "size": 9.5,
+      "color": "237A61",
+      "roles": [
+        "label"
+      ],
+      "runs": 9
+    },
+    {
+      "font": "Poppins SemiBold",
+      "bold": false,
+      "size": 9.0,
+      "color": "FFFFFF",
+      "roles": [
+        "numberChip"
+      ],
+      "runs": 26
+    },
+    {
+      "font": "Poppins SemiBold",
+      "bold": false,
+      "size": 9.0,
+      "color": "237A61",
+      "roles": [
+        "numberChip"
+      ],
+      "runs": 13
+    },
+    {
+      "font": "Poppins",
+      "bold": false,
+      "size": 8.0,
+      "color": "B9C8C1",
+      "roles": [
+        "caption"
+      ],
+      "runs": 4
+    },
+    {
+      "font": "Poppins",
+      "bold": false,
+      "size": 8.0,
+      "color": "53635D",
+      "roles": [
+        "caption"
+      ],
+      "runs": 128
+    },
+    {
+      "font": "Poppins",
+      "bold": false,
+      "size": 8.0,
+      "color": "237A61",
+      "roles": [
+        "caption"
+      ],
+      "runs": 9
+    }
+  ],
+  "colours_used": {
+    "53635D": 193,
+    "237A61": 132,
+    "142A24": 89,
+    "FFFFFF": 82,
+    "DCE4DE": 34,
+    "E9F2EC": 8,
+    "C8E6A3": 7,
+    "B9C8C1": 6
+  },
+  "violations": []
+}
