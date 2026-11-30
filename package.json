@@ -1,0 +1,11 @@
+{
+  "name": "dubash",
+  "private": true,
+  "description": "Dubash — live-dubbed calls for Indian languages. Repo-root convenience scripts.",
+  "scripts": {
+    "setup": "bash scripts/setup.sh",
+    "dev": "pnpm --dir frontend/web run dev",
+    "build": "pnpm --dir frontend/web run build",
+    "test": "cd backend/translator && uv run pytest -q"
+  }
+}

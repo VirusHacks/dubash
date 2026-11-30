@@ -1,31 +1,31 @@
 #!/usr/bin/env bash
-# Seed env files (idempotent) and install both halves' dependencies.
+# Seed env files (idempotent) and install frontend + backend dependencies.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-if [[ ! -f .env.local ]]; then
-  cp .env.example .env.local
-  echo "→ Created .env.local — fill in your LiveKit credentials"
-fi
+WEB=frontend/web
+TRANSLATOR=backend/translator
 
-if [[ ! -f translator/.env.local ]]; then
-  cp translator/.env.example translator/.env.local
-  echo "→ Created translator/.env.local — fill in your LiveKit + Gemini credentials"
-fi
+for dir in "$WEB" "$TRANSLATOR"; do
+  if [[ ! -f "$dir/.env.local" ]]; then
+    cp "$dir/.env.example" "$dir/.env.local"
+    echo "→ Created $dir/.env.local — fill in your credentials"
+  fi
+done
 
 echo "→ Installing frontend deps (pnpm)…"
-pnpm install
+(cd "$WEB" && pnpm install)
 
-echo "→ Installing agent deps (uv sync)…"
-(cd translator && uv sync)
+echo "→ Installing translator deps (uv sync)…"
+(cd "$TRANSLATOR" && uv sync)
 
-cat <<'EOF'
+cat <<MSG
 
 ✓ Setup complete.
 
 Next steps:
-  1. Edit .env.local and translator/.env.local with your credentials.
-  2. Run: pnpm run dev
+  1. Fill in $WEB/.env.local (LiveKit) and $TRANSLATOR/.env.local (LiveKit + engine keys).
+  2. Run: pnpm run dev   (from the repo root)
 
-EOF
+MSG

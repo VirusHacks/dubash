@@ -1,0 +1,94 @@
+# Dubash — Your voice. Their language.
+
+Live-dubbed video calls for India. Each person speaks their own language and
+hears the other in theirs, with live captions. It replaces the "type into Google
+Translate, show the screen, wait" loop that migrants, traders and clinics fall
+back on today.
+
+Built for the Scaler × Wispr Flow hackathon ("India Runs on Voice").
+
+## Repository layout
+
+```
+.
+├── frontend/
+│   └── web/              Browser video call — Next.js 16 + React 19 (UI and /api/token)
+├── backend/
+│   └── translator/       Translator agent — Python, LiveKit Agents (Gemini · Bhashini · Sarvam)
+├── docs/
+│   ├── research/         Ideation doc, final architecture blueprint, hackathon brief
+│   ├── specs/            Design docs
+│   └── plans/            Implementation plans
+├── scripts/setup.sh      One-time setup for both halves
+└── package.json          Repo-root shortcuts (setup / dev / build / test)
+```
+
+Coming next: `frontend/mobile/` (WhatsApp-style calling app) and `backend/api/`
+(call ringing and accounts).
+
+## How it works
+
+```mermaid
+flowchart LR
+    A(["Tenant<br/>English"]) -- mic --> T["<b>Translator agent</b><br/>backend/translator"]
+    B(["Landlord<br/>Tamil"]) -- mic --> T
+    T -- "tx:landlord:en + captions" --> A
+    T -- "tx:tenant:ta + captions" --> B
+```
+
+Both people join the same LiveKit room from `frontend/web`, each tagged with their
+language. The agent opens one translation session per (speaker → listener
+language) pair and publishes a translated audio track `tx:<speaker>:<lang>` plus
+captions on `lk.translation`. Each browser plays the track for its language.
+Same-language pairs hear each other directly.
+
+### Translation engines
+
+The **Engine** pill in the call header sets the mode for everyone in the call:
+
+| Mode | What happens |
+|---|---|
+| **Auto** (default) | Gemini Live Translate for the languages it supports (Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Urdu, Nepali, Sindhi and world languages). **Bhashini** handles the ones Gemini doesn't (Odia, Assamese, Konkani, Maithili, Kashmiri, Manipuri, Bodo, Dogri, Santali, Sanskrit). Sarvam steps in if Bhashini has no key |
+| **Bhashini** | Government of India ULCA pipeline: ASR → NMT → TTS in one call |
+| **Sarvam** | Saaras v4 STT → sarvam-translate → Bulbul v3 TTS; strongest on Hinglish and Tanglish |
+
+Bhashini and Sarvam translate one utterance at a time, after a ~0.6 s pause. If an
+engine has no voice for a language, listeners get captions only. Any subset of
+keys works, and missing ones show "… key not set" in the call header.
+
+## Quick start
+
+You need Node.js 20+ with [pnpm](https://pnpm.io/), Python 3.11+ with
+[uv](https://docs.astral.sh/uv/), and a [LiveKit Cloud](https://cloud.livekit.io)
+project (the free tier works).
+
+```bash
+pnpm run setup     # installs both halves, seeds the .env.local files
+# fill in:
+#   frontend/web/.env.local         LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET
+#   backend/translator/.env.local   the same LiveKit values + any of
+#                                   GEMINI_API_KEY, SARVAM_API_KEY,
+#                                   BHASHINI_USER_ID, BHASHINI_API_KEY
+pnpm run dev       # web on http://localhost:3000 + translator agent
+pnpm test          # translator unit tests
+```
+
+Open <http://localhost:3000>, create a session, open the link in a second
+browser, pick different languages and unmute.
+
+Where to get keys:
+- **Gemini:** [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
+- **Sarvam:** [sarvam.ai/developers](https://sarvam.ai/developers)
+- **Bhashini:** register at bhashini.gov.in/ulca, then My Profile → Generate
+
+## Deploy
+
+- **Translator:** `cd backend/translator && lk agent deploy` (LiveKit Cloud Agents), or use its `Dockerfile` on any container host.
+- **Web:** any Next.js host (Vercel works as-is) or `frontend/web/Dockerfile`.
+
+## Credits
+
+The browser call and the Gemini session started from LiveKit's MIT-licensed
+[gemini-live-translate](https://github.com/livekit-examples/gemini-live-translate)
+example (see [LICENSE](LICENSE)). Dubash adds the 22 Indian languages, the
+Bhashini and Sarvam engines, engine switching and the Dubash product work.

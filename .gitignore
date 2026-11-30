@@ -1,0 +1,33 @@
+# Secrets — never commit real keys. Each app has a .env.example instead.
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Mobile (Expo / React Native)
+.expo/
+android/app/build/
+ios/Pods/
+*.apk
+*.aab
+
+# Local agent scratch
+.superpowers/
