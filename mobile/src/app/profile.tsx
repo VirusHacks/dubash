@@ -7,7 +7,7 @@ import { api } from "../lib/api";
 import { languageLabel } from "../lib/languages";
 import { normalizePhone } from "../lib/phone";
 import { useSession } from "../lib/session";
-import { colors, radius, space, type } from "../theme";
+import { colors, radius, space, type, fonts } from "../theme";
 
 export default function ProfileScreen() {
   const s = useSession();
@@ -68,5 +68,5 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   input: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, padding: 14, fontSize: 17, backgroundColor: colors.card },
   list: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: space.xs },
-  signOut: { textAlign: "center", color: colors.danger, fontWeight: "600", padding: space.sm },
+  signOut: { textAlign: "center", color: colors.danger, fontFamily: fonts.semibold, padding: space.sm },
 });

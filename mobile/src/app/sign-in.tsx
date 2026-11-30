@@ -1,11 +1,12 @@
 import { getAuth, signInWithPhoneNumber, type ConfirmationResult } from "@react-native-firebase/auth";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { Button, ErrorText, Screen } from "../components/ui";
+import { Image, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Greeting } from "../components/Greeting";
+import { Button, ErrorText, Screen, T } from "../components/ui";
 import { googleConfigured, signInWithGoogle } from "../lib/googleAuth";
 import { normalizePhone } from "../lib/phone";
-import { colors, radius, space, type } from "../theme";
+import { colors, fonts, radius, space } from "../theme";
 
 export default function SignIn() {
   const [busy, setBusy] = useState(false);
@@ -26,23 +27,21 @@ export default function SignIn() {
 
   return (
     <Screen style={styles.screen}>
-      <View style={styles.hero}>
+      <View style={styles.brandRow}>
         <Image source={require("../../assets/icon.png")} style={styles.logo} />
-        <Text style={styles.brand}>Dubash</Text>
-        <Text style={styles.tagline}>Your voice. Their language.</Text>
-        <Text style={[type.body, styles.center]}>
-          Call anyone in India. You speak your language, they hear theirs, live, in a natural voice.
-        </Text>
+        <T style={styles.brand}>Dubash</T>
+      </View>
+      <View style={styles.hero}>
+        <Greeting />
+        <T v="title" style={styles.lede}>Call anyone in India. You speak your language, they hear theirs.</T>
+        <T v="body">Live, in a natural voice, with captions. Free.</T>
       </View>
 
       {!testerMode ? (
         <View style={styles.actions}>
           <Button label="Continue with Google" icon="logo-google" onPress={google} busy={busy} />
-          <Text style={[type.small, styles.center]}>
-            Free. We never read your Google data beyond your name.
-          </Text>
           <Pressable onPress={() => setTesterMode(true)}>
-            <Text style={styles.link}>Tester? Sign in with a code</Text>
+            <T v="label" style={styles.link}>Testers: sign in with a code</T>
           </Pressable>
         </View>
       ) : (
@@ -99,7 +98,7 @@ function TesterSignIn({ onBack }: { onBack?: () => void }) {
       )}
       {onBack && (
         <Pressable onPress={onBack}>
-          <Text style={styles.link}>Back to Google sign-in</Text>
+          <T v="label" style={styles.link}>Back to Google sign-in</T>
         </Pressable>
       )}
       <ErrorText>{error}</ErrorText>
@@ -109,12 +108,12 @@ function TesterSignIn({ onBack }: { onBack?: () => void }) {
 
 const styles = StyleSheet.create({
   screen: { justifyContent: "space-between" },
-  hero: { flex: 1, alignItems: "center", justifyContent: "center", gap: space.md },
-  logo: { width: 96, height: 96, borderRadius: 24, marginBottom: space.sm },
-  brand: { fontSize: 40, fontWeight: "800", letterSpacing: -1, color: colors.fg },
-  tagline: { fontSize: 18, fontWeight: "600", color: colors.saffron },
-  center: { textAlign: "center" },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  logo: { width: 36, height: 36, borderRadius: 10 },
+  brand: { fontFamily: fonts.heavy, fontSize: 22, lineHeight: 30, color: colors.indigo },
+  hero: { flex: 1, justifyContent: "center", gap: space.md },
+  lede: { fontFamily: fonts.semibold, fontSize: 24, lineHeight: 32 },
   actions: { gap: space.md },
-  link: { textAlign: "center", color: colors.teal, fontWeight: "600", padding: space.sm },
-  input: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, padding: 14, fontSize: 18, backgroundColor: colors.card },
+  link: { textAlign: "center", color: colors.indigo, padding: space.sm },
+  input: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, padding: 14, fontSize: 18, fontFamily: fonts.regular, backgroundColor: colors.grouped },
 });

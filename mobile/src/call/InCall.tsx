@@ -27,7 +27,7 @@ import { Avatar, type IconName } from "../components/ui";
 import { api } from "../lib/api";
 import { languageLabel } from "../lib/languages";
 import { useSession } from "../lib/session";
-import { colors, radius, space } from "../theme";
+import { colors, radius, space, fonts } from "../theme";
 import { endMessage, hangUp, markConnected, remoteEnded, setSummary, type ActiveCall } from "./callController";
 import { useCaptions, type Caption } from "./useCaptions";
 import { useTranslationRouting } from "./useTranslationRouting";
@@ -416,32 +416,32 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   center: { alignItems: "center", justifyContent: "center" },
   badge: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "center" },
-  badgeText: { color: colors.onInkMuted, fontSize: 12, fontWeight: "600" },
+  badgeText: { color: colors.onInkMuted, fontSize: 12, fontFamily: fonts.semibold },
   voiceTop: { alignItems: "center", gap: space.sm, marginTop: space.xxl },
-  voiceName: { color: colors.onInk, fontSize: 30, fontWeight: "700", marginTop: space.md },
+  voiceName: { color: colors.onInk, fontSize: 30, fontFamily: fonts.bold, marginTop: space.md },
   voiceStatus: { color: colors.onInkMuted, fontSize: 16, fontVariant: ["tabular-nums"] },
   langPill: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.glass, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 12, marginTop: space.sm },
-  langPillText: { color: colors.onInk, fontSize: 13, fontWeight: "600" },
+  langPillText: { color: colors.onInk, fontSize: 13, fontFamily: fonts.semibold },
   voiceMiddle: { flex: 1, justifyContent: "flex-end", paddingHorizontal: space.xl, paddingBottom: space.lg },
   voiceBar: { backgroundColor: "rgba(0,0,0,0.35)", borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingTop: space.lg, gap: space.lg },
   smallRow: { flexDirection: "row", justifyContent: "center" },
   smallPill: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 12, backgroundColor: colors.glass },
   smallPillOn: { backgroundColor: "#fff" },
-  smallPillText: { color: "#fff", fontSize: 13, fontWeight: "600" },
+  smallPillText: { color: "#fff", fontSize: 13, fontFamily: fonts.semibold },
   buttonRow: { flexDirection: "row", justifyContent: "space-evenly" },
   roundWrap: { alignItems: "center", gap: 6 },
   roundLabel: { color: colors.onInkMuted, fontSize: 12 },
   captions: { backgroundColor: "rgba(0,0,0,0.45)", borderRadius: radius.lg, padding: space.md, gap: 6, marginHorizontal: space.lg },
-  caption: { color: "#fff", fontSize: 18, lineHeight: 25, fontWeight: "500" },
+  caption: { color: "#fff", fontSize: 18, lineHeight: 25, fontFamily: fonts.medium },
   videoTop: { position: "absolute", top: 0, left: 0, right: 0, alignItems: "center", paddingBottom: space.xxl, gap: 4 },
-  videoName: { color: "#fff", fontSize: 22, fontWeight: "700" },
+  videoName: { color: "#fff", fontSize: 22, fontFamily: fonts.bold },
   videoStatus: { color: colors.onInkMuted, fontSize: 14, fontVariant: ["tabular-nums"] },
   pip: { position: "absolute", width: 108, height: 160, borderRadius: radius.lg, overflow: "hidden", borderWidth: 1, borderColor: "rgba(255,255,255,0.3)" },
   videoBottom: { position: "absolute", left: 0, right: 0, bottom: 0, gap: space.md },
   frosted: { flexDirection: "row", justifyContent: "space-evenly", alignItems: "center", marginHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.xl, backgroundColor: "rgba(30,30,30,0.72)" },
   sheet: { flex: 1, padding: space.xl, paddingTop: 48, backgroundColor: colors.bg },
   wrapping: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(20,18,15,0.92)", alignItems: "center", justifyContent: "center", gap: space.md, padding: space.xxl },
-  wrappingTitle: { color: "#fff", fontSize: 22, fontWeight: "700" },
+  wrappingTitle: { color: "#fff", fontSize: 22, fontFamily: fonts.bold },
   wrappingBody: { color: colors.onInkMuted, fontSize: 15, textAlign: "center", lineHeight: 22 },
-  sheetTitle: { fontSize: 22, fontWeight: "700", marginBottom: space.md, color: colors.fg },
+  sheetTitle: { fontSize: 22, fontFamily: fonts.bold, marginBottom: space.md, color: colors.fg },
 });

@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getF2FSession, setF2FSession, type F2FSession } from "../call/f2fSession";
 import { useCaptionsByLang, type Caption } from "../call/useCaptions";
 import { languageLabel } from "../lib/languages";
-import { colors, radius, space } from "../theme";
+import { colors, radius, space, fonts } from "../theme";
 
 const F2F_ATTR = "dubash.f2f_lang"; // backend/translator/src/config.py
 
@@ -160,12 +160,12 @@ const styles = StyleSheet.create({
   half: { flex: 1, padding: space.xl, justifyContent: "space-between", backgroundColor: colors.ink },
   flipped: { transform: [{ rotate: "180deg" }] },
   captionArea: { flex: 1, justifyContent: "flex-end", gap: space.sm, paddingBottom: space.lg },
-  caption: { color: "#fff", fontSize: 26, lineHeight: 34, fontWeight: "600" },
+  caption: { color: "#fff", fontSize: 26, lineHeight: 34, fontFamily: fonts.semibold },
   oldCaption: { color: colors.onInkMuted, fontSize: 17, lineHeight: 23 },
   hint: { color: "rgba(255,255,255,0.35)", fontSize: 15 },
   micRow: { flexDirection: "row", alignItems: "center", gap: space.lg },
   mic: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center" },
-  langName: { color: "#fff", fontSize: 20, fontWeight: "700" },
+  langName: { color: "#fff", fontSize: 20, fontFamily: fonts.bold },
   micHint: { color: colors.onInkMuted, fontSize: 13, marginTop: 2 },
   divider: { height: 1, backgroundColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center", zIndex: 2 },
   endBtn: { width: 52, height: 52, borderRadius: radius.pill, backgroundColor: colors.danger, alignItems: "center", justifyContent: "center" },

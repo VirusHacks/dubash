@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Linking, PermissionsAndroid, Platform, StyleSheet, Text, View } from "react-native";
 import { Body, Button, Screen, Title } from "../components/ui";
-import { colors } from "../theme";
+import { colors, fonts } from "../theme";
 import { useSession } from "../lib/session";
 
 type Key = "contacts" | "mic" | "camera" | "notifications";
@@ -91,8 +91,8 @@ export default function Permissions() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 12, alignItems: "center" },
-  name: { fontSize: 16, fontWeight: "600", color: colors.fg },
+  name: { fontSize: 16, fontFamily: fonts.semibold, color: colors.fg },
   why: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   state: { fontSize: 13, color: colors.muted },
-  link: { fontSize: 14, color: colors.saffron, fontWeight: "600" },
+  link: { fontSize: 14, color: colors.saffron, fontFamily: fonts.semibold },
 });

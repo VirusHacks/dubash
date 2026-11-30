@@ -8,7 +8,7 @@ import { formatDuration, InCall } from "../../call/InCall";
 import { Avatar, Button } from "../../components/ui";
 import { languageLabel } from "../../lib/languages";
 import { useSession } from "../../lib/session";
-import { colors, space } from "../../theme";
+import { colors, space, fonts } from "../../theme";
 
 function leave() {
   clearCall();
@@ -98,12 +98,12 @@ function Ended({ call }: { call: ActiveCall | null }) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.ink },
   center: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: space.md, padding: space.xl, paddingTop: 80 },
-  name: { color: colors.onInk, fontSize: 26, fontWeight: "700", marginTop: space.md },
+  name: { color: colors.onInk, fontSize: 26, fontFamily: fonts.bold, marginTop: space.md },
   reason: { color: colors.onInkMuted, fontSize: 17 },
   duration: { color: colors.onInkMuted, fontSize: 15, fontVariant: ["tabular-nums"] },
   actions: { alignSelf: "stretch", marginTop: space.xl, gap: space.md },
   summary: { alignSelf: "stretch", backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 20, padding: space.lg, gap: space.sm, marginTop: space.lg },
-  summaryLabel: { color: colors.saffron, fontSize: 11, fontWeight: "800", letterSpacing: 1.4 },
+  summaryLabel: { color: colors.saffron, fontSize: 11, fontFamily: fonts.heavy, letterSpacing: 1.4 },
   summaryText: { color: "#fff", fontSize: 16, lineHeight: 24 },
   summaryNote: { color: colors.onInkMuted, fontSize: 12 },
 });

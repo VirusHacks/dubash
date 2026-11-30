@@ -1,23 +1,31 @@
-import { FlatList, Pressable, StyleSheet, Text } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { INDIAN_LANGUAGES } from "../lib/languages";
-import { colors } from "../theme";
+import { colors, fonts, space } from "../theme";
 
-/** Indian languages (incl. English) with native script — the ones Dubash is for. */
+/** India's 22 scheduled languages + English, each shown in its own script first. */
 export function LanguageList({ value, onChange }: { value: string; onChange: (code: string) => void }) {
   return (
     <FlatList
       data={INDIAN_LANGUAGES}
       keyExtractor={(l) => l.code}
-      renderItem={({ item }) => {
+      style={styles.list}
+      renderItem={({ item, index }) => {
         const selected = item.code === value;
         return (
           <Pressable
             onPress={() => onChange(item.code)}
-            style={[styles.row, selected && styles.selected]}
+            style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.grouped }]}
+            accessibilityRole="radio"
             accessibilityState={{ selected }}
           >
-            <Text style={styles.name}>{item.name}</Text>
-            <Text style={styles.native}>{item.nativeName !== item.name ? item.nativeName : ""}</Text>
+            <View style={[styles.inner, index < INDIAN_LANGUAGES.length - 1 && styles.divider]}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.native, selected && { color: colors.indigo }]}>{item.nativeName}</Text>
+                {item.nativeName !== item.name && <Text style={styles.name}>{item.name}</Text>}
+              </View>
+              {selected && <Ionicons name="checkmark-circle" size={24} color={colors.indigo} />}
+            </View>
           </Pressable>
         );
       }}
@@ -26,15 +34,10 @@ export function LanguageList({ value, onChange }: { value: string; onChange: (co
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 14,
-    paddingHorizontal: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
-  },
-  selected: { backgroundColor: "#F3EEE6", borderRadius: 10 },
-  name: { fontSize: 16, color: colors.fg },
-  native: { fontSize: 16, color: colors.muted },
+  list: { backgroundColor: colors.card, borderRadius: 18 },
+  row: { paddingLeft: space.lg },
+  inner: { flexDirection: "row", alignItems: "center", paddingVertical: 10, paddingRight: space.lg },
+  divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  native: { fontFamily: fonts.semibold, fontSize: 19, lineHeight: 28, color: colors.fg },
+  name: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 18, color: colors.muted },
 });
