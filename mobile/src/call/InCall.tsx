@@ -34,6 +34,9 @@ import { useSession } from "../lib/session";
 import { colors, fonts, gutter, radius, scriptLineHeight, size, space } from "../theme";
 import { endMessage, hangUp, markConnected, remoteEnded, setSummary, type ActiveCall } from "./callController";
 import { useCaptions, type Caption } from "./useCaptions";
+import { ChatSheet } from "../chat/ChatSheet";
+import { useChat } from "../chat/shared/useChat";
+import type { RoomLike, RoomParticipantLike } from "../chat/shared/client";
 import { useTranslationRouting } from "./useTranslationRouting";
 
 const SUMMARY_RPC = "dubash.summary"; // backend/translator/src/config.py
@@ -71,6 +74,11 @@ function useTimer(since?: number): string | null {
 
 const shortName = (code: string | undefined) => getLanguage(code)?.name ?? code ?? "";
 
+/** Stable (module-level) so useChat doesn't rebuild its client every render. */
+function isAgent(p: RoomParticipantLike): boolean {
+  return (p as { kind?: unknown }).kind === ParticipantKind.AGENT;
+}
+
 export function InCall({ call }: { call: ActiveCall }) {
   const { profile } = useSession();
   const room = useRoomContext();
@@ -81,6 +89,7 @@ export function InCall({ call }: { call: ActiveCall }) {
   const [picking, setPicking] = useState(false);
   const [facing, setFacing] = useState<"user" | "environment">("user");
   const [wrapping, setWrapping] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
 
   // The agent also broadcasts the summary when the *other* person hangs up.
   useEffect(() => {
@@ -89,6 +98,10 @@ export function InCall({ call }: { call: ActiveCall }) {
     });
     return () => room.unregisterTextStreamHandler(SUMMARY_RPC);
   }, [room]);
+
+  // In-call chat lives here, at call level: opening or closing the chat view
+  // never resets it, and it never touches tracks or the audio session.
+  const { chat, state: chatState } = useChat(room as unknown as RoomLike, { isAgent });
 
   useTranslationRouting(lang);
   const captions = useCaptions(lang);
@@ -179,6 +192,10 @@ export function InCall({ call }: { call: ActiveCall }) {
       tap();
       setPicking(true);
     },
+    chat() {
+      tap();
+      setChatOpen(true);
+    },
     async end() {
       if (wrapping) return;
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
@@ -217,6 +234,7 @@ export function InCall({ call }: { call: ActiveCall }) {
     captions: captionsOn ? captions : [],
     captionsOn,
     mic: isMicrophoneEnabled,
+    unread: chatState.unread,
     actions,
   };
 
@@ -234,6 +252,19 @@ export function InCall({ call }: { call: ActiveCall }) {
       ) : (
         <VoiceLayout {...shared} speaker={speaker} />
       )}
+
+      <ChatSheet
+        open={chatOpen}
+        onClose={() => setChatOpen(false)}
+        chat={chat}
+        state={chatState}
+        myLang={lang}
+        peerName={call.peer.name}
+        peerLang={(peer?.attributes?.lang as string | undefined) ?? call.peer.lang}
+        status={status}
+        offline={connection === ConnectionState.Reconnecting}
+        remoteVideo={remoteVideo}
+      />
 
       {wrapping && <Wrapping />}
 
@@ -253,7 +284,7 @@ export function InCall({ call }: { call: ActiveCall }) {
 
 // --- shared bits ---------------------------------------------------------------
 
-type Actions = Record<"mic" | "camera" | "flip" | "speaker" | "captions" | "language" | "end", () => void>;
+type Actions = Record<"mic" | "camera" | "flip" | "speaker" | "captions" | "language" | "chat" | "end", () => void>;
 
 interface Shared {
   call: ActiveCall;
@@ -267,6 +298,7 @@ interface Shared {
   captions: Caption[];
   captionsOn: boolean;
   mic: boolean;
+  unread: number;
   actions: Actions;
 }
 
@@ -279,6 +311,7 @@ function Control({
   danger,
   size: d = size.callControl,
   caption,
+  badge,
 }: {
   icon: IconName;
   label: string;
@@ -288,6 +321,8 @@ function Control({
   size?: number;
   /** Visible text under the button (voice layout). */
   caption?: string;
+  /** Unread count (chat). */
+  badge?: number;
 }) {
   const bg = danger ? colors.danger : on ? colors.glassActive : colors.glassLight;
   const fg = danger ? colors.white : on ? colors.forest : colors.onDark;
@@ -302,6 +337,11 @@ function Control({
         style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: bg, alignItems: "center", justifyContent: "center" }}
       >
         <Icon name={icon} size={Math.round(d * 0.4)} color={fg} strokeWidth={danger ? 2.25 : 2} />
+        {badge ? (
+          <View style={styles.badge} accessibilityElementsHidden importantForAccessibility="no">
+            <Text style={styles.badgeText}>{badge > 9 ? "9+" : badge}</Text>
+          </View>
+        ) : null}
       </PressableScale>
       {caption && <Text style={styles.controlCaption} numberOfLines={1}>{caption}</Text>}
     </View>
@@ -412,7 +452,9 @@ function RingingHalo({ size: d }: { size: number }) {
 
 function VoiceLayout(p: Shared & { speaker: boolean }) {
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
+  // Six labelled controls must fit a 360 dp phone.
+  const control = Math.min(size.callControl, Math.floor((width - 2 * gutter - 5 * space[2]) / 6));
   const avatar = height < 760 ? 112 : 136;
   return (
     <LinearGradient colors={[colors.forest, colors.pine]} style={[styles.fill, { paddingTop: insets.top + space[3] }]}>
@@ -432,11 +474,12 @@ function VoiceLayout(p: Shared & { speaker: boolean }) {
           <CaptionsPanel items={p.captions} peerName={p.call.peer.name.split(" ")[0]} myLang={p.myLang} />
         )}
         <View style={[styles.dock, { marginBottom: insets.bottom + space[4] }]}>
-          <Control icon={p.mic ? "mic" : "micOff"} label={p.mic ? "Mute" : "Unmute"} caption={p.mic ? "Mute" : "Unmute"} on={!p.mic} onPress={p.actions.mic} />
-          <Control icon="speaker" label={p.speaker ? "Speaker on" : "Speaker"} caption="Speaker" on={p.speaker} onPress={p.actions.speaker} />
-          <Control icon="video" label="Turn on video" caption="Video" onPress={p.actions.camera} />
-          <Control icon={p.captionsOn ? "captions" : "captionsOff"} label={p.captionsOn ? "Hide captions" : "Show captions"} caption="Captions" on={p.captionsOn} onPress={p.actions.captions} />
-          <Control icon="phoneEnd" label="End call" caption="End" danger onPress={p.actions.end} />
+          <Control size={control} icon={p.mic ? "mic" : "micOff"} label={p.mic ? "Mute" : "Unmute"} caption={p.mic ? "Mute" : "Unmute"} on={!p.mic} onPress={p.actions.mic} />
+          <Control size={control} icon="speaker" label={p.speaker ? "Speaker on" : "Speaker"} caption="Speaker" on={p.speaker} onPress={p.actions.speaker} />
+          <Control size={control} icon="video" label="Turn on video" caption="Video" onPress={p.actions.camera} />
+          <Control size={control} icon={p.captionsOn ? "captions" : "captionsOff"} label={p.captionsOn ? "Hide captions" : "Show captions"} caption="Captions" on={p.captionsOn} onPress={p.actions.captions} />
+          <Control size={control} icon="chat" label={p.unread ? `Chat, ${p.unread} unread` : "Chat"} caption="Chat" badge={p.unread} onPress={p.actions.chat} />
+          <Control size={control} icon="phoneEnd" label="End call" caption="End" danger onPress={p.actions.end} />
         </View>
       </View>
     </LinearGradient>
@@ -510,7 +553,8 @@ function VideoLayout(
           <Control size={control} icon={p.camera ? "video" : "videoOff"} label={p.camera ? "Turn camera off" : "Turn camera on"} on={!p.camera} onPress={p.actions.camera} />
           <Control size={control} icon="switchCamera" label="Switch camera" onPress={p.actions.flip} />
           <Control size={control} icon={p.captionsOn ? "captions" : "captionsOff"} label={p.captionsOn ? "Hide captions" : "Show captions"} on={p.captionsOn} onPress={p.actions.captions} />
-          <Control size={control} icon="languages" label="Change language" onPress={p.actions.language} />
+          {/* Language stays one tap away on the header chip. */}
+          <Control size={control} icon="chat" label={p.unread ? `Chat, ${p.unread} unread` : "Chat"} badge={p.unread} onPress={p.actions.chat} />
           <Control size={control} icon="phoneEnd" label="End call" danger onPress={p.actions.end} />
         </View>
       </LinearGradient>
@@ -624,6 +668,8 @@ const styles = StyleSheet.create({
   langChipText: { color: colors.onDark, fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18, flexShrink: 1 },
 
   controlWrap: { alignItems: "center", gap: 6 },
+  badge: { position: "absolute", top: -2, right: -2, minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9, backgroundColor: colors.live, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.forest },
+  badgeText: { color: colors.forest, fontFamily: fonts.heavy, fontSize: 10, lineHeight: 12 },
   controlCaption: { color: colors.onDarkMuted, fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
   dock: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginHorizontal: gutter - space[1], paddingHorizontal: space[2] },
   dockVideo: { alignItems: "center", paddingVertical: space[3], paddingHorizontal: space[3], borderRadius: radius.pill, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.glassBorder },
