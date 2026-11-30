@@ -4,18 +4,20 @@
  * The phone tells the translator who's talking via its attributes:
  *   lang = the speaking side's language, dubash.f2f_lang = the other side's.
  */
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { AudioSession, LiveKitRoom, useConnectionState, useLocalParticipant, useRoomContext } from "@livekit/react-native";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { ConnectionState } from "livekit-client";
 import { useEffect, useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getF2FSession, setF2FSession, type F2FSession } from "../call/f2fSession";
 import { useCaptionsByLang, type Caption } from "../call/useCaptions";
-import { languageLabel } from "../lib/languages";
-import { colors, radius, space, fonts } from "../theme";
+import { Icon } from "../components/Icon";
+import { IconButton, LiveDot, Loading } from "../components/ui";
+import { getLanguage } from "../lib/languages";
+import { colors, fonts, radius, scriptLineHeight, space } from "../theme";
 
 const F2F_ATTR = "dubash.f2f_lang"; // backend/translator/src/config.py
 
@@ -38,10 +40,11 @@ export default function FaceToFace() {
     if (!session) router.replace("/interpreter");
   }, [session]);
 
-  if (!session || !audioReady) return <View style={styles.root} />;
+  if (!session || !audioReady) return <Loading dark label="Starting interpreter" />;
 
   return (
     <LiveKitRoom serverUrl={session.url} token={session.token} connect audio video={false}>
+      <StatusBar style="light" />
       <Conversation s={session} />
     </LiveKitRoom>
   );
@@ -81,25 +84,21 @@ function Conversation({ s }: { s: F2FSession }) {
     <View style={styles.root}>
       {/* Their half, upside down so they can read it across the table. */}
       <Half
-        style={[styles.flipped, { paddingBottom: insets.top + space.lg }]}
+        style={[styles.flipped, { paddingBottom: insets.top + space[5] }]}
         lang={s.otherLang}
         active={speaking === "them"}
         captions={captions[s.otherLang] ?? []}
-        accent={colors.teal}
         onPress={() => pick("them")}
         ready={ready}
       />
       <View style={styles.divider}>
-        <Pressable accessibilityLabel="End conversation" onPress={end} style={styles.endBtn}>
-          <Ionicons name="close" size={26} color="#fff" />
-        </Pressable>
+        <IconButton icon="close" label="End conversation" kind="danger" size={52} iconSize={22} onPress={end} />
       </View>
       <Half
-        style={{ paddingBottom: insets.bottom + space.lg }}
+        style={{ paddingBottom: insets.bottom + space[5] }}
         lang={s.myLang}
         active={speaking === "me"}
         captions={captions[s.myLang] ?? []}
-        accent={colors.saffron}
         onPress={() => pick("me")}
         ready={ready}
       />
@@ -111,7 +110,6 @@ function Half({
   lang,
   active,
   captions,
-  accent,
   onPress,
   ready,
   style,
@@ -119,15 +117,21 @@ function Half({
   lang: string;
   active: boolean;
   captions: Caption[];
-  accent: string;
   onPress: () => void;
   ready: boolean;
-  style?: object;
+  style?: StyleProp<ViewStyle>;
 }) {
-  const name = languageLabel(lang);
+  const l = getLanguage(lang);
   const latest = captions.at(-1);
+  const hint = !ready ? "Connecting…" : active ? "Listening, speak now" : "Tap here, then speak";
   return (
-    <Pressable onPress={onPress} style={[styles.half, active && { backgroundColor: "#1F1B16" }, style]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      accessibilityLabel={`${l?.name ?? lang} side. ${hint}`}
+      style={[styles.half, active && styles.halfActive, style]}
+    >
       <View style={styles.captionArea}>
         {latest ? (
           <>
@@ -141,32 +145,36 @@ function Half({
         )}
       </View>
       <View style={styles.micRow}>
-        <View style={[styles.mic, { backgroundColor: active ? accent : "rgba(255,255,255,0.12)" }]}>
-          <Ionicons name={active ? "mic" : "mic-outline"} size={30} color="#fff" />
+        <View style={[styles.mic, active ? { backgroundColor: colors.live } : { backgroundColor: colors.glassLight }]}>
+          <Icon name={active ? "mic" : "hand"} size={26} color={active ? colors.forest : colors.onDark} />
         </View>
-        <View>
-          <Text style={styles.langName}>{name}</Text>
-          <Text style={styles.micHint}>
-            {!ready ? "Connecting…" : active ? "Listening, speak now" : "Tap here, then speak"}
-          </Text>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.langName} numberOfLines={1}>{l?.nativeName ?? lang}</Text>
+          <View style={styles.status}>
+            {active && ready && <LiveDot />}
+            <Text style={[styles.micHint, active && ready && { color: colors.live }]}>{hint}</Text>
+          </View>
         </View>
+        {l && l.nativeName !== l.name && <Text style={styles.langCode}>{l.name}</Text>}
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.ink },
-  half: { flex: 1, padding: space.xl, justifyContent: "space-between", backgroundColor: colors.ink },
+  root: { flex: 1, backgroundColor: colors.pine },
+  half: { flex: 1, paddingHorizontal: space[6], paddingTop: space[6], justifyContent: "space-between", backgroundColor: colors.pine },
+  halfActive: { backgroundColor: colors.forest },
   flipped: { transform: [{ rotate: "180deg" }] },
-  captionArea: { flex: 1, justifyContent: "flex-end", gap: space.sm, paddingBottom: space.lg },
-  caption: { color: "#fff", fontSize: 26, lineHeight: 34, fontFamily: fonts.semibold },
-  oldCaption: { color: colors.onInkMuted, fontSize: 17, lineHeight: 23 },
-  hint: { color: "rgba(255,255,255,0.35)", fontSize: 15 },
-  micRow: { flexDirection: "row", alignItems: "center", gap: space.lg },
-  mic: { width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center" },
-  langName: { color: "#fff", fontSize: 20, fontFamily: fonts.bold },
-  micHint: { color: colors.onInkMuted, fontSize: 13, marginTop: 2 },
-  divider: { height: 1, backgroundColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center", zIndex: 2 },
-  endBtn: { width: 52, height: 52, borderRadius: radius.pill, backgroundColor: colors.danger, alignItems: "center", justifyContent: "center" },
+  captionArea: { flex: 1, justifyContent: "flex-end", gap: space[2], paddingBottom: space[5] },
+  caption: { color: colors.onDark, fontSize: 26, lineHeight: scriptLineHeight(26), fontFamily: fonts.semibold, letterSpacing: -0.3 },
+  oldCaption: { color: colors.onDarkFaint, fontSize: 17, lineHeight: scriptLineHeight(17), fontFamily: fonts.medium },
+  hint: { color: colors.onDarkFaint, fontSize: 15, fontFamily: fonts.medium },
+  micRow: { flexDirection: "row", alignItems: "center", gap: space[4] },
+  mic: { width: 60, height: 60, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  langName: { color: colors.onDark, fontSize: 22, lineHeight: scriptLineHeight(22), fontFamily: fonts.bold },
+  status: { flexDirection: "row", alignItems: "center", gap: space[2] },
+  micHint: { color: colors.onDarkMuted, fontSize: 13, fontFamily: fonts.medium },
+  langCode: { color: colors.onDarkFaint, fontSize: 13, fontFamily: fonts.semibold },
+  divider: { height: 1, backgroundColor: colors.pineLine, alignItems: "center", justifyContent: "center", zIndex: 2 },
 });

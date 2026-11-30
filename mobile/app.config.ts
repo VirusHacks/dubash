@@ -32,7 +32,7 @@ const config: ExpoConfig = {
   android: {
     package: "in.dubash.app",
     adaptiveIcon: {
-      backgroundColor: "#14120F",
+      backgroundColor: "#142A24",
       foregroundImage: "./assets/android-icon-foreground.png",
       backgroundImage: "./assets/android-icon-background.png",
       monochromeImage: "./assets/android-icon-monochrome.png",
@@ -50,7 +50,7 @@ const config: ExpoConfig = {
     "expo-router",
     [
       "expo-splash-screen",
-      { image: "./assets/splash-icon.png", backgroundColor: "#14120F", imageWidth: 180 },
+      { image: "./assets/splash-icon.png", backgroundColor: "#142A24", imageWidth: 180 },
     ],
     ["expo-build-properties", { android: { minSdkVersion: 26 } }],
     [

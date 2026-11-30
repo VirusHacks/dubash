@@ -1,13 +1,14 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
+import { Icon } from "../components/Icon";
 import { LanguageList } from "../components/LanguageList";
-import { Button, ErrorText, Screen } from "../components/ui";
+import { Avatar, Button, Field, IconButton, InlineMessage, Screen, ScreenHeader, T, TextLink } from "../components/ui";
 import { api } from "../lib/api";
-import { languageLabel } from "../lib/languages";
+import { getLanguage } from "../lib/languages";
 import { normalizePhone } from "../lib/phone";
 import { useSession } from "../lib/session";
-import { colors, radius, space, type, fonts } from "../theme";
+import { colors, radius, space } from "../theme";
 
 export default function ProfileScreen() {
   const s = useSession();
@@ -21,6 +22,7 @@ export default function ProfileScreen() {
   const editing = Boolean(s.profile);
 
   const phoneOk = Boolean(verifiedPhone || normalizePhone(phone));
+  const chosen = getLanguage(lang);
 
   async function save() {
     setBusy(true);
@@ -37,36 +39,70 @@ export default function ProfileScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-      <Screen>
-        <Text style={type.display}>{editing ? "Your profile" : "About you"}</Text>
-        <TextInput style={styles.input} placeholder="Your name" value={name} onChangeText={setName} maxLength={60} />
-        {verifiedPhone ? (
-          <Text style={type.small}>Phone {verifiedPhone} (verified)</Text>
-        ) : (
-          <View style={{ gap: space.xs }}>
-            <TextInput style={styles.input} placeholder="Your mobile number" keyboardType="phone-pad" value={phone} onChangeText={setPhone} />
-            <Text style={type.small}>So your contacts can find and call you on Dubash.</Text>
-          </View>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <Screen style={{ gap: space[5] }}>
+        {editing && (
+          <IconButton
+            icon="chevronLeft"
+            label="Back"
+            kind="surface"
+            size={40}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/home"))}
+            style={{ marginBottom: -space[2] }}
+          />
         )}
-        <Text style={type.label}>I speak and want to hear · {languageLabel(lang)}</Text>
-        <View style={styles.list}>
+        <ScreenHeader
+          eyebrow={editing ? undefined : "Step 1 of 2"}
+          title={editing ? "Your profile" : "About you"}
+          subtitle={editing ? undefined : "So people know who’s calling, and Dubash knows which language to speak to you in."}
+          right={editing ? <Avatar name={name || "?"} size={52} /> : undefined}
+        />
+
+        <View style={{ gap: space[4] }}>
+          <Field label="Name" icon="user" placeholder="Your name" value={name} onChangeText={setName} maxLength={60} autoComplete="name" />
+          {verifiedPhone ? (
+            <View style={styles.verified}>
+              <Icon name="smartphone" size={18} color={colors.muted} />
+              <T v="bodyStrong" style={{ flex: 1 }}>{verifiedPhone}</T>
+              <View style={styles.verifiedTag}>
+                <Icon name="checkCircle" size={14} color={colors.accent} />
+                <T v="caption" style={{ color: colors.accent }}>Verified</T>
+              </View>
+            </View>
+          ) : (
+            <Field
+              label="Mobile number"
+              icon="smartphone"
+              placeholder="Your mobile number"
+              keyboardType="phone-pad"
+              autoComplete="tel"
+              value={phone}
+              onChangeText={setPhone}
+              hint="So your contacts can find and call you on Dubash."
+            />
+          )}
+        </View>
+
+        <View style={{ flex: 1, gap: space[3] }}>
+          <View style={styles.langHead}>
+            <T v="label">I speak and want to hear</T>
+            {chosen && <T v="secondary" style={{ color: colors.accent }} numberOfLines={1}>{chosen.name}</T>}
+          </View>
           <LanguageList value={lang} onChange={setLang} />
         </View>
-        <ErrorText>{error}</ErrorText>
-        <Button label={editing ? "Save" : "Continue"} onPress={save} busy={busy} disabled={!name.trim() || !phoneOk} />
-        {editing && (
-          <Pressable onPress={async () => { await s.signOutUser(); router.replace("/"); }}>
-            <Text style={styles.signOut}>Sign out</Text>
-          </Pressable>
-        )}
+
+        <InlineMessage tone="danger">{error}</InlineMessage>
+        <View style={{ gap: space[1] }}>
+          <Button label={editing ? "Save" : "Continue"} icon={editing ? "check" : "arrowRight"} onPress={save} busy={busy} disabled={!name.trim() || !phoneOk} />
+          {editing && <TextLink label="Sign out" tone="danger" onPress={async () => { await s.signOutUser(); router.replace("/"); }} />}
+        </View>
       </Screen>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  input: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, padding: 14, fontSize: 17, backgroundColor: colors.card },
-  list: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: space.xs },
-  signOut: { textAlign: "center", color: colors.danger, fontFamily: fonts.semibold, padding: space.sm },
+  verified: { flexDirection: "row", alignItems: "center", gap: space[3], backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: space[4], minHeight: 52 },
+  verifiedTag: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: colors.accentSoft, borderRadius: radius.pill, paddingVertical: 3, paddingHorizontal: space[2] },
+  langHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: space[1] },
 });

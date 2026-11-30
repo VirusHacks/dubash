@@ -1,39 +1,46 @@
 import { useEffect, useState } from "react";
-import { AccessibilityInfo, Animated, StyleSheet, View } from "react-native";
-import { colors, fonts, GREETINGS } from "../theme";
+import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from "react-native";
+import { colors, fonts, GREETINGS, scriptLineHeight } from "../theme";
 import { T } from "./ui";
 
-/** "Hello" cycling through Indian scripts — the one moving thing on Home. */
-export function Greeting() {
+/** "Hello" cycling through Indian scripts: rises in, settles, rises out. */
+export function Greeting({ dark, size = 64 }: { dark?: boolean; size?: number }) {
   const [i, setI] = useState(0);
-  const [fade] = useState(() => new Animated.Value(1));
+  const [anim] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
     let reduce = false;
     AccessibilityInfo.isReduceMotionEnabled().then((v) => (reduce = v)).catch(() => {});
     const t = setInterval(() => {
       if (reduce) return setI((n) => (n + 1) % GREETINGS.length);
-      Animated.timing(fade, { toValue: 0, duration: 260, useNativeDriver: true }).start(() => {
+      Animated.timing(anim, { toValue: 2, duration: 280, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => {
         setI((n) => (n + 1) % GREETINGS.length);
-        Animated.timing(fade, { toValue: 1, duration: 360, useNativeDriver: true }).start();
+        anim.setValue(0);
+        Animated.timing(anim, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
       });
-    }, 2600);
+    }, 2800);
     return () => clearInterval(t);
-  }, [fade]);
+  }, [anim]);
 
   const g = GREETINGS[i];
+  const opacity = anim.interpolate({ inputRange: [0, 1, 2], outputRange: [0, 1, 0] });
+  const translateY = anim.interpolate({ inputRange: [0, 1, 2], outputRange: [18, 0, -14] });
   return (
-    <View style={styles.wrap} accessible accessibilityLabel="Hello in Indian languages">
-      <Animated.View style={{ opacity: fade }}>
-        <T style={styles.word} numberOfLines={1} adjustsFontSizeToFit>{g.text}</T>
-        <T v="label" style={styles.caption}>Hello in {g.lang}</T>
+    <View style={{ minHeight: scriptLineHeight(size) + 24, justifyContent: "flex-end" }} accessible accessibilityLabel="Hello in Indian languages">
+      <Animated.View style={{ opacity, transform: [{ translateY }] }}>
+        <T
+          style={[styles.word, { fontSize: size, lineHeight: scriptLineHeight(size), color: dark ? colors.onDark : colors.forest }]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
+          {g.text}
+        </T>
+        <T v="label" style={{ color: dark ? colors.live : colors.accent }}>Hello in {g.lang}</T>
       </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { minHeight: 118, justifyContent: "flex-end" },
-  word: { fontFamily: fonts.heavy, fontSize: 60, lineHeight: 84, color: colors.fg },
-  caption: { color: colors.indigo },
+  word: { fontFamily: fonts.heavy, letterSpacing: -1 },
 });

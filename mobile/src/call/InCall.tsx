@@ -1,13 +1,15 @@
 /**
- * In-call UI. Voice calls look like WhatsApp (avatar, name, timer, round
- * buttons); once either side turns on video it becomes FaceTime-style
- * (full-bleed remote video, small self view, frosted controls).
+ * In-call UI. Voice calls are an ambient forest stage (avatar that glows while
+ * the other person talks, timer, captions, floating controls); once either side
+ * turns on video it becomes FaceTime-style (edge-to-edge remote video, draggable
+ * self view, glass controls). All call logic (summary RPC, presence, polling,
+ * audio routing, language attribute) is unchanged from the previous design.
  */
-import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   AudioSession,
   isTrackReference,
   useConnectionState,
+  useIsSpeaking,
   useLocalParticipant,
   useRemoteParticipants,
   useRoomContext,
@@ -18,16 +20,18 @@ import {
 import * as Calls from "expo-callkit-telecom";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
-import { ConnectionState, ParticipantKind, Track, type LocalVideoTrack } from "livekit-client";
+import { StatusBar } from "expo-status-bar";
+import { ConnectionState, ParticipantKind, Track, type LocalVideoTrack, type Participant } from "livekit-client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Animated, Easing, PanResponder, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Icon, type IconName } from "../components/Icon";
 import { LanguageList } from "../components/LanguageList";
-import { Avatar, type IconName } from "../components/ui";
+import { Avatar, LiveDot, PressableScale, Sheet } from "../components/ui";
 import { api } from "../lib/api";
-import { languageLabel } from "../lib/languages";
+import { getLanguage } from "../lib/languages";
 import { useSession } from "../lib/session";
-import { colors, radius, space, fonts } from "../theme";
+import { colors, fonts, gutter, radius, scriptLineHeight, size, space } from "../theme";
 import { endMessage, hangUp, markConnected, remoteEnded, setSummary, type ActiveCall } from "./callController";
 import { useCaptions, type Caption } from "./useCaptions";
 import { useTranslationRouting } from "./useTranslationRouting";
@@ -65,6 +69,8 @@ function useTimer(since?: number): string | null {
   return since ? formatDuration(now - since) : null;
 }
 
+const shortName = (code: string | undefined) => getLanguage(code)?.name ?? code ?? "";
+
 export function InCall({ call }: { call: ActiveCall }) {
   const { profile } = useSession();
   const room = useRoomContext();
@@ -98,9 +104,9 @@ export function InCall({ call }: { call: ActiveCall }) {
   }, [connection, localParticipant, lang]);
 
   // Peer presence drives "connected" and "they hung up".
-  const peer = useRemoteParticipants().find(
-    (p) => p.kind !== ParticipantKind.AGENT && p.identity === call.peer.uid,
-  );
+  const remotes = useRemoteParticipants();
+  const peer = remotes.find((p) => p.kind !== ParticipantKind.AGENT && p.identity === call.peer.uid);
+  const translatorOn = remotes.some((p) => p.kind === ParticipantKind.AGENT);
   const everJoined = useRef(false);
   useEffect(() => {
     if (peer) {
@@ -134,6 +140,7 @@ export function InCall({ call }: { call: ActiveCall }) {
   const localVideo = tracks.find((t): t is TrackReference => isTrackReference(t) && t.participant.isLocal);
   const isVideo = Boolean(remoteVideo || isCameraEnabled);
 
+  const ringing = !peer;
   const status = useMemo(() => {
     if (peer && timer) return timer;
     if (call.role === "caller") return call.phase === "calling" ? "Ringing…" : "Connecting…";
@@ -168,6 +175,10 @@ export function InCall({ call }: { call: ActiveCall }) {
       tap();
       setCaptionsOn((v) => !v);
     },
+    language() {
+      tap();
+      setPicking(true);
+    },
     async end() {
       if (wrapping) return;
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
@@ -194,254 +205,457 @@ export function InCall({ call }: { call: ActiveCall }) {
     },
   };
 
-  const langLine = `Speaks ${languageLabel(call.peer.lang).split(" · ")[0]} · you hear ${languageLabel(lang).split(" · ")[0]}`;
+  const shared: Shared = {
+    call,
+    peer,
+    status,
+    ringing,
+    reconnecting: connection === ConnectionState.Reconnecting,
+    translatorOn,
+    peerLang: shortName(call.peer.lang),
+    myLang: shortName(lang),
+    captions: captionsOn ? captions : [],
+    captionsOn,
+    mic: isMicrophoneEnabled,
+    actions,
+  };
 
   return (
     <View style={styles.root}>
+      <StatusBar style="light" />
       {isVideo ? (
         <VideoLayout
-          call={call}
-          status={status}
-          langLine={langLine}
+          {...shared}
           remoteVideo={remoteVideo}
           localVideo={isCameraEnabled ? localVideo : undefined}
-          captions={captionsOn ? captions : []}
-          mic={isMicrophoneEnabled}
           camera={isCameraEnabled}
-          captionsOn={captionsOn}
           mirror={facing === "user"}
-          actions={actions}
-          onLanguage={() => setPicking(true)}
         />
       ) : (
-        <VoiceLayout
-          call={call}
-          status={status}
-          langLine={langLine}
-          captions={captionsOn ? captions : []}
-          mic={isMicrophoneEnabled}
-          speaker={speaker}
-          captionsOn={captionsOn}
-          actions={actions}
-          onLanguage={() => setPicking(true)}
-        />
+        <VoiceLayout {...shared} speaker={speaker} />
       )}
 
-      {wrapping && (
-        <View style={styles.wrapping}>
-          <Ionicons name="document-text-outline" size={40} color="#fff" />
-          <Text style={styles.wrappingTitle}>Ending call</Text>
-          <Text style={styles.wrappingBody}>Writing a summary of what you agreed, in both languages…</Text>
-        </View>
-      )}
+      {wrapping && <Wrapping />}
 
-      <Modal visible={picking} animationType="slide" onRequestClose={() => setPicking(false)}>
-        <View style={styles.sheet}>
-          <Text style={styles.sheetTitle}>Hear {call.peer.name.split(" ")[0]} in</Text>
-          <LanguageList value={lang} onChange={(c) => { setLang(c); setPicking(false); }} />
-        </View>
-      </Modal>
+      <Sheet
+        visible={picking}
+        onClose={() => setPicking(false)}
+        title={`Hear ${call.peer.name.split(" ")[0]} in`}
+        subtitle={`${call.peer.name.split(" ")[0]} speaks ${shortName(call.peer.lang)}. Dubash speaks to you in the language you pick.`}
+        dark
+        full
+      >
+        <LanguageList dark value={lang} onChange={(c) => { setLang(c); setPicking(false); }} />
+      </Sheet>
     </View>
   );
 }
 
 // --- shared bits ---------------------------------------------------------------
 
-type Actions = Record<"mic" | "camera" | "flip" | "speaker" | "captions" | "end", () => void>;
+type Actions = Record<"mic" | "camera" | "flip" | "speaker" | "captions" | "language" | "end", () => void>;
 
-function RoundButton({
+interface Shared {
+  call: ActiveCall;
+  peer?: Participant;
+  status: string;
+  ringing: boolean;
+  reconnecting: boolean;
+  translatorOn: boolean;
+  peerLang: string;
+  myLang: string;
+  captions: Caption[];
+  captionsOn: boolean;
+  mic: boolean;
+  actions: Actions;
+}
+
+/** One floating call control. `on` = the white "engaged" state (muted, speaker on, captions on…). */
+function Control({
   icon,
   label,
   onPress,
-  active,
+  on,
   danger,
-  size = 64,
+  size: d = size.callControl,
+  caption,
 }: {
   icon: IconName;
-  label?: string;
+  label: string;
   onPress: () => void;
-  active?: boolean;
+  on?: boolean;
   danger?: boolean;
   size?: number;
+  /** Visible text under the button (voice layout). */
+  caption?: string;
 }) {
-  const bg = danger ? colors.danger : active ? "#fff" : colors.glass;
-  const fg = active && !danger ? colors.ink : "#fff";
+  const bg = danger ? colors.danger : on ? colors.glassActive : colors.glassLight;
+  const fg = danger ? colors.white : on ? colors.forest : colors.onDark;
   return (
-    <View style={styles.roundWrap}>
-      <Pressable
+    <View style={styles.controlWrap}>
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel={label}
+        accessibilityState={on !== undefined ? { selected: on } : undefined}
         onPress={onPress}
-        style={({ pressed }) => [{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.7 : 1 }]}
+        scaleTo={0.9}
+        style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: bg, alignItems: "center", justifyContent: "center" }}
       >
-        <Ionicons name={icon} size={size * 0.42} color={fg} />
-      </Pressable>
-      {label && <Text style={styles.roundLabel}>{label}</Text>}
+        <Icon name={icon} size={Math.round(d * 0.4)} color={fg} strokeWidth={danger ? 2.25 : 2} />
+      </PressableScale>
+      {caption && <Text style={styles.controlCaption} numberOfLines={1}>{caption}</Text>}
     </View>
   );
 }
 
-function Captions({ items }: { items: Caption[] }) {
-  if (items.length === 0) return null;
+/** Discreet translation status: "Live translation" once the translator is in the room. */
+function TranslationStatus({ on, reconnecting }: { on: boolean; reconnecting: boolean }) {
+  if (reconnecting) {
+    return (
+      <View style={[styles.statusPill, { backgroundColor: colors.warningSoft }]} accessibilityRole="alert">
+        <ActivityIndicator size="small" color={colors.warning} />
+        <Text style={[styles.statusText, { color: colors.warning }]}>Reconnecting…</Text>
+      </View>
+    );
+  }
   return (
-    <View style={styles.captions}>
-      {items.map((c, i) => (
-        <Text key={c.id} style={[styles.caption, i < items.length - 1 && { opacity: 0.6 }]}>
-          {c.text}
-        </Text>
-      ))}
+    <View style={styles.statusPill} accessibilityLabel={on ? "Live translation on" : "Translator starting"}>
+      {on ? <LiveDot size={7} /> : <ActivityIndicator size="small" color={colors.onDarkMuted} />}
+      <Text style={styles.statusText}>{on ? "Live translation" : "Translator starting…"}</Text>
     </View>
   );
 }
 
-function Badge() {
+function LanguageChip({ peerLang, myLang, onPress, live }: { peerLang: string; myLang: string; onPress: () => void; live?: boolean }) {
   return (
-    <View style={styles.badge}>
-      <Ionicons name="language" size={13} color={colors.onInkMuted} />
-      <Text style={styles.badgeText}>Dubbed live by Dubash</Text>
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={`Speaks ${peerLang}, you hear ${myLang}${live ? ", live translation on" : ""}. Change language`}
+      onPress={onPress}
+      style={styles.langChip}
+    >
+      {live ? <LiveDot size={7} /> : <Icon name="languages" size={15} color={colors.live} />}
+      <Text style={styles.langChipText} numberOfLines={1}>
+        Speaks {peerLang} · you hear {myLang}
+      </Text>
+      <Icon name="chevronDown" size={14} color={colors.onDarkMuted} />
+    </PressableScale>
+  );
+}
+
+function CaptionsPanel({ items, peerName, myLang }: { items: Caption[]; peerName: string; myLang: string }) {
+  return (
+    <View style={styles.captions} accessibilityLiveRegion="polite" accessibilityLabel="Live captions">
+      <View style={styles.captionsHead}>
+        <Icon name="captions" size={14} color={colors.live} />
+        <Text style={styles.captionsLabel}>Captions · {myLang}</Text>
+      </View>
+      {items.length === 0 ? (
+        <Text style={styles.captionsEmpty}>What {peerName} says appears here, in {myLang}.</Text>
+      ) : (
+        items.map((c, i) => (
+          <Text key={c.id} style={[styles.caption, i < items.length - 1 && styles.captionOld]}>
+            {c.text}
+          </Text>
+        ))
+      )}
     </View>
   );
 }
 
-// --- WhatsApp-style voice call ---------------------------------------------------
+/** Avatar with a soft mint halo while the other person is talking (LiveKit active-speaker). */
+function PeerAvatar({ participant, name, size: d, ringing }: { participant?: Participant; name: string; size: number; ringing: boolean }) {
+  return (
+    <View style={{ width: d + 48, height: d + 48, alignItems: "center", justifyContent: "center" }}>
+      {participant ? <SpeakingHalo participant={participant} size={d} /> : ringing ? <RingingHalo size={d} /> : null}
+      <Avatar name={name} size={d} dark />
+    </View>
+  );
+}
 
-function VoiceLayout(p: {
-  call: ActiveCall;
-  status: string;
-  langLine: string;
-  captions: Caption[];
-  mic: boolean;
-  speaker: boolean;
-  captionsOn: boolean;
-  actions: Actions;
-  onLanguage: () => void;
-}) {
+function SpeakingHalo({ participant, size: d }: { participant: Participant; size: number }) {
+  const speaking = useIsSpeaking(participant);
+  const [v] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    Animated.timing(v, { toValue: speaking ? 1 : 0, duration: speaking ? 180 : 420, useNativeDriver: true }).start();
+  }, [speaking, v]);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.halo,
+        { width: d + 28, height: d + 28, borderRadius: (d + 28) / 2, opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }] },
+      ]}
+    />
+  );
+}
+
+function RingingHalo({ size: d }: { size: number }) {
+  const [v] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const loop = Animated.loop(Animated.timing(v, { toValue: 1, duration: 2200, easing: Easing.out(Easing.quad), useNativeDriver: true }));
+    loop.start();
+    return () => loop.stop();
+  }, [v]);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.ripple,
+        { width: d, height: d, borderRadius: d / 2, opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.45] }) }] },
+      ]}
+    />
+  );
+}
+
+// --- voice call -----------------------------------------------------------------
+
+function VoiceLayout(p: Shared & { speaker: boolean }) {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const avatar = height < 760 ? 112 : 136;
   return (
-    <LinearGradient colors={["#0E3B36", colors.ink]} style={[styles.fill, { paddingTop: insets.top + space.lg }]}>
-      <Badge />
-      <View style={styles.voiceTop}>
-        <Avatar name={p.call.peer.name} size={120} />
-        <Text style={styles.voiceName}>{p.call.peer.name}</Text>
-        <Text style={styles.voiceStatus}>{p.status}</Text>
-        <Pressable style={styles.langPill} onPress={p.onLanguage}>
-          <Text style={styles.langPillText}>{p.langLine}</Text>
-          <Ionicons name="chevron-down" size={14} color={colors.onInkMuted} />
-        </Pressable>
+    <LinearGradient colors={[colors.forest, colors.pine]} style={[styles.fill, { paddingTop: insets.top + space[3] }]}>
+      <View style={styles.voiceTopBar}>
+        <TranslationStatus on={p.translatorOn} reconnecting={p.reconnecting} />
       </View>
-      <View style={styles.voiceMiddle}>
-        <Captions items={p.captions} />
+
+      <View style={styles.voiceCenter}>
+        <PeerAvatar participant={p.peer} name={p.call.peer.name} size={avatar} ringing={p.ringing} />
+        <Text style={styles.voiceName} numberOfLines={1} adjustsFontSizeToFit accessibilityRole="header">{p.call.peer.name}</Text>
+        <Text style={styles.voiceStatus} accessibilityLiveRegion="polite">{p.status}</Text>
+        <LanguageChip peerLang={p.peerLang} myLang={p.myLang} onPress={p.actions.language} />
       </View>
-      <View style={[styles.voiceBar, { paddingBottom: insets.bottom + space.xl }]}>
-        <View style={styles.smallRow}>
-          <Pressable style={[styles.smallPill, p.captionsOn && styles.smallPillOn]} onPress={p.actions.captions}>
-            <Ionicons name="text" size={14} color={p.captionsOn ? colors.ink : "#fff"} />
-            <Text style={[styles.smallPillText, p.captionsOn && { color: colors.ink }]}>Captions</Text>
-          </Pressable>
-        </View>
-        <View style={styles.buttonRow}>
-          <RoundButton icon={p.speaker ? "volume-high" : "volume-medium-outline"} label="Speaker" active={p.speaker} onPress={p.actions.speaker} />
-          <RoundButton icon="videocam-outline" label="Video" onPress={p.actions.camera} />
-          <RoundButton icon={p.mic ? "mic-outline" : "mic-off"} label={p.mic ? "Mute" : "Unmute"} active={!p.mic} onPress={p.actions.mic} />
-          <RoundButton icon="call" label="End" danger onPress={p.actions.end} />
+
+      <View style={styles.voiceBottom}>
+        {p.captionsOn && (!p.ringing || p.captions.length > 0) && (
+          <CaptionsPanel items={p.captions} peerName={p.call.peer.name.split(" ")[0]} myLang={p.myLang} />
+        )}
+        <View style={[styles.dock, { marginBottom: insets.bottom + space[4] }]}>
+          <Control icon={p.mic ? "mic" : "micOff"} label={p.mic ? "Mute" : "Unmute"} caption={p.mic ? "Mute" : "Unmute"} on={!p.mic} onPress={p.actions.mic} />
+          <Control icon="speaker" label={p.speaker ? "Speaker on" : "Speaker"} caption="Speaker" on={p.speaker} onPress={p.actions.speaker} />
+          <Control icon="video" label="Turn on video" caption="Video" onPress={p.actions.camera} />
+          <Control icon={p.captionsOn ? "captions" : "captionsOff"} label={p.captionsOn ? "Hide captions" : "Show captions"} caption="Captions" on={p.captionsOn} onPress={p.actions.captions} />
+          <Control icon="phoneEnd" label="End call" caption="End" danger onPress={p.actions.end} />
         </View>
       </View>
     </LinearGradient>
   );
 }
 
-// --- FaceTime-style video call ---------------------------------------------------
+// --- FaceTime-style video call --------------------------------------------------
 
-function VideoLayout(p: {
-  call: ActiveCall;
-  status: string;
-  langLine: string;
-  remoteVideo?: TrackReference;
-  localVideo?: TrackReference;
-  captions: Caption[];
-  mic: boolean;
-  camera: boolean;
-  captionsOn: boolean;
-  mirror: boolean;
-  actions: Actions;
-  onLanguage: () => void;
-}) {
+type Corner = "tl" | "tr" | "bl" | "br";
+
+function VideoLayout(
+  p: Shared & { remoteVideo?: TrackReference; localVideo?: TrackReference; camera: boolean; mirror: boolean },
+) {
   const insets = useSafeAreaInsets();
-  const [pipRight, setPipRight] = useState(true);
+  const { width } = useWindowDimensions();
+  // Six controls must fit a 360 dp phone: shrink the buttons rather than wrap.
+  const control = Math.min(size.callControl, Math.floor((width - 2 * gutter - 2 * space[3] - 5 * space[2]) / 6));
+  // While ringing with our own camera on, our camera fills the screen (like FaceTime).
+  const selfIsStage = !p.remoteVideo && !p.peer && !!p.localVideo;
+  // The self view parks clear of the top overlay and of the captions + controls.
+  const [topH, setTopH] = useState(insets.top + 120);
+  const [bottomH, setBottomH] = useState(insets.bottom + 100);
+
   return (
     <View style={styles.fill}>
       {p.remoteVideo ? (
         <VideoTrack trackRef={p.remoteVideo} style={StyleSheet.absoluteFill} objectFit="cover" />
+      ) : selfIsStage && p.localVideo ? (
+        <VideoTrack trackRef={p.localVideo} style={StyleSheet.absoluteFill} objectFit="cover" mirror={p.mirror} />
       ) : (
-        <LinearGradient colors={["#1F2937", colors.ink]} style={[StyleSheet.absoluteFill, styles.center]}>
-          <Avatar name={p.call.peer.name} size={140} />
+        <LinearGradient colors={[colors.forest, colors.pine]} style={[StyleSheet.absoluteFill, styles.center, { paddingTop: topH, paddingBottom: bottomH }]}>
+          <PeerAvatar participant={p.peer} name={p.call.peer.name} size={128} ringing={p.ringing} />
         </LinearGradient>
       )}
 
-      <LinearGradient colors={["rgba(0,0,0,0.65)", "transparent"]} style={[styles.videoTop, { paddingTop: insets.top + space.md }]}>
-        <Text style={styles.videoName}>{p.call.peer.name}</Text>
-        <Text style={styles.videoStatus}>{p.status}</Text>
-        <Pressable style={styles.langPill} onPress={p.onLanguage}>
-          <Text style={styles.langPillText}>{p.langLine}</Text>
-          <Ionicons name="chevron-down" size={14} color={colors.onInkMuted} />
-        </Pressable>
+      <LinearGradient
+        colors={[colors.scrimStrong, "transparent"]}
+        style={[styles.videoTop, { paddingTop: insets.top + space[3] }]}
+        pointerEvents="box-none"
+      >
+        <View onLayout={(e) => setTopH(e.nativeEvent.layout.y + e.nativeEvent.layout.height)} style={styles.videoTopInner} pointerEvents="box-none">
+          <Text style={styles.videoName} numberOfLines={1} accessibilityRole="header">{p.call.peer.name}</Text>
+          <Text style={styles.videoStatus} accessibilityLiveRegion="polite">{p.status}</Text>
+          {/* In the header, where the self view can never cover it. */}
+          {p.peer && !p.remoteVideo && !selfIsStage && (
+            <View style={styles.camOff}>
+              <Icon name="videoOff" size={14} color={colors.onDarkMuted} />
+              <Text style={styles.camOffText}>{p.call.peer.name.split(" ")[0]}’s camera is off</Text>
+            </View>
+          )}
+          <View style={styles.videoChips}>
+            {(p.reconnecting || !p.translatorOn) && <TranslationStatus on={p.translatorOn} reconnecting={p.reconnecting} />}
+            <LanguageChip peerLang={p.peerLang} myLang={p.myLang} onPress={p.actions.language} live={p.translatorOn && !p.reconnecting} />
+          </View>
+        </View>
       </LinearGradient>
 
-      {p.localVideo && (
-        <Pressable
-          accessibilityLabel="Move your preview"
-          onPress={() => setPipRight((v) => !v)}
-          style={[styles.pip, { top: insets.top + 120 }, pipRight ? { right: space.lg } : { left: space.lg }]}
-        >
-          <VideoTrack trackRef={p.localVideo} style={StyleSheet.absoluteFill} objectFit="cover" mirror={p.mirror} />
-        </Pressable>
-      )}
+      {p.localVideo && !selfIsStage && <SelfView track={p.localVideo} mirror={p.mirror} top={topH} bottom={bottomH} />}
 
-      <View style={[styles.videoBottom, { paddingBottom: insets.bottom + space.lg }]}>
-        <Captions items={p.captions} />
-        <View style={styles.frosted}>
-          <RoundButton size={52} icon={p.mic ? "mic" : "mic-off"} active={!p.mic} onPress={p.actions.mic} label={undefined} />
-          <RoundButton size={52} icon={p.camera ? "videocam" : "videocam-off"} active={!p.camera} onPress={p.actions.camera} />
-          <RoundButton size={52} icon="camera-reverse-outline" onPress={p.actions.flip} />
-          <RoundButton size={52} icon="text" active={p.captionsOn} onPress={p.actions.captions} />
-          <RoundButton size={52} icon="call" danger onPress={p.actions.end} />
+      <LinearGradient
+        colors={["transparent", colors.scrim]}
+        style={styles.videoBottom}
+        pointerEvents="box-none"
+        onLayout={(e) => setBottomH(e.nativeEvent.layout.height - space[10])}
+      >
+        {p.captionsOn && p.captions.length > 0 && (
+          <CaptionsPanel items={p.captions} peerName={p.call.peer.name.split(" ")[0]} myLang={p.myLang} />
+        )}
+        <View style={[styles.dock, styles.dockVideo, { marginBottom: insets.bottom + space[4] }]}>
+          <Control size={control} icon={p.mic ? "mic" : "micOff"} label={p.mic ? "Mute" : "Unmute"} on={!p.mic} onPress={p.actions.mic} />
+          <Control size={control} icon={p.camera ? "video" : "videoOff"} label={p.camera ? "Turn camera off" : "Turn camera on"} on={!p.camera} onPress={p.actions.camera} />
+          <Control size={control} icon="switchCamera" label="Switch camera" onPress={p.actions.flip} />
+          <Control size={control} icon={p.captionsOn ? "captions" : "captionsOff"} label={p.captionsOn ? "Hide captions" : "Show captions"} on={p.captionsOn} onPress={p.actions.captions} />
+          <Control size={control} icon="languages" label="Change language" onPress={p.actions.language} />
+          <Control size={control} icon="phoneEnd" label="End call" danger onPress={p.actions.end} />
         </View>
+      </LinearGradient>
+    </View>
+  );
+}
+
+type Spots = Record<Corner, { x: number; y: number }>;
+
+/** Gesture state for the self view, kept outside React: drag anywhere, snap to the nearest corner, tap to move across. */
+class PipController {
+  pos: Animated.ValueXY;
+  handlers: ReturnType<typeof PanResponder.create>["panHandlers"];
+  private corner: Corner = "tr";
+  private spots: Spots;
+
+  constructor(spots: Spots, private w: number, private h: number) {
+    this.spots = spots;
+    this.pos = new Animated.ValueXY(spots.tr);
+    this.handlers = PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => {
+        this.pos.setOffset(this.spots[this.corner]);
+        this.pos.setValue({ x: 0, y: 0 });
+      },
+      onPanResponderMove: Animated.event([null, { dx: this.pos.x, dy: this.pos.y }], { useNativeDriver: false }),
+      onPanResponderRelease: (_e, g) => {
+        this.pos.flattenOffset();
+        if (Math.abs(g.dx) < 6 && Math.abs(g.dy) < 6) return this.toggle();
+        const sp = this.spots;
+        const from = sp[this.corner];
+        const cx = from.x + g.dx + this.w / 2;
+        const cy = from.y + g.dy + this.h / 2;
+        const midX = (sp.tl.x + sp.tr.x + this.w) / 2;
+        const midY = (sp.tl.y + sp.bl.y + this.h) / 2;
+        this.snap(`${cy < midY ? "t" : "b"}${cx < midX ? "l" : "r"}` as Corner);
+      },
+      onPanResponderTerminate: () => {
+        this.pos.flattenOffset();
+        this.snap(this.corner);
+      },
+    }).panHandlers;
+  }
+
+  snap(c: Corner, bounciness = 7) {
+    this.corner = c;
+    Animated.spring(this.pos, { toValue: this.spots[c], useNativeDriver: false, speed: 18, bounciness }).start();
+  }
+
+  toggle = () => this.snap(({ tl: "tr", tr: "tl", bl: "br", br: "bl" } as const)[this.corner]);
+
+  /** Screen size or insets changed: keep the same corner. */
+  resize(spots: Spots) {
+    this.spots = spots;
+    this.snap(this.corner, 4);
+  }
+}
+
+function SelfView({ track, mirror, top: topEdge, bottom: bottomEdge }: { track: TrackReference; mirror: boolean; top: number; bottom: number }) {
+  const { width, height } = useWindowDimensions();
+  const w = size.pipWidth;
+  const h = size.pipHeight;
+
+  const spots = useMemo((): Spots => {
+    const left = space[4];
+    const right = width - w - space[4];
+    const top = topEdge + space[3]; // below the name / status overlay
+    const bottom = Math.max(top, height - bottomEdge - h - space[3]); // above captions and controls
+    return { tl: { x: left, y: top }, tr: { x: right, y: top }, bl: { x: left, y: bottom }, br: { x: right, y: bottom } };
+  }, [width, height, topEdge, bottomEdge, w, h]);
+
+  const [pip] = useState(() => new PipController(spots, w, h));
+  useEffect(() => pip.resize(spots), [pip, spots]);
+
+  return (
+    <Animated.View
+      {...pip.handlers}
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel="Move your preview"
+      accessibilityHint="Drag to any corner, or tap to move it across"
+      onAccessibilityTap={pip.toggle}
+      style={[styles.pip, { width: w, height: h, transform: pip.pos.getTranslateTransform() }]}
+    >
+      <VideoTrack trackRef={track} style={StyleSheet.absoluteFill} objectFit="cover" mirror={mirror} />
+    </Animated.View>
+  );
+}
+
+function Wrapping() {
+  return (
+    <View style={styles.wrapping} accessibilityViewIsModal accessibilityLiveRegion="assertive">
+      <View style={styles.wrappingIcon}>
+        <Icon name="summary" size={28} color={colors.forest} />
       </View>
+      <Text style={styles.wrappingTitle}>Ending call</Text>
+      <Text style={styles.wrappingBody}>Writing a summary of what you agreed, in both languages…</Text>
+      <ActivityIndicator color={colors.live} style={{ marginTop: space[2] }} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.ink },
+  root: { flex: 1, backgroundColor: colors.pine },
   fill: { flex: 1 },
-  center: { alignItems: "center", justifyContent: "center" },
-  badge: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "center" },
-  badgeText: { color: colors.onInkMuted, fontSize: 12, fontFamily: fonts.semibold },
-  voiceTop: { alignItems: "center", gap: space.sm, marginTop: space.xxl },
-  voiceName: { color: colors.onInk, fontSize: 30, fontFamily: fonts.bold, marginTop: space.md },
-  voiceStatus: { color: colors.onInkMuted, fontSize: 16, fontVariant: ["tabular-nums"] },
-  langPill: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.glass, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 12, marginTop: space.sm },
-  langPillText: { color: colors.onInk, fontSize: 13, fontFamily: fonts.semibold },
-  voiceMiddle: { flex: 1, justifyContent: "flex-end", paddingHorizontal: space.xl, paddingBottom: space.lg },
-  voiceBar: { backgroundColor: "rgba(0,0,0,0.35)", borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingTop: space.lg, gap: space.lg },
-  smallRow: { flexDirection: "row", justifyContent: "center" },
-  smallPill: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 12, backgroundColor: colors.glass },
-  smallPillOn: { backgroundColor: "#fff" },
-  smallPillText: { color: "#fff", fontSize: 13, fontFamily: fonts.semibold },
-  buttonRow: { flexDirection: "row", justifyContent: "space-evenly" },
-  roundWrap: { alignItems: "center", gap: 6 },
-  roundLabel: { color: colors.onInkMuted, fontSize: 12 },
-  captions: { backgroundColor: "rgba(0,0,0,0.45)", borderRadius: radius.lg, padding: space.md, gap: 6, marginHorizontal: space.lg },
-  caption: { color: "#fff", fontSize: 18, lineHeight: 25, fontFamily: fonts.medium },
-  videoTop: { position: "absolute", top: 0, left: 0, right: 0, alignItems: "center", paddingBottom: space.xxl, gap: 4 },
-  videoName: { color: "#fff", fontSize: 22, fontFamily: fonts.bold },
-  videoStatus: { color: colors.onInkMuted, fontSize: 14, fontVariant: ["tabular-nums"] },
-  pip: { position: "absolute", width: 108, height: 160, borderRadius: radius.lg, overflow: "hidden", borderWidth: 1, borderColor: "rgba(255,255,255,0.3)" },
-  videoBottom: { position: "absolute", left: 0, right: 0, bottom: 0, gap: space.md },
-  frosted: { flexDirection: "row", justifyContent: "space-evenly", alignItems: "center", marginHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.xl, backgroundColor: "rgba(30,30,30,0.72)" },
-  sheet: { flex: 1, padding: space.xl, paddingTop: 48, backgroundColor: colors.bg },
-  wrapping: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(20,18,15,0.92)", alignItems: "center", justifyContent: "center", gap: space.md, padding: space.xxl },
-  wrappingTitle: { color: "#fff", fontSize: 22, fontFamily: fonts.bold },
-  wrappingBody: { color: colors.onInkMuted, fontSize: 15, textAlign: "center", lineHeight: 22 },
-  sheetTitle: { fontSize: 22, fontFamily: fonts.bold, marginBottom: space.md, color: colors.fg },
+  center: { alignItems: "center", justifyContent: "center", gap: space[3] },
+
+  statusPill: { flexDirection: "row", alignItems: "center", gap: space[2], paddingVertical: 6, paddingHorizontal: space[3], borderRadius: radius.pill, backgroundColor: colors.glassLight, alignSelf: "center" },
+  statusText: { color: colors.onDarkMuted, fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16 },
+  langChip: { flexDirection: "row", alignItems: "center", gap: space[2], backgroundColor: colors.glassLight, borderRadius: radius.pill, paddingVertical: space[2], paddingHorizontal: space[3], borderWidth: 1, borderColor: colors.glassBorder, maxWidth: 320 },
+  langChipText: { color: colors.onDark, fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18, flexShrink: 1 },
+
+  controlWrap: { alignItems: "center", gap: 6 },
+  controlCaption: { color: colors.onDarkMuted, fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
+  dock: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginHorizontal: gutter - space[1], paddingHorizontal: space[2] },
+  dockVideo: { alignItems: "center", paddingVertical: space[3], paddingHorizontal: space[3], borderRadius: radius.pill, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.glassBorder },
+
+  captions: { marginHorizontal: gutter, backgroundColor: colors.glass, borderRadius: radius.lg, padding: space[4], gap: space[2], borderWidth: 1, borderColor: colors.glassBorder },
+  captionsHead: { flexDirection: "row", alignItems: "center", gap: 6 },
+  captionsLabel: { color: colors.live, fontFamily: fonts.bold, fontSize: 11, lineHeight: 14, letterSpacing: 0.9, textTransform: "uppercase" },
+  captionsEmpty: { color: colors.onDarkFaint, fontFamily: fonts.medium, fontSize: 15, lineHeight: 22 },
+  caption: { color: colors.onDark, fontFamily: fonts.semibold, fontSize: 19, lineHeight: scriptLineHeight(19), letterSpacing: -0.1 },
+  captionOld: { color: colors.onDarkFaint, fontSize: 16, lineHeight: scriptLineHeight(16), fontFamily: fonts.medium },
+
+  halo: { position: "absolute", borderWidth: 3, borderColor: colors.live },
+  ripple: { position: "absolute", borderWidth: 2, borderColor: colors.sage },
+
+  voiceTopBar: { alignItems: "center", paddingHorizontal: gutter },
+  voiceCenter: { flex: 1, alignItems: "center", justifyContent: "center", gap: space[2], paddingHorizontal: gutter },
+  voiceName: { color: colors.onDark, fontSize: 30, lineHeight: 36, letterSpacing: -0.8, fontFamily: fonts.bold, marginTop: space[2], textAlign: "center" },
+  voiceStatus: { color: colors.onDarkMuted, fontSize: 16, lineHeight: 22, fontFamily: fonts.medium, fontVariant: ["tabular-nums"], marginBottom: space[2] },
+  voiceBottom: { gap: space[5] },
+
+  camOff: { flexDirection: "row", alignItems: "center", gap: 6 },
+  camOffText: { color: colors.onDarkMuted, fontSize: 14, fontFamily: fonts.medium },
+  videoTop: { position: "absolute", top: 0, left: 0, right: 0, paddingBottom: space[10], paddingHorizontal: gutter },
+  videoTopInner: { alignItems: "center", gap: 2 },
+  videoName: { color: colors.onDark, fontSize: 22, lineHeight: 28, fontFamily: fonts.bold, letterSpacing: -0.4 },
+  videoStatus: { color: colors.onDarkMuted, fontSize: 14, lineHeight: 20, fontFamily: fonts.medium, fontVariant: ["tabular-nums"] },
+  videoChips: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: space[2], marginTop: space[2] },
+  pip: { position: "absolute", left: 0, top: 0, borderRadius: radius.lg, overflow: "hidden", borderWidth: 1, borderColor: colors.glassBorder, backgroundColor: colors.pineRaised },
+  videoBottom: { position: "absolute", left: 0, right: 0, bottom: 0, paddingTop: space[10], gap: space[3] },
+
+  wrapping: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrimStrong, alignItems: "center", justifyContent: "center", gap: space[3], padding: space[8] },
+  wrappingIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.live, alignItems: "center", justifyContent: "center", marginBottom: space[2] },
+  wrappingTitle: { color: colors.onDark, fontSize: 22, lineHeight: 28, fontFamily: fonts.bold },
+  wrappingBody: { color: colors.onDarkMuted, fontSize: 15, textAlign: "center", lineHeight: 22, fontFamily: fonts.medium, maxWidth: 300 },
 });
