@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PICKER_LANGUAGES } from "@/lib/languages";
+import LanguageOptions from "./room/LanguageOptions";
 
 const STORAGE_KEY_NAME = "lt.displayName";
 const STORAGE_KEY_LANG = "lt.lang";
@@ -83,11 +83,7 @@ export default function PreFlightPage({
               className="select-field"
               style={{ marginTop: 8 }}
             >
-              {PICKER_LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.flag} {l.name}
-                </option>
-              ))}
+              <LanguageOptions />
             </select>
           </label>
         </div>

@@ -12,7 +12,7 @@ import {
 import { NATIVE_LANG, PARTICIPANT_LANG_ATTR } from "@/lib/config";
 
 // Translator-track name format set by the Python agent in
-// translator/src/session.py: f"tx:{speaker_identity}:{target_lang}"
+// backend/translator/src/session.py: f"tx:{speaker_identity}:{target_lang}"
 const TRANSLATION_TRACK_PREFIX = "tx:";
 
 function parseTranslationTrackName(
@@ -37,7 +37,9 @@ function parseTranslationTrackName(
  *     - if P is human and (myLang === 'none' OR P.lang === myLang):
  *         subscribe to mic; never subscribe to a translator track for P
  *     - if P is human and P.lang !== myLang:
- *         unsubscribe from mic; the agent's translator track will cover us
+ *         unsubscribe from mic iff the agent publishes tx:<P>:<myLang>;
+ *         otherwise (no engine can serve the pair, or the translator is still
+ *         starting) keep the native mic so the listener isn't left in silence
  *     - if P is the agent:
  *         for each of P's audio tracks:
  *           subscribe iff target_lang === myLang AND
@@ -58,11 +60,23 @@ export function useTranslationRouting(myLang: string) {
         peerLangs.set(p.identity, p.attributes?.[PARTICIPANT_LANG_ATTR]);
       }
 
+      // Which (speaker, lang) pairs the agent currently publishes a translation
+      // for. A pair no engine can serve has no track, so its listeners keep the
+      // speaker's native audio instead of silence.
+      const translated = new Set<string>();
+      for (const p of remotes) {
+        if (p.kind !== ParticipantKind.AGENT) continue;
+        for (const pub of p.audioTrackPublications.values()) {
+          const parsed = parseTranslationTrackName(pub.trackName);
+          if (parsed) translated.add(`${parsed.sourceIdentity}:${parsed.targetLang}`);
+        }
+      }
+
       for (const p of remotes) {
         if (p.kind === ParticipantKind.AGENT) {
           applyAgentSubscriptions(p, myLang, peerLangs);
         } else {
-          applyHumanSubscriptions(p, myLang);
+          applyHumanSubscriptions(p, myLang, translated);
         }
       }
     };
@@ -88,9 +102,16 @@ export function useTranslationRouting(myLang: string) {
   }, [room, myLang]);
 }
 
-function applyHumanSubscriptions(p: RemoteParticipant, myLang: string) {
+function applyHumanSubscriptions(
+  p: RemoteParticipant,
+  myLang: string,
+  translated: Set<string>,
+) {
   const theirLang = p.attributes?.[PARTICIPANT_LANG_ATTR];
-  const hearNative = myLang === NATIVE_LANG || theirLang === myLang;
+  const hearNative =
+    myLang === NATIVE_LANG ||
+    theirLang === myLang ||
+    !translated.has(`${p.identity}:${myLang}`);
 
   for (const pub of p.audioTrackPublications.values()) {
     if (pub.source !== Track.Source.Microphone) continue;

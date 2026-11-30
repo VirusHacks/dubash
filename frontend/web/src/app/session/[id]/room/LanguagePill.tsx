@@ -1,6 +1,7 @@
 "use client";
 
-import { PICKER_LANGUAGES, getLanguageByCode } from "@/lib/languages";
+import { getLanguageByCode, languageLabel } from "@/lib/languages";
+import LanguageOptions from "./LanguageOptions";
 import { ChevronDownIcon } from "./icons";
 
 export default function LanguagePill({
@@ -18,7 +19,7 @@ export default function LanguagePill({
       <span className="lang-pill-flag" aria-hidden>
         {current?.flag ?? "🌐"}
       </span>
-      <span className="lang-pill-name">{current?.name ?? "Pick language"}</span>
+      <span className="lang-pill-name">{current ? languageLabel(current) : "Pick language"}</span>
       <span className="lang-pill-chevron" aria-hidden>
         <ChevronDownIcon />
       </span>
@@ -28,11 +29,7 @@ export default function LanguagePill({
         onChange={(e) => onChange(e.target.value)}
         aria-label="Listening language"
       >
-        {PICKER_LANGUAGES.map((l) => (
-          <option key={l.code} value={l.code}>
-            {l.flag} {l.name}
-          </option>
-        ))}
+        <LanguageOptions />
       </select>
     </label>
   );

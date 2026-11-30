@@ -804,6 +804,32 @@ body {
   cursor: pointer;
 }
 
+/* Engine pill + missing-key note (Dubash) */
+
+.chrome-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.engine-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.key-note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-tertiary);
+}
+
+.lang-pill-select:disabled {
+  cursor: progress;
+}
+
 /* ——————————————————————————————————————
    Empty room (waiting state)
    —————————————————————————————————————— */

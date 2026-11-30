@@ -13,6 +13,7 @@ import { useTranslationRouting } from "./useTranslationRouting";
 import VideoGrid from "./VideoGrid";
 import SelfView from "./SelfView";
 import ControlBar from "./ControlBar";
+import EnginePill from "./EnginePill";
 import LanguagePill from "./LanguagePill";
 import CaptionsSidebar from "./CaptionsSidebar";
 
@@ -86,7 +87,10 @@ export default function InCall({
               </strong>
             </span>
           </div>
-          <LanguagePill value={lang} onChange={setLang} />
+          <div className="chrome-controls">
+            <EnginePill />
+            <LanguagePill value={lang} onChange={setLang} />
+          </div>
         </header>
 
         {/* Stage */}
