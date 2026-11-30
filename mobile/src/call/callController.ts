@@ -15,6 +15,7 @@ import { router } from "expo-router";
 import { useSyncExternalStore } from "react";
 import { api, type Peer } from "../lib/api";
 import { waitForAuth } from "../lib/firebase";
+import { addRecent, outcomeFor } from "../lib/recents";
 
 export type CallPhase = "calling" | "connecting" | "connected" | "ended";
 
@@ -48,6 +49,23 @@ function set(next: ActiveCall | null) {
 
 function patch(p: Partial<ActiveCall>) {
   if (active) set({ ...active, ...p });
+}
+
+/** Move the active call to "ended" once, and log it in Recents. */
+function finish(reason: string) {
+  if (!active || active.phase === "ended") return;
+  const endedAt = Date.now();
+  const direction = active.role === "caller" ? "out" : "in";
+  addRecent({
+    id: active.callId,
+    peer: active.peer,
+    video: active.video,
+    direction,
+    outcome: outcomeFor(Boolean(active.connectedAt), reason, direction),
+    at: endedAt,
+    durationMs: active.connectedAt ? endedAt - active.connectedAt : undefined,
+  });
+  patch({ phase: "ended", endedReason: reason, endedAt });
 }
 
 export function getActiveCall(): ActiveCall | null {
@@ -115,7 +133,7 @@ export function markConnected() {
 export async function hangUp() {
   if (!active || active.phase === "ended") return;
   const { callId, sessionId } = active;
-  patch({ phase: "ended", endedReason: "Call ended", endedAt: Date.now() });
+  finish("Call ended");
   api.end(callId).catch(() => {});
   if (sessionId) Calls.endCall(sessionId).catch(() => {});
 }
@@ -145,7 +163,7 @@ export function endMessage(status: string): string {
 export function remoteEnded(reason: string) {
   if (!active || active.phase === "ended") return;
   const { sessionId, role, phase } = active;
-  patch({ phase: "ended", endedReason: reason, endedAt: Date.now() });
+  finish(reason);
   if (sessionId) {
     const why = role === "caller" && phase === "calling" ? "unanswered" : "remoteEnded";
     Calls.reportCallEnded(sessionId, why).catch(() => {});
@@ -202,13 +220,22 @@ export function installCallHandlers() {
     if (active && active.sessionId === id) {
       if (active.phase !== "ended") {
         const { callId } = active;
-        patch({ phase: "ended", endedReason: "Call ended", endedAt: Date.now() });
+        finish("Call ended");
         api.end(callId).catch(() => {});
       }
       return;
     }
-    const serverCallId = session.incomingCallEvent?.serverCallId;
-    if (serverCallId && session.status !== "connected") {
+    const ev = session.incomingCallEvent;
+    const serverCallId = ev?.serverCallId;
+    if (ev && serverCallId && session.status !== "connected") {
+      addRecent({
+        id: serverCallId,
+        peer: { uid: ev.caller.id, name: ev.caller.displayName ?? "Unknown", lang: String(ev.metadata?.lang ?? "") },
+        video: Boolean(ev.hasVideo),
+        direction: "in",
+        outcome: "declined",
+        at: Date.now(),
+      });
       await waitForAuth();
       api.decline(serverCallId).catch(() => {});
     }

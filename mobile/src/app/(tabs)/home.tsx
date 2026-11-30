@@ -1,133 +1,137 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Avatar, Button, Card, type IconName } from "../../components/ui";
-import { languageLabel } from "../../lib/languages";
+import { Greeting } from "../../components/Greeting";
+import { Avatar, Button, Group, Row, T } from "../../components/ui";
+import { INDIAN_LANGUAGES, languageLabel } from "../../lib/languages";
 import { useSession } from "../../lib/session";
-import { colors, radius, space, type } from "../../theme";
+import { colors, fonts, radius, space } from "../../theme";
 
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "";
 
-const STEPS: { icon: IconName; title: string; body: string }[] = [
-  { icon: "language-outline", title: "Pick your language", body: "Speak and listen in any of India's 22 languages, or English." },
-  { icon: "call-outline", title: "Call a contact", body: "Voice or video. Their phone rings like a normal call." },
-  { icon: "chatbubbles-outline", title: "Just talk", body: "Dubash dubs both sides live, with captions, so nobody has to switch languages." },
+const STEPS = [
+  { title: "Choose your language", body: "Any of India’s 22 languages, or English." },
+  { title: "Call someone", body: "Voice or video. Their phone rings like a normal call." },
+  { title: "Talk the way you always do", body: "Each of you hears the other in your own language, with captions." },
 ];
 
-const USES: { icon: IconName; label: string }[] = [
-  { icon: "home-outline", label: "Rent & landlord" },
-  { icon: "medkit-outline", label: "Clinic visits" },
-  { icon: "briefcase-outline", label: "Work & wages" },
-  { icon: "storefront-outline", label: "Buyers & suppliers" },
-  { icon: "people-outline", label: "Family" },
-];
+const MADE_FOR = [
+  { icon: "home-outline", title: "Your landlord", body: "Rent, deposit, repairs, move-in date" },
+  { icon: "medkit-outline", title: "A clinic or doctor", body: "Symptoms, medicines, follow-ups" },
+  { icon: "briefcase-outline", title: "Work", body: "Wages, hours, joining date" },
+  { icon: "storefront-outline", title: "Buyers and suppliers", body: "Prices, quantities, delivery" },
+  { icon: "heart-outline", title: "Family far away", body: "Relatives who speak another language" },
+] as const;
 
 export default function Home() {
   const { profile } = useSession();
   const insets = useSafeAreaInsets();
-  const firstName = profile?.name.split(" ")[0] ?? "";
-
-  function invite() {
-    Share.share({
-      message: `Let's talk — you in your language, me in mine. Join me on Dubash: ${WEB_URL}`,
-    });
-  }
+  const mine = languageLabel(profile?.lang).split(" · ")[0];
+  const languages = INDIAN_LANGUAGES.filter((l) => l.code !== "en");
 
   return (
-    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[styles.content, { paddingTop: insets.top + space.lg }]}>
-      <View style={styles.header}>
-        <View style={{ flex: 1 }}>
-          <Text style={type.small}>Namaste</Text>
-          <Text style={type.display}>{firstName}</Text>
-        </View>
-        <Pressable accessibilityLabel="Your profile" onPress={() => router.push("/profile")}>
-          <Avatar name={profile?.name ?? "?"} size={48} />
-        </Pressable>
-      </View>
-
-      <Pressable style={styles.langChip} onPress={() => router.push("/profile")}>
-        <Ionicons name="ear-outline" size={18} color={colors.teal} />
-        <Text style={styles.langChipText}>You speak & hear {languageLabel(profile?.lang)}</Text>
-        <Ionicons name="chevron-forward" size={16} color={colors.faint} />
-      </Pressable>
-
-      <LinearGradient colors={[colors.ink, "#2A1A10"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-        <Text style={styles.heroKicker}>YOUR VOICE. THEIR LANGUAGE.</Text>
-        <Text style={styles.heroTitle}>Talk to anyone, in their language.</Text>
-        <Text style={styles.heroBody}>
-          You speak {languageLabel(profile?.lang).split(" · ")[0]}. They hear you in Tamil, Telugu, Bengali, whatever they speak, live.
-        </Text>
-        <View style={styles.heroActions}>
-          <Pressable style={[styles.heroBtn, { backgroundColor: colors.accept }]} onPress={() => router.push("/calls")}>
-            <Ionicons name="call" size={18} color="#fff" />
-            <Text style={styles.heroBtnText}>Voice call</Text>
-          </Pressable>
-          <Pressable style={[styles.heroBtn, { backgroundColor: colors.glassStrong }]} onPress={() => router.push("/calls")}>
-            <Ionicons name="videocam" size={18} color="#fff" />
-            <Text style={styles.heroBtnText}>Video call</Text>
+    <View style={{ flex: 1, backgroundColor: colors.grouped }}>
+      <View style={{ height: insets.top, backgroundColor: colors.bg }} />
+      <ScrollView contentContainerStyle={{ paddingBottom: space.xxl }}>
+        {/* Hero */}
+        <View style={styles.hero}>
+          <View style={styles.topBar}>
+            <T style={styles.wordmark}>Dubash</T>
+            <Pressable accessibilityLabel="Your profile" onPress={() => router.push("/profile")}>
+              <Avatar name={profile?.name ?? "?"} size={38} />
+            </Pressable>
+          </View>
+          <Greeting />
+          <T v="title" style={styles.lede}>
+            Call anyone in India. You speak {mine}, they hear you in their own language.
+          </T>
+          <View style={styles.ctaRow}>
+            <Button kind="call" icon="call" label="Voice call" onPress={() => router.push("/calls")} style={{ flex: 1 }} />
+            <Button kind="light" icon="videocam" label="Video call" onPress={() => router.push("/calls")} style={{ flex: 1 }} />
+          </View>
+          <Pressable style={styles.myLang} onPress={() => router.push("/profile")}>
+            <Ionicons name="ear-outline" size={16} color={colors.indigo} />
+            <T v="label" style={{ color: colors.fg }}>You hear everyone in {languageLabel(profile?.lang)}</T>
           </Pressable>
         </View>
-      </LinearGradient>
 
-      <Text style={type.label}>How it works</Text>
-      <Card style={{ gap: space.lg }}>
-        {STEPS.map((s, i) => (
-          <View key={s.title} style={styles.step}>
-            <View style={[styles.stepIcon, { backgroundColor: i === 1 ? colors.tealSoft : colors.saffronSoft }]}>
-              <Ionicons name={s.icon} size={22} color={i === 1 ? colors.teal : colors.saffron} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={type.heading}>{s.title}</Text>
-              <Text style={type.small}>{s.body}</Text>
-            </View>
+        <View style={styles.body}>
+          <Group>
+            <Row
+              icon="people"
+              iconColor="#fff"
+              iconBg={colors.indigo}
+              title="Talking in person?"
+              subtitle="Interpreter: put your phone between you and talk."
+              onPress={() => router.push("/interpreter")}
+              last
+            />
+          </Group>
+
+          <View style={{ gap: space.sm }}>
+            <T v="section" style={styles.pad}>{languages.length} Indian languages</T>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.langStrip}>
+              {languages.map((l) => (
+                <View key={l.code} style={styles.langChip}>
+                  <T style={styles.langNative} numberOfLines={1}>{l.nativeName}</T>
+                  <T v="small">{l.name}</T>
+                </View>
+              ))}
+            </ScrollView>
           </View>
-        ))}
-      </Card>
 
-      <Text style={type.label}>Made for calls that matter</Text>
-      <View style={styles.uses}>
-        {USES.map((u) => (
-          <View key={u.label} style={styles.use}>
-            <Ionicons name={u.icon} size={16} color={colors.fg} />
-            <Text style={styles.useText}>{u.label}</Text>
-          </View>
-        ))}
-      </View>
+          <Group title="How it works">
+            {STEPS.map((s, i) => (
+              <Row
+                key={s.title}
+                left={
+                  <View style={styles.stepNum}>
+                    <T style={styles.stepNumText}>{i + 1}</T>
+                  </View>
+                }
+                title={s.title}
+                subtitle={s.body}
+                last={i === STEPS.length - 1}
+              />
+            ))}
+          </Group>
 
-      <Card style={{ gap: space.md }}>
-        <Text style={type.heading}>Someone not on Dubash yet?</Text>
-        <Text style={type.small}>Send them a link. The call opens in their browser, nothing to install.</Text>
-        <Button label="Invite someone" icon="share-social-outline" kind="light" onPress={invite} />
-      </Card>
+          <Group title="Made for calls that matter">
+            {MADE_FOR.map((m, i) => (
+              <Row key={m.title} icon={m.icon} title={m.title} subtitle={m.body} last={i === MADE_FOR.length - 1} />
+            ))}
+          </Group>
 
-      <View style={styles.privacy}>
-        <Ionicons name="lock-closed-outline" size={14} color={colors.faint} />
-        <Text style={[type.small, { color: colors.faint, flex: 1 }]}>
-          Calls aren’t recorded. Your contacts are hashed on your phone and never uploaded.
-        </Text>
-      </View>
-    </ScrollView>
+          <Group footer="Calls aren’t recorded. Contacts are matched on your phone using one-way codes, never uploaded.">
+            <Row
+              icon="paper-plane-outline"
+              iconColor={colors.green}
+              iconBg={colors.greenSoft}
+              title="Invite someone"
+              subtitle="They join from a link, nothing to install."
+              onPress={() => Share.share({ message: `Let’s talk, you in your language and me in mine. Join me on Dubash: ${WEB_URL}` })}
+              last
+            />
+          </Group>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: space.xl, paddingBottom: space.xxl, gap: space.lg },
-  header: { flexDirection: "row", alignItems: "center" },
-  langChip: { flexDirection: "row", alignItems: "center", gap: space.sm, alignSelf: "flex-start", backgroundColor: colors.tealSoft, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 14 },
-  langChipText: { color: colors.fg, fontWeight: "600" },
-  hero: { borderRadius: radius.xl, padding: space.xl, gap: space.md },
-  heroKicker: { color: colors.saffron, fontSize: 11, fontWeight: "800", letterSpacing: 1.5 },
-  heroTitle: { color: colors.onInk, fontSize: 26, fontWeight: "700", letterSpacing: -0.3 },
-  heroBody: { color: colors.onInkMuted, fontSize: 15, lineHeight: 22 },
-  heroActions: { flexDirection: "row", gap: space.md, marginTop: space.sm },
-  heroBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 12, paddingHorizontal: 12, borderRadius: radius.pill },
-  heroBtnText: { color: "#fff", fontWeight: "700", fontSize: 15 },
-  step: { flexDirection: "row", gap: space.md, alignItems: "center" },
-  stepIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
-  uses: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-  use: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 12 },
-  useText: { color: colors.fg, fontSize: 13, fontWeight: "600" },
-  privacy: { flexDirection: "row", gap: space.sm, alignItems: "flex-start", marginTop: space.sm },
+  hero: { backgroundColor: colors.bg, paddingHorizontal: space.xl, paddingBottom: space.xl, gap: space.md, borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl },
+  topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: space.sm },
+  wordmark: { fontFamily: fonts.heavy, fontSize: 22, lineHeight: 30, color: colors.indigo },
+  lede: { fontFamily: fonts.semibold, fontSize: 21, lineHeight: 29 },
+  ctaRow: { flexDirection: "row", gap: space.md, marginTop: space.xs },
+  myLang: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start" },
+  body: { paddingHorizontal: space.lg, paddingTop: space.xl, gap: space.xl },
+  pad: { paddingHorizontal: space.xs },
+  langStrip: { gap: space.sm, paddingHorizontal: space.xs },
+  langChip: { backgroundColor: colors.card, borderRadius: radius.md, paddingVertical: space.sm, paddingHorizontal: space.md, minWidth: 92 },
+  langNative: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 34, color: colors.fg },
+  stepNum: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.indigoSoft, alignItems: "center", justifyContent: "center" },
+  stepNumText: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: colors.indigo },
 });

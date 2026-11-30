@@ -35,7 +35,7 @@ export default function FaceToFace() {
   }, []);
 
   useEffect(() => {
-    if (!session) router.replace("/together");
+    if (!session) router.replace("/interpreter");
   }, [session]);
 
   if (!session || !audioReady) return <View style={styles.root} />;
@@ -72,7 +72,7 @@ function Conversation({ s }: { s: F2FSession }) {
     room.disconnect();
     setF2FSession(null);
     if (router.canGoBack()) router.back();
-    else router.replace("/together");
+    else router.replace("/interpreter");
   }
 
   const ready = connection === ConnectionState.Connected;
