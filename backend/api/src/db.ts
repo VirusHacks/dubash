@@ -1,31 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { hashPhone } from "./phone.ts";
+import type { Call, CallStatus, Store, User } from "./store.ts";
 
-export type CallStatus = "ringing" | "accepted" | "declined" | "missed" | "ended";
+export type { Call, CallStatus, Store, User } from "./store.ts";
 
-export interface User {
-  uid: string;
-  phone: string;
-  phoneHash: string;
-  name: string;
-  lang: string;
-  pushToken: string | null;
-}
+export type Db = Store;
 
-export interface Call {
-  id: string;
-  callerUid: string;
-  calleeUid: string;
-  room: string;
-  video: boolean;
-  status: CallStatus;
-  createdAt: string;
-}
-
-export type Db = ReturnType<typeof openDb>;
-
-export function openDb(path: string) {
+/** SQLite store (Docker / local). node:sqlite is synchronous; the Store API is async. */
+export function openDb(path: string): Store {
   const db = new DatabaseSync(path);
   db.exec(`
     PRAGMA journal_mode = WAL;
@@ -49,6 +32,9 @@ export function openDb(path: string) {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
   `);
+  // Added after the first release: ms timestamp for the missed-call check.
+  const cols = db.prepare("PRAGMA table_info(calls)").all().map((c) => c.name);
+  if (!cols.includes("created_ms")) db.exec("ALTER TABLE calls ADD COLUMN created_ms INTEGER NOT NULL DEFAULT 0");
 
   const toUser = (r: Record<string, unknown> | undefined): User | null =>
     r
@@ -71,33 +57,33 @@ export function openDb(path: string) {
           room: r.room as string,
           video: r.video === 1,
           status: r.status as CallStatus,
-          createdAt: r.created_at as string,
+          createdMs: Number(r.created_ms),
         }
       : null;
 
   return {
-    upsertUser(u: { uid: string; phone: string; name: string; lang: string }): User {
+    async upsertUser(u: { uid: string; phone: string; name: string; lang: string }): Promise<User> {
       db.prepare(
         `INSERT INTO users (uid, phone, phone_hash, name, lang) VALUES (?, ?, ?, ?, ?)
          ON CONFLICT(uid) DO UPDATE SET phone = excluded.phone, phone_hash = excluded.phone_hash,
            name = excluded.name, lang = excluded.lang, updated_at = datetime('now')`,
       ).run(u.uid, u.phone, hashPhone(u.phone), u.name, u.lang);
-      return this.getUser(u.uid)!;
+      return (await this.getUser(u.uid))!;
     },
 
-    getUserByPhone(phone: string): User | null {
+    async getUserByPhone(phone: string): Promise<User | null> {
       return toUser(db.prepare("SELECT * FROM users WHERE phone = ?").get(phone));
     },
 
-    getUser(uid: string): User | null {
+    async getUser(uid: string): Promise<User | null> {
       return toUser(db.prepare("SELECT * FROM users WHERE uid = ?").get(uid));
     },
 
-    setPushToken(uid: string, token: string): boolean {
+    async setPushToken(uid: string, token: string): Promise<boolean> {
       return db.prepare("UPDATE users SET push_token = ? WHERE uid = ?").run(token, uid).changes > 0;
     },
 
-    matchHashes(hashes: string[], excludeUid: string): User[] {
+    async matchHashes(hashes: string[], excludeUid: string): Promise<User[]> {
       if (hashes.length === 0) return [];
       const placeholders = hashes.map(() => "?").join(",");
       return db
@@ -106,20 +92,20 @@ export function openDb(path: string) {
         .map((r) => toUser(r)!);
     },
 
-    createCall(c: { callerUid: string; calleeUid: string; video: boolean }): Call {
+    async createCall(c: { callerUid: string; calleeUid: string; video: boolean }): Promise<Call> {
       const id = randomUUID();
       db.prepare(
-        "INSERT INTO calls (id, caller_uid, callee_uid, room, video, status) VALUES (?, ?, ?, ?, ?, 'ringing')",
-      ).run(id, c.callerUid, c.calleeUid, `call-${id}`, c.video ? 1 : 0);
-      return this.getCall(id)!;
+        "INSERT INTO calls (id, caller_uid, callee_uid, room, video, status, created_ms) VALUES (?, ?, ?, ?, ?, 'ringing', ?)",
+      ).run(id, c.callerUid, c.calleeUid, `call-${id}`, c.video ? 1 : 0, Date.now());
+      return (await this.getCall(id))!;
     },
 
-    getCall(id: string): Call | null {
+    async getCall(id: string): Promise<Call | null> {
       return toCall(db.prepare("SELECT * FROM calls WHERE id = ?").get(id));
     },
 
     /** Move a call to `status` only if it is currently in one of `from`. */
-    setCallStatus(id: string, status: CallStatus, from: CallStatus[]): boolean {
+    async setCallStatus(id: string, status: CallStatus, from: CallStatus[]): Promise<boolean> {
       const placeholders = from.map(() => "?").join(",");
       return (
         db.prepare(`UPDATE calls SET status = ? WHERE id = ? AND status IN (${placeholders})`)
@@ -127,7 +113,7 @@ export function openDb(path: string) {
       );
     },
 
-    deleteCall(id: string): void {
+    async deleteCall(id: string): Promise<void> {
       db.prepare("DELETE FROM calls WHERE id = ?").run(id);
     },
   };

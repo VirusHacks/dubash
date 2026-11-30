@@ -17,8 +17,8 @@ function setup(over: Partial<Deps> = {}) {
     push: { send: async (token, data) => void sent.push({ token, data }) },
     livekit: {
       url: "wss://lk.test",
-      mintToken: async (room, identity, _name, lang, extra) =>
-        `tok:${room}:${identity}${extra ? `:${lang}>${extra["dubash.f2f_lang"]}` : ""}`,
+      mintToken: async ({ room, identity, lang, attributes, maxParticipants }) =>
+        `tok:${room}:${identity}${attributes ? `:${lang}>${attributes["dubash.f2f_lang"]}` : ""}${maxParticipants ? `:max${maxParticipants}` : ""}`,
       deleteRoom: async (room) => void deleted.push(room),
     },
     ringTimeoutMs: 60_000,
@@ -250,9 +250,29 @@ test("public LiveKit URL is what clients get; internal URL stays private", () =>
   assert.equal(same.url, "wss://x.livekit.cloud");
 });
 
+test("without timers (Lambda), an unanswered call becomes missed when it is next read", async () => {
+  const t = await withProfiles(setup({ ringTimeoutMs: 20, useTimers: false }));
+  const { callId, room } = await (await t.req("POST", "/calls", t.A, { calleeUid: "bob", video: false })).json();
+  await new Promise((r) => setTimeout(r, 60));
+  assert.deepEqual(t.deleted, []); // nothing happened on its own
+  assert.equal((await (await t.req("GET", `/calls/${callId}`, t.A)).json()).status, "missed");
+  assert.deepEqual(t.deleted, [room]);
+  assert.equal(JSON.parse(t.sent.at(-1)!.data.callEnded).reason, "unanswered");
+  assert.equal((await t.req("POST", `/calls/${callId}/accept`, t.B)).status, 409); // too late to answer
+});
+
+test("web token: public, CORS-enabled, browser rooms allow 8 people", async () => {
+  const t = setup();
+  const res = await t.req("GET", "/web-token?room=abc-123&identity=peer-1&name=Asha", { origin: "https://dubash.example" });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("access-control-allow-origin"), "*");
+  assert.deepEqual(await res.json(), { token: "tok:abc-123:peer-1:max8", serverUrl: "wss://lk.test" });
+  assert.equal((await t.req("GET", "/web-token?room=bad room&identity=x", {})).status, 400);
+});
+
 test("real token mint carries room grant, lang attribute and translator dispatch", async () => {
   const lk = createLiveKit({ url: "wss://x", apiKey: "devkey", apiSecret: "secret-secret-secret-secret-secret" });
-  const jwt = await lk.mintToken("call-1", "alice", "Alice", "ta", { "dubash.f2f_lang": "hi" });
+  const jwt = await lk.mintToken({ room: "call-1", identity: "alice", name: "Alice", lang: "ta", attributes: { "dubash.f2f_lang": "hi" } });
   const claims = JSON.parse(Buffer.from(jwt.split(".")[1], "base64url").toString());
   assert.equal(claims.sub, "alice");
   assert.equal(claims.video.room, "call-1");
