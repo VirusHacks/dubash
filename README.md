@@ -4,7 +4,7 @@
 
 > Built for the **Scaler × Wispr Flow "India Runs on Voice"** hackathon · Theme: **Everyday Access for All**
 
-**Live site:** <https://d1vw26x9q7xvj1.cloudfront.net> · **Demo video (3 min):** _YouTube link_ · **Pitch deck:** [`Dubash_Final_Presentation.pdf`](Dubash_Final_Presentation.pdf)
+**Live site:** <https://d1vw26x9q7xvj1.cloudfront.net> · **Android app:** [download the APK](https://github.com/VirusHacks/dubash/releases/latest/download/Dubash.apk) · **Demo video (3 min):** _YouTube link_ · **Pitch deck:** [`Dubash_Final_Presentation.pdf`](Dubash_Final_Presentation.pdf)
 
 ## For judges: the 60-second version
 
@@ -151,6 +151,14 @@ Where to get keys:
 - **Gemini:** [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 - **Sarvam:** [sarvam.ai/developers](https://sarvam.ai/developers)
 - **Bhashini:** register at bhashini.gov.in/ulca, then My Profile → Generate
+
+## Install the Android app
+
+1. On an Android phone (Android 8 or newer), download **[Dubash.apk](https://github.com/VirusHacks/dubash/releases/latest/download/Dubash.apk)** from the [latest release](https://github.com/VirusHacks/dubash/releases/latest), or tap **Get the Android app** on the website.
+2. Open the file. If Android asks, allow your browser to *install unknown apps*, then tap **Install**.
+3. Sign in with Google, or with your phone number. Pick the language you speak, and call any contact who also has Dubash. Anyone without the app can join a call from an invite link in their browser.
+
+The APK is a signed release build that talks to the live backend (AWS + LiveKit Cloud), so it works on any network.
 
 ## Mobile app
 

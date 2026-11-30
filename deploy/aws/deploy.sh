@@ -27,7 +27,7 @@ echo "→ Building call API bundle"
 
 echo "→ Building static web (tokens via same-origin /api/web-token)"
 (cd "$ROOT/frontend/web" && pnpm install --frozen-lockfile >/dev/null && \
-  DUBASH_STATIC=1 NEXT_PUBLIC_TOKEN_URL=/api/web-token pnpm exec next build >/dev/null)
+  DUBASH_STATIC=1 NEXT_PUBLIC_TOKEN_URL=/api/web-token NEXT_PUBLIC_APK_URL="${APK_URL:-https://github.com/VirusHacks/dubash/releases/latest/download/Dubash.apk}" pnpm exec next build >/dev/null)
 
 cd "$HERE"
 pnpm install --frozen-lockfile >/dev/null
