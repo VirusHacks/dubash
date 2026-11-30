@@ -21,6 +21,24 @@ jobs:
       - run: uv sync --dev
       - run: uv run pytest -v
 
+  api-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: backend/api/package.json
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
   web-build:
     runs-on: ubuntu-latest
     defaults:

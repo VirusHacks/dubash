@@ -31,3 +31,9 @@ ios/Pods/
 
 # Local agent scratch
 .superpowers/
+
+# Firebase credentials and local data
+*service-account*.json
+google-services.json
+GoogleService-Info.plist
+backend/api/data/

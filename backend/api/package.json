@@ -1,0 +1,26 @@
+{
+  "name": "dubash-api",
+  "private": true,
+  "type": "module",
+  "description": "Dubash call service: accounts, contact matching, ringing (FCM) and LiveKit call rooms.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.ts",
+    "start": "node src/server.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "firebase-admin": "^14.5.1",
+    "hono": "^4.13.23",
+    "libphonenumber-js": "^1.13.17",
+    "livekit-server-sdk": "^2.20.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

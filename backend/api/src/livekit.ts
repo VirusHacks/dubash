@@ -1,0 +1,50 @@
+import {
+  AccessToken,
+  RoomAgentDispatch,
+  RoomConfiguration,
+  RoomServiceClient,
+} from "livekit-server-sdk";
+
+// Must match agent_name in backend/translator/src/agent.py (and the web token route).
+export const TRANSLATOR_AGENT_NAME = "gemini-translator";
+const TOKEN_TTL_SECONDS = 4 * 60 * 60;
+
+export interface LiveKit {
+  url: string;
+  mintToken(room: string, identity: string, name: string, lang: string): Promise<string>;
+  deleteRoom(room: string): Promise<void>;
+}
+
+export function createLiveKit(cfg: { url: string; apiKey: string; apiSecret: string }): LiveKit {
+  const httpUrl = cfg.url.replace(/^ws/, "http");
+  const rooms = new RoomServiceClient(httpUrl, cfg.apiKey, cfg.apiSecret);
+  return {
+    url: cfg.url,
+    async mintToken(room, identity, name, lang) {
+      const at = new AccessToken(cfg.apiKey, cfg.apiSecret, {
+        identity,
+        name,
+        ttl: TOKEN_TTL_SECONDS,
+        attributes: { lang }, // the translator reads this before the app sets it
+      });
+      at.addGrant({
+        roomJoin: true,
+        room,
+        canPublish: true,
+        canPublishData: true,
+        canSubscribe: true,
+        canUpdateOwnMetadata: true,
+      });
+      at.roomConfig = new RoomConfiguration({
+        agents: [new RoomAgentDispatch({ agentName: TRANSLATOR_AGENT_NAME, metadata: JSON.stringify({ sessionId: room }) })],
+        emptyTimeout: 60,
+        departureTimeout: 20,
+        maxParticipants: 3, // two people + the translator
+      });
+      return at.toJwt();
+    },
+    async deleteRoom(room) {
+      await rooms.deleteRoom(room);
+    },
+  };
+}
