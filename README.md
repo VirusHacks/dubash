@@ -13,18 +13,20 @@ Built for the Scaler × Wispr Flow hackathon ("India Runs on Voice").
 .
 ├── frontend/
 │   └── web/              Browser video call — Next.js 16 + React 19 (UI and /api/token)
+├── mobile/               WhatsApp-style calling app — Expo / React Native, Android first
 ├── backend/
+│   ├── api/              Call service — Node + Hono: accounts, contact matching, ringing, rooms
 │   └── translator/       Translator agent — Python, LiveKit Agents (Gemini · Bhashini · Sarvam)
 ├── docs/
 │   ├── research/         Ideation doc, final architecture blueprint, hackathon brief
 │   ├── specs/            Design docs
 │   └── plans/            Implementation plans
-├── scripts/setup.sh      One-time setup for both halves
+├── scripts/setup.sh      One-time setup for web + translator
 └── package.json          Repo-root shortcuts (setup / dev / build / test)
 ```
 
-Coming next: `frontend/mobile/` (WhatsApp-style calling app) and `backend/api/`
-(call ringing and accounts).
+Everything runs on free tiers: Firebase Spark (sign-in with test numbers, push), the
+LiveKit Cloud free tier, local Android builds, and the free Sarvam and Bhashini credits.
 
 ## How it works
 
@@ -80,6 +82,12 @@ Where to get keys:
 - **Gemini:** [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 - **Sarvam:** [sarvam.ai/developers](https://sarvam.ai/developers)
 - **Bhashini:** register at bhashini.gov.in/ulca, then My Profile → Generate
+
+## Mobile app
+
+See [`mobile/README.md`](mobile/README.md) for the full setup: Firebase (free), Android
+Studio, and running on your phone. The app talks to [`backend/api`](backend/api/README.md),
+which you start with `cd backend/api && pnpm install && pnpm dev`.
 
 ## Deploy
 
