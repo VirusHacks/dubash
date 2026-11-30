@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -18,11 +19,14 @@ from livekit.agents import (
 from chat import ChatError, ChatService
 from chat_translate import ChatTranslator
 from config import (
+    CHAT_AUDIO_RPC,
+    CHAT_AUDIO_TOPIC,
     CHAT_RECEIPT_RPC,
     CHAT_SEND_RPC,
     CHAT_SYNC_RPC,
     CHAT_TOPIC,
     CHAT_TRANSLATE_RPC,
+    CHAT_UPLOAD_TOPIC,
     NATIVE_LANG,
     PARTICIPANT_LANG_ATTR,
     SUMMARY_RPC,
@@ -31,6 +35,7 @@ from config import (
 from router import EngineKeys, TranslationRouter
 from summary import summarize
 from transcript import drop_log, log_for
+from voice import VoiceEngine
 
 logger = logging.getLogger("translator.agent")
 
@@ -117,6 +122,7 @@ async def translator_entrypoint(ctx: JobContext) -> None:
             gemini_key=keys.gemini,
             prefer=os.environ.get("CHAT_TRANSLATION_ENGINE", "sarvam"),
         ),
+        voice=VoiceEngine(sarvam_key=keys.sarvam, gemini_key=keys.gemini),
     )
     @room.on("participant_attributes_changed")
     def _attrs_changed(changed: dict[str, str], participant: rtc.Participant) -> None:
@@ -128,11 +134,26 @@ async def translator_entrypoint(ctx: JobContext) -> None:
         (CHAT_SYNC_RPC, chat.sync),
         (CHAT_RECEIPT_RPC, chat.receipt),
         (CHAT_TRANSLATE_RPC, chat.retranslate),
+        (CHAT_AUDIO_RPC, chat.audio),
     ):
         room.local_participant.register_rpc_method(method, _rpc(handler))
 
+    uploads: set[asyncio.Task] = set()
+
+    def _on_upload(reader: rtc.ByteStreamReader, identity: str) -> None:
+        """Voice-note recordings. LiveKit tells us who sent the stream; the
+        service checks they're in the call before keeping a byte of it."""
+        info = reader.info
+        task = asyncio.ensure_future(chat.receive_upload(identity, dict(info.attributes or {}), info.mime_type or "", info.size, reader))
+        uploads.add(task)
+        task.add_done_callback(uploads.discard)
+
+    room.register_byte_stream_handler(CHAT_UPLOAD_TOPIC, _on_upload)
+
     async def _shutdown() -> None:
         drop_log(room.name)
+        for task in list(uploads):
+            task.cancel()
         await chat.aclose()
         await router.aclose()
 
@@ -166,6 +187,25 @@ class RoomChatTransport:
             )
         except Exception as exc:  # a client that just left; others still get theirs
             logger.debug("chat event not delivered: %s", exc)
+
+    async def send_bytes(self, data: bytes, to: str, *, mime: str, attributes: dict[str, str]) -> None:
+        if to not in self.humans():
+            return
+        try:
+            writer = await self._room.local_participant.stream_bytes(
+                "voice-note",
+                total_size=len(data),
+                mime_type=mime,
+                attributes=attributes,
+                destination_identities=[to],
+                topic=CHAT_AUDIO_TOPIC,
+            )
+            step = 32 * 1024
+            for i in range(0, len(data), step):
+                await writer.write(data[i : i + step])
+            await writer.aclose()
+        except Exception as exc:
+            logger.debug("voice note not delivered: %s", exc)
 
 
 def _rpc(handler):

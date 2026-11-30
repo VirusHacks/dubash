@@ -86,3 +86,26 @@ CHAT_RATE_LIMIT = (20, 30.0)  # messages per sender per window (seconds)
 CHAT_MAX_PENDING_TRANSLATIONS = 64  # per call; beyond this, translations fail fast with "busy"
 # Gemini text models for chat, fastest first. gemini-2.5-flash is retired on 1 Dec 2026.
 CHAT_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest")
+
+# --- Voice notes (in-call chat) --------------------------------------------------
+# Recordings go client -> agent on a byte stream (CHAT_UPLOAD_TOPIC), then the
+# client sends the message over CHAT_SEND_RPC with kind "voice". Audio is fetched
+# on demand: CHAT_AUDIO_RPC checks the caller may hear it and streams it back to
+# them alone on CHAT_AUDIO_TOPIC. Mirrors frontend/web/src/lib/chat/client.ts.
+CHAT_AUDIO_RPC = "dubash.chat.audio"
+CHAT_UPLOAD_TOPIC = "dubash.chat.voice"
+CHAT_AUDIO_TOPIC = "dubash.chat.audio"
+
+VOICE_MIN_MS = 500
+VOICE_MAX_MS = 120_000  # two minutes, like a long WhatsApp note; split for STT
+VOICE_MAX_UPLOAD_BYTES = 4 * 1024 * 1024  # 2 min of Opus/AAC is ~1-2 MB
+VOICE_UPLOAD_TTL_SEC = 120.0  # an upload whose message never arrives is dropped
+VOICE_UPLOAD_WAIT_SEC = 10.0  # send may arrive a moment before its upload finishes
+VOICE_MAX_PENDING_UPLOADS = 3  # per sender
+VOICE_RATE_LIMIT = (8, 60.0)  # voice notes per sender per window (seconds)
+VOICE_MAX_STORE_BYTES = 96 * 1024 * 1024  # per call; oldest audio is released beyond this
+VOICE_WAVEFORM_BARS = 48
+# Neutral Bulbul v3 voice for translated speech (no voice cloning). Configurable.
+import os as _os  # noqa: E402
+
+VOICE_TTS_SPEAKER = _os.environ.get("CHAT_VOICE_SPEAKER", "shubh")
