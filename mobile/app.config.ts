@@ -57,7 +57,9 @@ const config: ExpoConfig = {
       "expo-callkit-telecom",
       { supportsVideo: true, incomingCallTimeout: 35, includesCallsInRecents: true },
     ],
-    ...(hasFirebase ? ["@react-native-firebase/app", "@react-native-firebase/auth"] : []),
+    ...(hasFirebase
+      ? ["@react-native-firebase/app", "@react-native-firebase/auth", "./plugins/withFirebaseBomPin"]
+      : []),
   ],
   experiments: { typedRoutes: false },
 };
