@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { registerPushToken } from "../call/callController";
 import { api, ApiError, type Profile } from "./api";
 import { isFirebaseConfigured } from "./firebase";
+import { signOutGoogle } from "./googleAuth";
 
 const PERMS_KEY = "dubash.permissionsDone";
 
@@ -73,7 +74,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await AsyncStorage.setItem(PERMS_KEY, "1");
       setPermissionsDone(true);
     },
-    signOutUser: () => signOut(getAuth()),
+    signOutUser: async () => {
+      await signOutGoogle();
+      await signOut(getAuth());
+    },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

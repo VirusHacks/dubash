@@ -1,0 +1,26 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { Tabs } from "expo-router";
+import { colors } from "../../theme";
+
+export default function TabsLayout() {
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.fg,
+        tabBarInactiveTintColor: colors.faint,
+        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.line, height: 64, paddingTop: 6 },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: "600", paddingBottom: 6 },
+      }}
+    >
+      <Tabs.Screen
+        name="home"
+        options={{ title: "Home", tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "home" : "home-outline"} size={24} color={color as string} /> }}
+      />
+      <Tabs.Screen
+        name="calls"
+        options={{ title: "Calls", tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "call" : "call-outline"} size={24} color={color as string} /> }}
+      />
+    </Tabs>
+  );
+}

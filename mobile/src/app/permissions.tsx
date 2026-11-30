@@ -2,7 +2,8 @@ import { getPermissionsAsync, requestPermissionsAsync } from "expo-contacts";
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Linking, PermissionsAndroid, Platform, StyleSheet, Text, View } from "react-native";
-import { Body, Button, colors, Screen, Title } from "../components/ui";
+import { Body, Button, Screen, Title } from "../components/ui";
+import { colors } from "../theme";
 import { useSession } from "../lib/session";
 
 type Key = "contacts" | "mic" | "camera" | "notifications";
@@ -66,7 +67,7 @@ export default function Permissions() {
             <Text style={styles.name}>{i.title}</Text>
             <Text style={styles.why}>{i.why}</Text>
           </View>
-          <Text style={[styles.state, granted[i.key] && { color: colors.ok }]}>
+          <Text style={[styles.state, granted[i.key] && { color: colors.accept }]}>
             {granted[i.key] ? "Allowed" : "Not yet"}
           </Text>
         </View>
@@ -93,5 +94,5 @@ const styles = StyleSheet.create({
   name: { fontSize: 16, fontWeight: "600", color: colors.fg },
   why: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   state: { fontSize: 13, color: colors.muted },
-  link: { fontSize: 14, color: colors.accent, fontWeight: "600" },
+  link: { fontSize: 14, color: colors.saffron, fontWeight: "600" },
 });

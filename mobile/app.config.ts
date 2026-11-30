@@ -1,11 +1,23 @@
 /// <reference types="node" />
 import { existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import type { ExpoConfig } from "expo/config";
 
 // google-services.json is per-developer and gitignored. Without it the app still
 // builds and shows "Firebase not configured" instead of crashing.
 const googleServices = "./google-services.json";
 const hasFirebase = existsSync(googleServices);
+/** OAuth web client id (client_type 3) — appears once Google sign-in is enabled in Firebase. */
+function googleWebClientId(): string | undefined {
+  if (!hasFirebase) return undefined;
+  const json = JSON.parse(readFileSync(googleServices, "utf8"));
+  const clients = json.client?.flatMap((c: { oauth_client?: unknown[]; services?: { appinvite_service?: { other_platform_oauth_client?: unknown[] } } }) => [
+    ...(c.oauth_client ?? []),
+    ...(c.services?.appinvite_service?.other_platform_oauth_client ?? []),
+  ]) as { client_id: string; client_type: number }[];
+  return clients.find((c) => c.client_type === 3)?.client_id;
+}
+
 if (!hasFirebase) {
   console.warn("[dubash] mobile/google-services.json missing — sign-in and ringing disabled.");
 }
@@ -20,7 +32,7 @@ const config: ExpoConfig = {
   android: {
     package: "in.dubash.app",
     adaptiveIcon: {
-      backgroundColor: "#1A1917",
+      backgroundColor: "#14120F",
       foregroundImage: "./assets/android-icon-foreground.png",
       backgroundImage: "./assets/android-icon-background.png",
       monochromeImage: "./assets/android-icon-monochrome.png",
@@ -36,6 +48,10 @@ const config: ExpoConfig = {
   },
   plugins: [
     "expo-router",
+    [
+      "expo-splash-screen",
+      { image: "./assets/splash-icon.png", backgroundColor: "#14120F", imageWidth: 180 },
+    ],
     ["expo-build-properties", { android: { minSdkVersion: 26 } }],
     [
       "expo-contacts",
@@ -58,9 +74,15 @@ const config: ExpoConfig = {
       { supportsVideo: true, incomingCallTimeout: 35, includesCallsInRecents: true },
     ],
     ...(hasFirebase
-      ? ["@react-native-firebase/app", "@react-native-firebase/auth", "./plugins/withFirebaseBomPin"]
+      ? [
+          "@react-native-firebase/app",
+          "@react-native-firebase/auth",
+          "@react-native-google-signin/google-signin",
+          "./plugins/withFirebaseBomPin",
+        ]
       : []),
   ],
+  extra: { googleWebClientId: googleWebClientId() },
   experiments: { typedRoutes: false },
 };
 

@@ -35,5 +35,5 @@ export default function Index() {
   if (s.profile === undefined) return <Screen><ActivityIndicator /></Screen>;
   if (s.profile === null) return <Redirect href="/profile" />;
   if (!s.permissionsDone) return <Redirect href="/permissions" />;
-  return <Redirect href="/contacts" />;
+  return <Redirect href="/home" />;
 }

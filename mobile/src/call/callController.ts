@@ -30,6 +30,10 @@ export interface ActiveCall {
   video: boolean;
   phase: CallPhase;
   endedReason?: string;
+  /** ms epoch when the other person joined (drives the call timer). */
+  connectedAt?: number;
+  /** ms epoch when the call ended. */
+  endedAt?: number;
 }
 
 let active: ActiveCall | null = null;
@@ -92,7 +96,7 @@ export async function startCall(peer: Peer, video: boolean): Promise<void> {
 /** Peer joined the room. */
 export function markConnected() {
   if (!active || active.phase === "connected" || active.phase === "ended") return;
-  patch({ phase: "connected" });
+  patch({ phase: "connected", connectedAt: Date.now() });
   if (active.role === "caller" && active.sessionId) {
     Calls.reportOutgoingCallConnected(active.sessionId).catch(() => {});
   }
@@ -104,7 +108,7 @@ export function markConnected() {
 export async function hangUp() {
   if (!active || active.phase === "ended") return;
   const { callId, sessionId } = active;
-  patch({ phase: "ended", endedReason: "Call ended" });
+  patch({ phase: "ended", endedReason: "Call ended", endedAt: Date.now() });
   api.end(callId).catch(() => {});
   if (sessionId) Calls.endCall(sessionId).catch(() => {});
 }
@@ -134,7 +138,7 @@ export function endMessage(status: string): string {
 export function remoteEnded(reason: string) {
   if (!active || active.phase === "ended") return;
   const { sessionId, role, phase } = active;
-  patch({ phase: "ended", endedReason: reason });
+  patch({ phase: "ended", endedReason: reason, endedAt: Date.now() });
   if (sessionId) {
     const why = role === "caller" && phase === "calling" ? "unanswered" : "remoteEnded";
     Calls.reportCallEnded(sessionId, why).catch(() => {});
@@ -191,7 +195,7 @@ export function installCallHandlers() {
     if (active && active.sessionId === id) {
       if (active.phase !== "ended") {
         const { callId } = active;
-        patch({ phase: "ended", endedReason: "Call ended" });
+        patch({ phase: "ended", endedReason: "Call ended", endedAt: Date.now() });
         api.end(callId).catch(() => {});
       }
       return;

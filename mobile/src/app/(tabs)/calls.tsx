@@ -1,14 +1,17 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { CryptoDigestAlgorithm, digestStringAsync } from "expo-crypto";
 import { Contact, ContactField, getPermissionsAsync } from "expo-contacts";
+import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Linking, Pressable, SectionList, Share, StyleSheet, Text, TextInput, View } from "react-native";
-import { startCall } from "../call/callController";
-import { Body, Button, colors, ErrorText, Screen, Title } from "../components/ui";
-import { api, type Match } from "../lib/api";
-import { languageLabel } from "../lib/languages";
-import { contactNumbers } from "../lib/phone";
-import { useSession } from "../lib/session";
+import { ActivityIndicator, Linking, Pressable, SectionList, Share, StyleSheet, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { startCall } from "../../call/callController";
+import { Avatar, Button, ErrorText } from "../../components/ui";
+import { api, type Match } from "../../lib/api";
+import { languageLabel } from "../../lib/languages";
+import { contactNumbers } from "../../lib/phone";
+import { colors, radius, space, type } from "../../theme";
 
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "";
 const CHUNK = 2000; // backend/api limit per request
@@ -46,20 +49,19 @@ function invite(row: Row) {
   Linking.openURL(wa).catch(() => Share.share({ message: text }));
 }
 
-export default function Contacts() {
-  const s = useSession();
+export default function Calls() {
+  const insets = useSafeAreaInsets();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [needsPermission, setNeedsPermission] = useState(false);
   const [query, setQuery] = useState("");
   const [calling, setCalling] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    const granted = (await getPermissionsAsync()).status === "granted";
+    setNeedsPermission(!granted);
     setError(null);
-    if ((await getPermissionsAsync()).status !== "granted") {
-      setRows([]);
-      setError("Allow contacts access to see who's on Dubash.");
-      return;
-    }
+    if (!granted) return setRows([]);
     try {
       setRows(await loadRows());
     } catch (e) {
@@ -82,7 +84,8 @@ export default function Contacts() {
   }, [rows, query]);
 
   async function call(row: Row, video: boolean) {
-    if (!row.match) return;
+    if (!row.match || calling) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     setCalling(row.key);
     setError(null);
     try {
@@ -95,61 +98,77 @@ export default function Contacts() {
   }
 
   return (
-    <Screen style={{ gap: 12 }}>
-      <View style={styles.header}>
-        <Title>Calls</Title>
-        <Pressable onPress={() => router.push("/profile")}>
-          <Text style={styles.me}>
-            {s.profile?.name} · {languageLabel(s.profile?.lang)}
-          </Text>
-        </Pressable>
+    <View style={[styles.root, { paddingTop: insets.top + space.lg }]}>
+      <Text style={[type.display, styles.pad]}>Calls</Text>
+      <View style={[styles.search, styles.padMargin]}>
+        <Ionicons name="search" size={18} color={colors.faint} />
+        <TextInput style={styles.searchInput} placeholder="Search contacts" placeholderTextColor={colors.faint} value={query} onChangeText={setQuery} />
       </View>
-      <TextInput style={styles.search} placeholder="Search contacts" value={query} onChangeText={setQuery} />
-      <ErrorText>{error}</ErrorText>
-      {rows === null ? (
-        <Body>Finding your contacts on Dubash…</Body>
+      {error && <View style={styles.pad}><ErrorText>{error}</ErrorText></View>}
+      {needsPermission ? (
+        <View style={[styles.pad, styles.empty]}>
+          <Ionicons name="people-circle-outline" size={64} color={colors.faint} />
+          <Text style={[type.body, { textAlign: "center" }]}>Allow contacts to see who’s on Dubash. Numbers are hashed on your phone.</Text>
+          <Button label="Allow contacts" onPress={() => router.push("/permissions")} />
+        </View>
+      ) : rows === null ? (
+        <ActivityIndicator style={{ marginTop: space.xxl }} />
       ) : (
         <SectionList
           sections={sections}
           keyExtractor={(r) => r.key}
           onRefresh={load}
           refreshing={false}
-          renderSectionHeader={({ section }) => <Text style={styles.section}>{section.title}</Text>}
-          ListEmptyComponent={<Body>No contacts with phone numbers yet.</Body>}
+          contentContainerStyle={{ paddingBottom: space.xxl }}
+          stickySectionHeadersEnabled={false}
+          renderSectionHeader={({ section }) => <Text style={[type.label, styles.section]}>{section.title}</Text>}
+          ListEmptyComponent={<Text style={[type.body, styles.pad]}>No contacts with phone numbers yet.</Text>}
           renderItem={({ item }) => (
             <View style={styles.row}>
+              <Avatar name={item.name} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.name}>{item.name}</Text>
-                <Text style={styles.sub}>{item.match ? languageLabel(item.match.lang) : item.phone}</Text>
+                <Text style={type.heading} numberOfLines={1}>{item.name}</Text>
+                <Text style={type.small} numberOfLines={1}>
+                  {item.match ? `Speaks ${languageLabel(item.match.lang)}` : item.phone}
+                </Text>
               </View>
               {item.match ? (
-                <View style={styles.actions}>
-                  <Text style={styles.action} onPress={() => call(item, false)}>
-                    {calling === item.key ? "…" : "📞"}
-                  </Text>
-                  <Text style={styles.action} onPress={() => call(item, true)}>🎥</Text>
-                </View>
+                calling === item.key ? (
+                  <ActivityIndicator />
+                ) : (
+                  <View style={styles.actions}>
+                    <Pressable accessibilityLabel={`Voice call ${item.name}`} style={styles.iconBtn} onPress={() => call(item, false)}>
+                      <Ionicons name="call" size={20} color={colors.teal} />
+                    </Pressable>
+                    <Pressable accessibilityLabel={`Video call ${item.name}`} style={styles.iconBtn} onPress={() => call(item, true)}>
+                      <Ionicons name="videocam" size={21} color={colors.teal} />
+                    </Pressable>
+                  </View>
+                )
               ) : (
-                <Text style={styles.invite} onPress={() => invite(item)}>Invite</Text>
+                <Pressable style={styles.invite} onPress={() => invite(item)}>
+                  <Text style={styles.inviteText}>Invite</Text>
+                </Pressable>
               )}
             </View>
           )}
         />
       )}
-      {error?.startsWith("Allow contacts") && <Button label="Review permissions" onPress={() => router.push("/permissions")} />}
-    </Screen>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
-  me: { color: colors.muted, fontSize: 13 },
-  search: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12, backgroundColor: "#fff" },
-  section: { marginTop: 16, marginBottom: 4, fontSize: 12, fontWeight: "700", color: colors.muted, textTransform: "uppercase", letterSpacing: 1 },
-  row: { flexDirection: "row", alignItems: "center", paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  name: { fontSize: 16, color: colors.fg },
-  sub: { fontSize: 13, color: colors.muted, marginTop: 2 },
-  actions: { flexDirection: "row", gap: 18 },
-  action: { fontSize: 24 },
-  invite: { color: colors.accent, fontWeight: "600" },
+  root: { flex: 1, backgroundColor: colors.bg, gap: space.md },
+  pad: { paddingHorizontal: space.xl },
+  padMargin: { marginHorizontal: space.xl },
+  search: { flexDirection: "row", alignItems: "center", gap: space.sm, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingHorizontal: space.lg },
+  searchInput: { flex: 1, paddingVertical: 12, fontSize: 16, color: colors.fg },
+  empty: { alignItems: "center", gap: space.lg, marginTop: space.xxl },
+  section: { paddingHorizontal: space.xl, marginTop: space.lg, marginBottom: space.sm },
+  row: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.xl, paddingVertical: 10 },
+  actions: { flexDirection: "row", gap: space.sm },
+  iconBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.tealSoft, alignItems: "center", justifyContent: "center" },
+  invite: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, paddingVertical: 7, paddingHorizontal: 14 },
+  inviteText: { color: colors.fg, fontWeight: "600" },
 });

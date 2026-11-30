@@ -52,7 +52,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
 export const api = {
   me: () => request<Profile>("GET", "/me"),
-  saveProfile: (name: string, lang: string) => request<Profile>("PUT", "/me", { name, lang }),
+  saveProfile: (name: string, lang: string, phone?: string) =>
+    request<Profile>("PUT", "/me", { name, lang, ...(phone ? { phone } : {}) }),
   setPushToken: (token: string) => request<{ ok: true }>("PUT", "/me/push", { token, type: "FCM" }),
   matchContacts: (hashes: string[]) => request<{ matches: Match[] }>("POST", "/contacts/match", { hashes }),
   startCall: (calleeUid: string, video: boolean) =>
