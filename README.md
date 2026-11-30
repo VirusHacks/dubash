@@ -8,7 +8,7 @@
 
 [![Dubash demo video: a live English ↔ Tamil call](https://img.youtube.com/vi/9jKtAO2stdU/hqdefault.jpg)](https://www.youtube.com/watch?v=9jKtAO2stdU)
 
-## For judges: the 60-second version
+## Dubash in 60 seconds
 
 **The problem.** A student who has just moved to Chennai and a Tamil-speaking landlord need to agree on rent and a deposit. Today they type into a translator, show each other the screen and wait. The same thing happens with migrant workers and employers, patients at clinics, and traders with suppliers.
 
@@ -25,13 +25,25 @@
 | 22 Indian languages in the picker. Engines: Sarvam and Bhashini for Indian languages, Gemini Live for foreign languages | ✅ in code; English ↔ Tamil verified end to end |
 | `docker compose up` starts the app with no keys (it shows "key not set") | ✅ |
 
+**A real call, recorded on the live site.** Aarav speaks English and Meenakshi speaks Tamil. Each one's live captions (and translated voice) arrive in their own language:
+
+| Aarav hears English | Meenakshi hears Tamil |
+|---|---|
+| ![Aarav's screen: Meenakshi's Tamil, captioned and voiced in English](docs/images/call-aarav-english.png) | ![Meenakshi's screen: Aarav's English, captioned and voiced in Tamil](docs/images/call-meenakshi-tamil.png) |
+
 **Try it in one minute:** open the live site, start a call, copy the invite link into a second browser or phone, pick two different languages and unmute.
 
 ## What it looks like
 
-| Android app | Live call: English ↔ Tamil | In-call chat |
-|---|---|---|
-| <img src="docs/images/android-home.png" width="220" alt="Dubash Android home screen"> | <img src="docs/images/live-call.png" width="420" alt="Two browsers in a live dubbed call"> | <img src="docs/images/in-call-chat.png" width="420" alt="Chat translated for each reader"> |
+**Android app (signed release APK, recorded on Android):**
+
+| Welcome | Pick your language | Home | Interpreter |
+|---|---|---|---|
+| <img src="docs/images/android-sign-in.png" width="200" alt="Welcome and sign-in"> | <img src="docs/images/android-language.png" width="200" alt="Verified phone number and language picker"> | <img src="docs/images/android-home.png" width="200" alt="Home: voice call, video call, interpreter"> | <img src="docs/images/android-interpreter.png" width="200" alt="Interpreter mode setup"> |
+
+**In-call chat:** each message is translated for every reader, and Meenakshi reads Aarav's English in Tamil:
+
+<img src="docs/images/chat-meenakshi.png" width="720" alt="Chat panel showing English messages translated into Tamil">
 
 1. **Sign in** on Android with your phone number (Firebase), or open an invite link in any browser. The guest needs no app and no account.
 2. **Pick one language.** You speak it, and you hear everyone else in it.
