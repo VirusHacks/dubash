@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 
 from dotenv import load_dotenv
+from livekit import rtc
 from livekit.agents import (
     AgentServer,
     AutoSubscribe,
@@ -13,7 +15,10 @@ from livekit.agents import (
     cli,
 )
 
+from config import NATIVE_LANG, PARTICIPANT_LANG_ATTR, SUMMARY_RPC, SUMMARY_TOPIC
 from router import EngineKeys, TranslationRouter
+from summary import summarize
+from transcript import drop_log, log_for
 
 logger = logging.getLogger("translator.agent")
 
@@ -56,7 +61,45 @@ async def translator_entrypoint(ctx: JobContext) -> None:
     router.start()
     await router.publish_status()
 
+    room = ctx.room
+    cached: dict[str, object] = {"n": -1, "result": {}}
+
+    @room.local_participant.register_rpc_method(SUMMARY_RPC)
+    async def _summary(_data: rtc.RpcInvocationData) -> str:
+        """Bilingual end-of-call summary; also sent to everyone still in the call."""
+        lines = log_for(room.name).lines()
+        if cached["n"] != len(lines):
+            humans = [
+                p
+                for p in room.remote_participants.values()
+                if p.kind != rtc.ParticipantKind.PARTICIPANT_KIND_AGENT
+            ]
+            langs = sorted(
+                {
+                    lang
+                    for p in humans
+                    if (lang := (p.attributes or {}).get(PARTICIPANT_LANG_ATTR)) and lang != NATIVE_LANG
+                }
+            )
+            names = {p.identity: p.name or p.identity for p in humans}
+            try:
+                cached["result"] = await summarize(lines, names, langs, api_key=keys.gemini)
+            except Exception as exc:  # never fail the hang-up because of the summary
+                logger.warning("summary failed: %s", exc)
+                cached["result"] = {}
+            cached["n"] = len(lines)
+        payload = json.dumps(cached["result"], ensure_ascii=False)
+        if cached["result"]:
+            try:
+                writer = await room.local_participant.stream_text(topic=SUMMARY_TOPIC)
+                await writer.write(payload)
+                await writer.aclose()
+            except Exception as exc:
+                logger.debug("summary broadcast failed: %s", exc)
+        return payload
+
     async def _shutdown() -> None:
+        drop_log(room.name)
         await router.aclose()
 
     ctx.add_shutdown_callback(_shutdown)

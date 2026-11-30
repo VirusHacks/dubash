@@ -34,6 +34,8 @@ export interface ActiveCall {
   connectedAt?: number;
   /** ms epoch when the call ended. */
   endedAt?: number;
+  /** End-of-call summary per language code, from the translator agent. */
+  summary?: Record<string, string>;
 }
 
 let active: ActiveCall | null = null;
@@ -60,6 +62,11 @@ export function useActiveCall(): ActiveCall | null {
     },
     () => active,
   );
+}
+
+/** Store the bilingual summary (arrives over RPC or the agent's broadcast). */
+export function setSummary(summary: Record<string, string>) {
+  if (active && Object.keys(summary).length > 0) patch({ summary });
 }
 
 /** Clear a finished call (call screen calls this when it closes). */

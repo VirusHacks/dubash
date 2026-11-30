@@ -57,3 +57,13 @@ F2F_LANG_ATTR = "dubash.f2f_lang"
 
 # Pending utterances per cascade session before the oldest is dropped.
 CASCADE_QUEUE_MAX = 3
+
+# --- End-of-call summary ---
+
+# Gemini text models for the bilingual summary, tried in order: the free tier
+# often answers 503 "high demand" for one model while another is fine.
+SUMMARY_MODELS = ("gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.5-flash-lite")
+# LiveKit RPC method the app calls on the agent when someone hangs up, and the
+# text-stream topic the agent uses to send the summary to everyone in the call.
+SUMMARY_RPC = "dubash.summary"
+SUMMARY_TOPIC = "dubash.summary"

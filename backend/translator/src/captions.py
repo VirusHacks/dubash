@@ -11,6 +11,8 @@ import logging
 
 from livekit import rtc
 
+from transcript import log_for
+
 logger = logging.getLogger("translator.captions")
 
 CAPTION_TOPIC = "lk.translation"
@@ -27,6 +29,7 @@ async def publish_caption(
     """Best-effort text-stream publish; never raises."""
     if not text and not final:
         return
+    log_for(room.name).add(speaker_identity, target_lang, text, final=final)
     try:
         writer = await room.local_participant.stream_text(
             topic=CAPTION_TOPIC,

@@ -28,9 +28,21 @@ import { api } from "../lib/api";
 import { languageLabel } from "../lib/languages";
 import { useSession } from "../lib/session";
 import { colors, radius, space } from "../theme";
-import { endMessage, hangUp, markConnected, remoteEnded, type ActiveCall } from "./callController";
+import { endMessage, hangUp, markConnected, remoteEnded, setSummary, type ActiveCall } from "./callController";
 import { useCaptions, type Caption } from "./useCaptions";
 import { useTranslationRouting } from "./useTranslationRouting";
+
+const SUMMARY_RPC = "dubash.summary"; // backend/translator/src/config.py
+const SUMMARY_MIN_MS = 15_000; // don't summarise "hello? wrong number"
+
+function parseSummary(raw: string): Record<string, string> {
+  try {
+    const v = JSON.parse(raw);
+    return v && typeof v === "object" ? (v as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
 
 function tap() {
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -62,6 +74,15 @@ export function InCall({ call }: { call: ActiveCall }) {
   const [speaker, setSpeaker] = useState(call.video);
   const [picking, setPicking] = useState(false);
   const [facing, setFacing] = useState<"user" | "environment">("user");
+  const [wrapping, setWrapping] = useState(false);
+
+  // The agent also broadcasts the summary when the *other* person hangs up.
+  useEffect(() => {
+    room.registerTextStreamHandler(SUMMARY_RPC, async (reader) => {
+      setSummary(parseSummary(await reader.readAll()));
+    });
+    return () => room.unregisterTextStreamHandler(SUMMARY_RPC);
+  }, [room]);
 
   useTranslationRouting(lang);
   const captions = useCaptions(lang);
@@ -147,8 +168,27 @@ export function InCall({ call }: { call: ActiveCall }) {
       tap();
       setCaptionsOn((v) => !v);
     },
-    end() {
+    async end() {
+      if (wrapping) return;
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+      const agent = [...room.remoteParticipants.values()].find((x) => x.kind === ParticipantKind.AGENT);
+      const talked = call.connectedAt && Date.now() - call.connectedAt >= SUMMARY_MIN_MS;
+      if (agent && talked) {
+        // Ask the translator for the bilingual summary before leaving.
+        setWrapping(true);
+        localParticipant.setMicrophoneEnabled(false).catch(() => {});
+        try {
+          const raw = await localParticipant.performRpc({
+            destinationIdentity: agent.identity,
+            method: SUMMARY_RPC,
+            payload: "{}",
+            responseTimeout: 30_000,
+          });
+          setSummary(parseSummary(raw));
+        } catch {
+          // No summary is fine; never block hanging up.
+        }
+      }
       hangUp();
       room.disconnect();
     },
@@ -185,6 +225,14 @@ export function InCall({ call }: { call: ActiveCall }) {
           actions={actions}
           onLanguage={() => setPicking(true)}
         />
+      )}
+
+      {wrapping && (
+        <View style={styles.wrapping}>
+          <Ionicons name="document-text-outline" size={40} color="#fff" />
+          <Text style={styles.wrappingTitle}>Ending call</Text>
+          <Text style={styles.wrappingBody}>Writing a summary of what you agreed, in both languages…</Text>
+        </View>
       )}
 
       <Modal visible={picking} animationType="slide" onRequestClose={() => setPicking(false)}>
@@ -392,5 +440,8 @@ const styles = StyleSheet.create({
   videoBottom: { position: "absolute", left: 0, right: 0, bottom: 0, gap: space.md },
   frosted: { flexDirection: "row", justifyContent: "space-evenly", alignItems: "center", marginHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.xl, backgroundColor: "rgba(30,30,30,0.72)" },
   sheet: { flex: 1, padding: space.xl, paddingTop: 48, backgroundColor: colors.bg },
+  wrapping: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(20,18,15,0.92)", alignItems: "center", justifyContent: "center", gap: space.md, padding: space.xxl },
+  wrappingTitle: { color: "#fff", fontSize: 22, fontWeight: "700" },
+  wrappingBody: { color: colors.onInkMuted, fontSize: 15, textAlign: "center", lineHeight: 22 },
   sheetTitle: { fontSize: 22, fontWeight: "700", marginBottom: space.md, color: colors.fg },
 });
