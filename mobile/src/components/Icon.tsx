@@ -4,6 +4,9 @@
  */
 import {
   ArrowRight,
+  ArrowUp,
+  CheckCheck,
+  MessageCircle,
   AudioLines,
   Bell,
   BookUser,
@@ -61,6 +64,9 @@ import { colors, size as tokenSize } from "../theme";
 
 export const ICONS = {
   arrowRight: ArrowRight,
+  sendUp: ArrowUp,
+  checkDouble: CheckCheck,
+  chat: MessageCircle,
   audio: AudioLines,
   bell: Bell,
   contacts: BookUser,

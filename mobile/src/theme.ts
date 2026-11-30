@@ -39,6 +39,10 @@ export const colors = {
   dangerSoft: c.dangerSoft,
   warning: c.warning,
   warningSoft: c.warningSoft,
+  // states on the dark call surfaces
+  dangerOnDark: c.dangerOnDark,
+  warningOnDark: c.warningOnDark,
+  warningOnDarkSoft: c.warningOnDarkSoft,
   // dark (call) surfaces
   pineRaised: c.pineRaised,
   pineLine: c.pineLine,

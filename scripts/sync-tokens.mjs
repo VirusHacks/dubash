@@ -19,6 +19,13 @@ for (const dest of ["frontend/web/src/design/tokens.json", "mobile/src/design/to
   writeFileSync(join(root, dest), raw);
 }
 
+for (const f of ["client.ts", "useChat.ts"]) {
+  const from = join(root, "frontend/web/src/lib/chat", f);
+  const to = join(root, "mobile/src/chat/shared", f);
+  mkdirSync(dirname(to), { recursive: true });
+  writeFileSync(to, readFileSync(from, "utf8"));
+}
+
 const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 const lines = [];
 const v = (name, value) => lines.push(`  --${name}: ${value};`);

@@ -4,12 +4,16 @@
  */
 import {
   ArrowRight,
+  ArrowUp,
+  CheckCheck,
+  MessageCircle,
   ArrowUpRight,
   AudioLines,
   Captions,
   CaptionsOff,
   Check,
   ChevronDown,
+  ChevronLeft,
   CircleAlert,
   CircleCheck,
   Copy,
@@ -45,12 +49,16 @@ import {
 
 export const ICONS = {
   arrowRight: ArrowRight,
+  sendUp: ArrowUp,
+  checkDouble: CheckCheck,
+  chat: MessageCircle,
   arrowUpRight: ArrowUpRight,
   audio: AudioLines,
   captions: Captions,
   captionsOff: CaptionsOff,
   check: Check,
   chevronDown: ChevronDown,
+  chevronLeft: ChevronLeft,
   alert: CircleAlert,
   checkCircle: CircleCheck,
   copy: Copy,

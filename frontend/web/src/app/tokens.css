@@ -22,6 +22,9 @@
   --c-danger-soft: #F7E5E3;
   --c-warning: #8A5E15;
   --c-warning-soft: #F5EDDC;
+  --c-danger-on-dark: #F0B3B3;
+  --c-warning-on-dark: #ECC98A;
+  --c-warning-on-dark-soft: rgba(224, 178, 90, 0.12);
   --c-pine-raised: #17302A;
   --c-pine-line: #24413A;
   --c-on-dark: #F7F7F2;
