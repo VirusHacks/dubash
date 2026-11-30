@@ -50,5 +50,10 @@ GEMINI_MAX_FAILURES_BEFORE_LONG_BACKOFF = 5
 ENGINE_ATTR = "dubash.engine"
 MISSING_KEYS_ATTR = "dubash.missing_keys"
 
+# Face-to-face mode: one phone, two people. The phone's participant sets this to
+# the language of the person across the table, so the router treats it as an
+# extra listener and translates the phone's own speech into it.
+F2F_LANG_ATTR = "dubash.f2f_lang"
+
 # Pending utterances per cascade session before the oldest is dropped.
 CASCADE_QUEUE_MAX = 3

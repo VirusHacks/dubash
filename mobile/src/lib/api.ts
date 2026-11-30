@@ -58,6 +58,7 @@ export const api = {
   matchContacts: (hashes: string[]) => request<{ matches: Match[] }>("POST", "/contacts/match", { hashes }),
   startCall: (calleeUid: string, video: boolean) =>
     request<CallJoin & { callId: string }>("POST", "/calls", { calleeUid, video }),
+  f2f: (otherLang: string) => request<{ room: string; url: string; token: string }>("POST", "/f2f", { otherLang }),
   callStatus: (callId: string) => request<{ status: CallStatus }>("GET", `/calls/${callId}`),
   accept: (callId: string) => request<CallJoin>("POST", `/calls/${callId}/accept`),
   decline: (callId: string) => request<{ ok: true }>("POST", `/calls/${callId}/decline`),

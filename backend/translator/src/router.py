@@ -17,6 +17,7 @@ from livekit import rtc
 
 from config import (
     ENGINE_ATTR,
+    F2F_LANG_ATTR,
     MISSING_KEYS_ATTR,
     NATIVE_LANG,
     PARTICIPANT_LANG_ATTR,
@@ -346,12 +347,15 @@ class TranslationRouter:
         return self._providers[engine]
 
     def _listener_target_langs(self) -> set[str]:
-        """Languages any human listener wants (excluding the native sentinel)."""
+        """Languages any human listener wants (excluding the native sentinel),
+        including the across-the-table language of a face-to-face phone."""
         langs: set[str] = set()
         for p in self._room.remote_participants.values():
-            lang = (p.attributes or {}).get(PARTICIPANT_LANG_ATTR)
-            if lang and lang != NATIVE_LANG:
-                langs.add(lang)
+            attrs = p.attributes or {}
+            for key in (PARTICIPANT_LANG_ATTR, F2F_LANG_ATTR):
+                lang = attrs.get(key)
+                if lang and lang != NATIVE_LANG:
+                    langs.add(lang)
         return langs
 
     def _active_speakers(self) -> list[tuple[str, str]]:

@@ -16,7 +16,7 @@ import pytest
 # Make `src/` importable
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from config import NATIVE_LANG, PARTICIPANT_LANG_ATTR  # noqa: E402
+from config import F2F_LANG_ATTR, NATIVE_LANG, PARTICIPANT_LANG_ATTR
 from router import EngineKeys, TranslationRouter  # noqa: E402
 
 
@@ -214,3 +214,27 @@ def test_engine_unservable_pair_dropped():
 def test_missing_keys_listed():
     assert EngineKeys(sarvam="s").missing() == ["gemini", "bhashini"]
     assert EngineKeys(gemini="g", sarvam="s", bhashini_user="u", bhashini_key="k").missing() == []
+
+
+# --- Face-to-face (one phone, two people) ----------------------------------
+
+
+def _f2f_participant(identity: str, lang: str, other: str):
+    p = _fake_participant(identity, lang)
+    p.attributes = {PARTICIPANT_LANG_ATTR: lang, F2F_LANG_ATTR: other}
+    return p
+
+
+def test_f2f_phone_alone_gets_translated_into_other_side():
+    router = _router_with([_f2f_participant("me", "hi", "ta")], EngineKeys(gemini="g"))
+    assert router._desired_engines() == {("me", "ta"): "gemini"}
+
+
+def test_f2f_flip_sides_changes_direction():
+    router = _router_with([_f2f_participant("me", "ta", "hi")], EngineKeys(gemini="g"))
+    assert router._desired_engines() == {("me", "hi"): "gemini"}
+
+
+def test_f2f_native_other_side_ignored():
+    router = _router_with([_f2f_participant("me", "hi", NATIVE_LANG)], EngineKeys(gemini="g"))
+    assert router._desired_engines() == {}

@@ -17,7 +17,8 @@ function setup(over: Partial<Deps> = {}) {
     push: { send: async (token, data) => void sent.push({ token, data }) },
     livekit: {
       url: "wss://lk.test",
-      mintToken: async (room, identity) => `tok:${room}:${identity}`,
+      mintToken: async (room, identity, _name, lang, extra) =>
+        `tok:${room}:${identity}${extra ? `:${lang}>${extra["dubash.f2f_lang"]}` : ""}`,
       deleteRoom: async (room) => void deleted.push(room),
     },
     ringTimeoutMs: 60_000,
@@ -216,6 +217,25 @@ test("strangers cannot read or end someone else's call", async () => {
   assert.equal((await t.req("POST", `/calls/${callId}/end`, zed)).status, 404);
 });
 
+test("face-to-face: private room, token carries both languages", async () => {
+  const t = await withProfiles();
+  const res = await t.req("POST", "/f2f", t.A, { otherLang: "ta" });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.match(body.room, /^f2f-[0-9a-f-]{36}$/);
+  assert.equal(body.token, `tok:${body.room}:alice:en>ta`);
+  assert.equal(body.url, "wss://lk.test");
+  assert.equal(t.sent.length, 0); // nobody rings
+});
+
+test("face-to-face validation", async () => {
+  const t = await withProfiles();
+  assert.equal((await t.req("POST", "/f2f", t.A, { otherLang: "english" })).status, 400);
+  assert.equal((await t.req("POST", "/f2f", t.A, { otherLang: "en" })).status, 400); // same as mine
+  const stranger = { ...t.A, "x-dev-uid": "zed" };
+  assert.equal((await t.req("POST", "/f2f", stranger, { otherLang: "ta" })).status, 400);
+});
+
 test("missing LiveKit or push config -> 503 on calls", async () => {
   const t = await withProfiles(setup({ livekit: null }));
   const res = await t.req("POST", "/calls", t.A, { calleeUid: "bob", video: false });
@@ -225,11 +245,12 @@ test("missing LiveKit or push config -> 503 on calls", async () => {
 
 test("real token mint carries room grant, lang attribute and translator dispatch", async () => {
   const lk = createLiveKit({ url: "wss://x", apiKey: "devkey", apiSecret: "secret-secret-secret-secret-secret" });
-  const jwt = await lk.mintToken("call-1", "alice", "Alice", "ta");
+  const jwt = await lk.mintToken("call-1", "alice", "Alice", "ta", { "dubash.f2f_lang": "hi" });
   const claims = JSON.parse(Buffer.from(jwt.split(".")[1], "base64url").toString());
   assert.equal(claims.sub, "alice");
   assert.equal(claims.video.room, "call-1");
   assert.equal(claims.video.roomJoin, true);
   assert.equal(claims.attributes.lang, "ta");
+  assert.equal(claims.attributes["dubash.f2f_lang"], "hi");
   assert.equal(claims.roomConfig.agents[0].agentName, "gemini-translator");
 });

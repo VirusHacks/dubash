@@ -11,7 +11,7 @@ const TOKEN_TTL_SECONDS = 4 * 60 * 60;
 
 export interface LiveKit {
   url: string;
-  mintToken(room: string, identity: string, name: string, lang: string): Promise<string>;
+  mintToken(room: string, identity: string, name: string, lang: string, extra?: Record<string, string>): Promise<string>;
   deleteRoom(room: string): Promise<void>;
 }
 
@@ -20,12 +20,12 @@ export function createLiveKit(cfg: { url: string; apiKey: string; apiSecret: str
   const rooms = new RoomServiceClient(httpUrl, cfg.apiKey, cfg.apiSecret);
   return {
     url: cfg.url,
-    async mintToken(room, identity, name, lang) {
+    async mintToken(room, identity, name, lang, extra) {
       const at = new AccessToken(cfg.apiKey, cfg.apiSecret, {
         identity,
         name,
         ttl: TOKEN_TTL_SECONDS,
-        attributes: { lang }, // the translator reads this before the app sets it
+        attributes: { lang, ...extra }, // the translator reads these before the app sets them
       });
       at.addGrant({
         roomJoin: true,

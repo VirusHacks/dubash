@@ -1,4 +1,5 @@
 import { Hono, type Context } from "hono";
+import { randomUUID } from "node:crypto";
 import type { Call, Db, User } from "./db.ts";
 import type { LiveKit } from "./livekit.ts";
 import { normalizePhone } from "./phone.ts";
@@ -158,6 +159,22 @@ export function createApp(deps: Deps) {
 
     const token = await deps.livekit.mintToken(call.room, caller.uid, caller.name, caller.lang);
     return c.json({ callId: call.id, room: call.room, url: deps.livekit.url, token, peer: peerOf(callee), video: call.video });
+  });
+
+  // --- face-to-face (one phone between two people) ----------------------------
+  // A private room with only this phone + the translator. The token tells the
+  // translator the language of the person across the table (dubash.f2f_lang).
+  app.post("/f2f", async (c) => {
+    if (!deps.livekit) return fail(c, 503, "livekit not configured on the server");
+    const body = await c.req.json().catch(() => ({}));
+    const me = db.getUser(c.get("me").uid);
+    if (!me) return fail(c, 400, "set up your profile first");
+    const otherLang = typeof body.otherLang === "string" ? body.otherLang : "";
+    if (!LANG_RE.test(otherLang)) return fail(c, 400, "otherLang must be a language code like 'ta'");
+    if (otherLang === me.lang) return fail(c, 400, "pick a language different from yours");
+    const room = `f2f-${randomUUID()}`;
+    const token = await deps.livekit.mintToken(room, me.uid, me.name, me.lang, { "dubash.f2f_lang": otherLang });
+    return c.json({ room, url: deps.livekit.url, token });
   });
 
   app.get("/calls/:id", (c) => {

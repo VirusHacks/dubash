@@ -18,6 +18,10 @@ export default function TabsLayout() {
         options={{ title: "Home", tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "home" : "home-outline"} size={24} color={color as string} /> }}
       />
       <Tabs.Screen
+        name="together"
+        options={{ title: "Face to face", tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "people" : "people-outline"} size={24} color={color as string} /> }}
+      />
+      <Tabs.Screen
         name="calls"
         options={{ title: "Calls", tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? "call" : "call-outline"} size={24} color={color as string} /> }}
       />
