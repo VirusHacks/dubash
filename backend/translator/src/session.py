@@ -21,6 +21,7 @@ import websockets
 from livekit import rtc
 
 from audio import iter_pcm_for_gemini, make_audio_source, push_pcm_to_source
+from captions import publish_caption
 from config import (
     GEMINI_INPUT_SAMPLE_RATE,
     GEMINI_MAX_FAILURES_BEFORE_LONG_BACKOFF,
@@ -88,7 +89,7 @@ class GeminiSession:
         # Track-level attributes aren't yet exposed in this version of the
         # livekit Python/JS SDKs, so routing is keyed off the track NAME
         # ("tx:<speaker>:<lang>") which the frontend parses. See
-        # src/app/session/[id]/room/useTranslationRouting.ts.
+        # frontend/web/src/app/session/[id]/room/useTranslationRouting.ts.
 
         logger.info(
             "started translator track sid=%s name=%s for %s -> %s",
@@ -330,22 +331,6 @@ class GeminiSession:
                 await self._publish_transcript("", final=True)
 
     async def _publish_transcript(self, text: str, *, final: bool) -> None:
-        """Best-effort text-stream publish. Frontend filters by attributes."""
-        if not text and not final:
-            return
-        try:
-            # Send each chunk as its own text-stream message; frontend appends.
-            writer = await self._room.local_participant.stream_text(
-                topic="lk.translation",
-                sender_identity=self._speaker_identity,
-                attributes={
-                    "target_lang": self._target_lang,
-                    "source_identity": self._speaker_identity,
-                    "final": "true" if final else "false",
-                },
-            )
-            if text:
-                await writer.write(text)
-            await writer.aclose()
-        except Exception as exc:
-            logger.debug("text-stream publish failed: %s", exc)
+        await publish_caption(
+            self._room, self._speaker_identity, self._target_lang, text, final=final
+        )
