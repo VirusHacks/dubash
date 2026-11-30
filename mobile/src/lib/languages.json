@@ -1,0 +1,468 @@
+{
+  "_note": "Shared by frontend/web/src/lib/languages.ts and backend/translator/src/languages.py. Keep both copies identical (backend/translator/tests/test_languages.py). Support flags verified against Gemini 3.5 Live Translate + Sarvam docs on 2026-11-30; Bhashini codes for rarer languages still to confirm via its config call.",
+  "languages": [
+    {
+      "code": "en",
+      "name": "English",
+      "nativeName": "English",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": true,
+      "bhashini": true,
+      "sarvam": {
+        "code": "en-IN",
+        "stt": true,
+        "tts": true
+      }
+    },
+    {
+      "code": "hi",
+      "name": "Hindi",
+      "nativeName": "हिन्दी",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": true,
+      "bhashini": true,
+      "sarvam": {
+        "code": "hi-IN",
+        "stt": true,
+        "tts": true
+      }
+    },
+    {
+      "code": "bn",
+      "name": "Bengali",
+      "nativeName": "বাংলা",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": true,
+      "bhashini": true,
+      "sarvam": {
+        "code": "bn-IN",
+        "stt": true,
+        "tts": true
+      }
+    },
+    {
+      "code": "ta",
+      "name": "Tamil",
+      "nativeName": "தமிழ்",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": true,
+      "bhashini": true,
+      "sarvam": {
+        "code": "ta-IN",
+        "stt": true,
+        "tts": true
+      }
+    },
+    {
+      "code": "te",
+      "name": "Telugu",
+      "nativeName": "తెలుగు",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": true,
+      "bhashini": true,
+      "sarvam": {
+        "code": "te-IN",
+        "stt": true,
+        "tts": true
+      }
+    },
+    {
+      "code": "kn",
+      "name": "Kannada",
+      "nativeName": "ಕನ್ನಡ",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": true,
+      "bhashini": true,
+      "sarvam": {
+        "code": "kn-IN",
+        "stt": true,
+        "tts": true
+      }
+    },
+    {
+      "code": "ml",
+      "name": "Malayalam",
+      "nativeName": "മലയാളം",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": true,
+      "bhashini": true,
+      "sarvam": {
+        "code": "ml-IN",
+        "stt": true,
+        "tts": true
+      }
+    },
+    {
+      "code": "mr",
+      "name": "Marathi",
+      "nativeName": "मराठी",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": true,
+      "bhashini": true,
+      "sarvam": {
+        "code": "mr-IN",
+        "stt": true,
+        "tts": true
+      }
+    },
+    {
+      "code": "gu",
+      "name": "Gujarati",
+      "nativeName": "ગુજરાતી",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": true,
+      "bhashini": true,
+      "sarvam": {
+        "code": "gu-IN",
+        "stt": true,
+        "tts": true
+      }
+    },
+    {
+      "code": "pa",
+      "name": "Punjabi",
+      "nativeName": "ਪੰਜਾਬੀ",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": true,
+      "bhashini": true,
+      "sarvam": {
+        "code": "pa-IN",
+        "stt": true,
+        "tts": true
+      }
+    },
+    {
+      "code": "or",
+      "name": "Odia",
+      "nativeName": "ଓଡ଼ିଆ",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": false,
+      "bhashini": true,
+      "sarvam": {
+        "code": "od-IN",
+        "stt": true,
+        "tts": true
+      }
+    },
+    {
+      "code": "as",
+      "name": "Assamese",
+      "nativeName": "অসমীয়া",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": false,
+      "bhashini": true,
+      "sarvam": {
+        "code": "as-IN",
+        "stt": true,
+        "tts": false
+      }
+    },
+    {
+      "code": "ur",
+      "name": "Urdu",
+      "nativeName": "اردو",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": true,
+      "bhashini": true,
+      "sarvam": {
+        "code": "ur-IN",
+        "stt": true,
+        "tts": false
+      }
+    },
+    {
+      "code": "ne",
+      "name": "Nepali",
+      "nativeName": "नेपाली",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": true,
+      "bhashini": true,
+      "sarvam": {
+        "code": "ne-IN",
+        "stt": true,
+        "tts": false
+      }
+    },
+    {
+      "code": "sd",
+      "name": "Sindhi",
+      "nativeName": "سنڌي",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": true,
+      "bhashini": true,
+      "sarvam": {
+        "code": "sd-IN",
+        "stt": true,
+        "tts": false
+      }
+    },
+    {
+      "code": "kok",
+      "name": "Konkani",
+      "nativeName": "कोंकणी",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": false,
+      "bhashini": true,
+      "sarvam": {
+        "code": "kok-IN",
+        "stt": true,
+        "tts": false
+      },
+      "bhashiniCode": "gom"
+    },
+    {
+      "code": "mai",
+      "name": "Maithili",
+      "nativeName": "मैथिली",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": false,
+      "bhashini": true,
+      "sarvam": {
+        "code": "mai-IN",
+        "stt": true,
+        "tts": false
+      }
+    },
+    {
+      "code": "ks",
+      "name": "Kashmiri",
+      "nativeName": "कॉशुर",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": false,
+      "bhashini": true,
+      "sarvam": {
+        "code": "ks-IN",
+        "stt": true,
+        "tts": false
+      }
+    },
+    {
+      "code": "mni",
+      "name": "Manipuri",
+      "nativeName": "মৈতৈলোন্",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": false,
+      "bhashini": true,
+      "sarvam": {
+        "code": "mni-IN",
+        "stt": true,
+        "tts": false
+      }
+    },
+    {
+      "code": "brx",
+      "name": "Bodo",
+      "nativeName": "बड़ो",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": false,
+      "bhashini": true,
+      "sarvam": {
+        "code": "brx-IN",
+        "stt": true,
+        "tts": false
+      }
+    },
+    {
+      "code": "doi",
+      "name": "Dogri",
+      "nativeName": "डोगरी",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": false,
+      "bhashini": true,
+      "sarvam": {
+        "code": "doi-IN",
+        "stt": true,
+        "tts": false
+      }
+    },
+    {
+      "code": "sat",
+      "name": "Santali",
+      "nativeName": "ᱥᱟᱱᱛᱟᱲᱤ",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": false,
+      "bhashini": true,
+      "sarvam": {
+        "code": "sat-IN",
+        "stt": true,
+        "tts": false
+      }
+    },
+    {
+      "code": "sa",
+      "name": "Sanskrit",
+      "nativeName": "संस्कृतम्",
+      "flag": "🇮🇳",
+      "group": "india",
+      "gemini": false,
+      "bhashini": true,
+      "sarvam": {
+        "code": "sa-IN",
+        "stt": true,
+        "tts": false
+      }
+    },
+    {
+      "code": "es",
+      "name": "Spanish",
+      "nativeName": "Español",
+      "flag": "🇪🇸",
+      "group": "world",
+      "gemini": true,
+      "bhashini": false,
+      "sarvam": null
+    },
+    {
+      "code": "fr",
+      "name": "French",
+      "nativeName": "Français",
+      "flag": "🇫🇷",
+      "group": "world",
+      "gemini": true,
+      "bhashini": false,
+      "sarvam": null
+    },
+    {
+      "code": "de",
+      "name": "German",
+      "nativeName": "Deutsch",
+      "flag": "🇩🇪",
+      "group": "world",
+      "gemini": true,
+      "bhashini": false,
+      "sarvam": null
+    },
+    {
+      "code": "it",
+      "name": "Italian",
+      "nativeName": "Italiano",
+      "flag": "🇮🇹",
+      "group": "world",
+      "gemini": true,
+      "bhashini": false,
+      "sarvam": null
+    },
+    {
+      "code": "pt",
+      "name": "Portuguese",
+      "nativeName": "Português",
+      "flag": "🇧🇷",
+      "group": "world",
+      "gemini": true,
+      "bhashini": false,
+      "sarvam": null
+    },
+    {
+      "code": "ja",
+      "name": "Japanese",
+      "nativeName": "日本語",
+      "flag": "🇯🇵",
+      "group": "world",
+      "gemini": true,
+      "bhashini": false,
+      "sarvam": null
+    },
+    {
+      "code": "ko",
+      "name": "Korean",
+      "nativeName": "한국어",
+      "flag": "🇰🇷",
+      "group": "world",
+      "gemini": true,
+      "bhashini": false,
+      "sarvam": null
+    },
+    {
+      "code": "zh",
+      "name": "Chinese",
+      "nativeName": "中文",
+      "flag": "🇨🇳",
+      "group": "world",
+      "gemini": true,
+      "bhashini": false,
+      "sarvam": null
+    },
+    {
+      "code": "ar",
+      "name": "Arabic",
+      "nativeName": "العربية",
+      "flag": "🇸🇦",
+      "group": "world",
+      "gemini": true,
+      "bhashini": false,
+      "sarvam": null
+    },
+    {
+      "code": "ru",
+      "name": "Russian",
+      "nativeName": "Русский",
+      "flag": "🇷🇺",
+      "group": "world",
+      "gemini": true,
+      "bhashini": false,
+      "sarvam": null
+    },
+    {
+      "code": "tr",
+      "name": "Turkish",
+      "nativeName": "Türkçe",
+      "flag": "🇹🇷",
+      "group": "world",
+      "gemini": true,
+      "bhashini": false,
+      "sarvam": null
+    },
+    {
+      "code": "nl",
+      "name": "Dutch",
+      "nativeName": "Nederlands",
+      "flag": "🇳🇱",
+      "group": "world",
+      "gemini": true,
+      "bhashini": false,
+      "sarvam": null
+    },
+    {
+      "code": "pl",
+      "name": "Polish",
+      "nativeName": "Polski",
+      "flag": "🇵🇱",
+      "group": "world",
+      "gemini": true,
+      "bhashini": false,
+      "sarvam": null
+    },
+    {
+      "code": "sv",
+      "name": "Swedish",
+      "nativeName": "Svenska",
+      "flag": "🇸🇪",
+      "group": "world",
+      "gemini": true,
+      "bhashini": false,
+      "sarvam": null
+    }
+  ]
+}

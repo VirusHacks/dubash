@@ -17,7 +17,9 @@ def test_json_copies_identical():
     agent_copy = (ROOT / "src" / "languages.json").read_bytes()
     repo = ROOT.parents[1]
     web_copy = (repo / "frontend" / "web" / "src" / "lib" / "languages.json").read_bytes()
+    mobile_copy = (repo / "mobile" / "src" / "lib" / "languages.json").read_bytes()
     assert agent_copy == web_copy
+    assert agent_copy == mobile_copy
 
 
 def test_gemini_gaps():
