@@ -67,3 +67,22 @@ SUMMARY_MODELS = ("gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.5
 # text-stream topic the agent uses to send the summary to everyone in the call.
 SUMMARY_RPC = "dubash.summary"
 SUMMARY_TOPIC = "dubash.summary"
+
+# --- In-call chat ---------------------------------------------------------------
+# Clients call these RPC methods on the agent; the agent pushes events to clients
+# on the CHAT_TOPIC text stream (message, translation, receipt, sync). Typing
+# indicators go peer to peer on CHAT_TYPING_TOPIC and never reach the agent.
+# Mirrors frontend/web/src/lib/chat/protocol.ts.
+CHAT_SEND_RPC = "dubash.chat.send"
+CHAT_SYNC_RPC = "dubash.chat.sync"
+CHAT_RECEIPT_RPC = "dubash.chat.receipt"
+CHAT_TRANSLATE_RPC = "dubash.chat.translate"
+CHAT_TOPIC = "dubash.chat"
+CHAT_TYPING_TOPIC = "dubash.chat.typing"
+
+CHAT_MAX_CHARS = 2000  # sarvam-translate:v1's limit; also keeps RPC payloads small
+CHAT_MAX_MESSAGES = 500  # per call, kept in memory only for the call's lifetime
+CHAT_RATE_LIMIT = (20, 30.0)  # messages per sender per window (seconds)
+CHAT_MAX_PENDING_TRANSLATIONS = 64  # per call; beyond this, translations fail fast with "busy"
+# Gemini text models for chat, fastest first. gemini-2.5-flash is retired on 1 Dec 2026.
+CHAT_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest")

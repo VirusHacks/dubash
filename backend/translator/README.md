@@ -17,6 +17,13 @@ Listens to every participant's mic track and watches each participant's `lang` a
 
 Same-language pairs are skipped entirely, so a monolingual room costs nothing.
 
+It also runs the in-call chat ([`ChatService`](src/chat.py)): clients send messages over LiveKit RPC
+(`dubash.chat.send`, `.sync`, `.receipt`, `.translate`), the agent acknowledges at once, translates each
+message for every recipient's language in the background ([`ChatTranslator`](src/chat_translate.py):
+Sarvam text translation first, Gemini as fallback, set by `CHAT_TRANSLATION_ENGINE`) and pushes events on
+the `dubash.chat` text stream. Messages live in memory for the call only. See
+[`docs/specs/2026-11-30-in-call-chat.md`](../../docs/specs/2026-11-30-in-call-chat.md).
+
 ## Run locally
 
 From this directory:

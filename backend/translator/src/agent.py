@@ -15,7 +15,19 @@ from livekit.agents import (
     cli,
 )
 
-from config import NATIVE_LANG, PARTICIPANT_LANG_ATTR, SUMMARY_RPC, SUMMARY_TOPIC
+from chat import ChatError, ChatService
+from chat_translate import ChatTranslator
+from config import (
+    CHAT_RECEIPT_RPC,
+    CHAT_SEND_RPC,
+    CHAT_SYNC_RPC,
+    CHAT_TOPIC,
+    CHAT_TRANSLATE_RPC,
+    NATIVE_LANG,
+    PARTICIPANT_LANG_ATTR,
+    SUMMARY_RPC,
+    SUMMARY_TOPIC,
+)
 from router import EngineKeys, TranslationRouter
 from summary import summarize
 from transcript import drop_log, log_for
@@ -98,13 +110,75 @@ async def translator_entrypoint(ctx: JobContext) -> None:
                 logger.debug("summary broadcast failed: %s", exc)
         return payload
 
+    chat = ChatService(
+        RoomChatTransport(room),
+        ChatTranslator(
+            sarvam_key=keys.sarvam,
+            gemini_key=keys.gemini,
+            prefer=os.environ.get("CHAT_TRANSLATION_ENGINE", "sarvam"),
+        ),
+    )
+    @room.on("participant_attributes_changed")
+    def _attrs_changed(changed: dict[str, str], participant: rtc.Participant) -> None:
+        if PARTICIPANT_LANG_ATTR in changed:
+            chat.language_known(participant.identity, changed[PARTICIPANT_LANG_ATTR])
+
+    for method, handler in (
+        (CHAT_SEND_RPC, chat.send),
+        (CHAT_SYNC_RPC, chat.sync),
+        (CHAT_RECEIPT_RPC, chat.receipt),
+        (CHAT_TRANSLATE_RPC, chat.retranslate),
+    ):
+        room.local_participant.register_rpc_method(method, _rpc(handler))
+
     async def _shutdown() -> None:
         drop_log(room.name)
+        await chat.aclose()
         await router.aclose()
 
     ctx.add_shutdown_callback(_shutdown)
 
     logger.info("translation router ready for room=%s", ctx.room.name)
+
+
+class RoomChatTransport:
+    """ChatService's view of the room: who is here, in which language, and a
+    reliable text stream to push events on."""
+
+    def __init__(self, room: rtc.Room) -> None:
+        self._room = room
+
+    def humans(self) -> dict[str, str]:
+        return {
+            p.identity: (p.attributes or {}).get(PARTICIPANT_LANG_ATTR, "")
+            for p in self._room.remote_participants.values()
+            if p.kind != rtc.ParticipantKind.PARTICIPANT_KIND_AGENT
+        }
+
+    async def send(self, event: dict, to: list[str] | None) -> None:
+        here = set(self.humans())
+        dest = None if to is None else [i for i in to if i in here]
+        if dest == []:
+            return
+        try:
+            await self._room.local_participant.send_text(
+                json.dumps(event, ensure_ascii=False), topic=CHAT_TOPIC, destination_identities=dest
+            )
+        except Exception as exc:  # a client that just left; others still get theirs
+            logger.debug("chat event not delivered: %s", exc)
+
+
+def _rpc(handler):
+    """Adapt a ChatService handler to a LiveKit RPC method: JSON in and out,
+    ChatError -> RpcError the client can show."""
+
+    async def method(data: rtc.RpcInvocationData) -> str:
+        try:
+            return json.dumps(await handler(data.caller_identity, data.payload), ensure_ascii=False)
+        except ChatError as exc:
+            raise rtc.RpcError(2000 + exc.code, str(exc)) from exc
+
+    return method
 
 
 if __name__ == "__main__":
