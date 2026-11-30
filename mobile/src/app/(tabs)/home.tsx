@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   heroTitle: { color: colors.onInk, fontSize: 26, fontWeight: "700", letterSpacing: -0.3 },
   heroBody: { color: colors.onInkMuted, fontSize: 15, lineHeight: 22 },
   heroActions: { flexDirection: "row", gap: space.md, marginTop: space.sm },
-  heroBtn: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 12, paddingHorizontal: 18, borderRadius: radius.pill },
+  heroBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 12, paddingHorizontal: 12, borderRadius: radius.pill },
   heroBtnText: { color: "#fff", fontWeight: "700", fontSize: 15 },
   step: { flexDirection: "row", gap: space.md, alignItems: "center" },
   stepIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },

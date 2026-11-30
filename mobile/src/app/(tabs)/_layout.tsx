@@ -9,8 +9,9 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.fg,
         tabBarInactiveTintColor: colors.faint,
-        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.line, height: 64, paddingTop: 6 },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: "600", paddingBottom: 6 },
+        // No fixed height: the navigator adds the Android gesture-bar inset itself.
+        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.line },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
       }}
     >
       <Tabs.Screen
