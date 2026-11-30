@@ -104,10 +104,33 @@ See [`mobile/README.md`](mobile/README.md) for the full setup: Firebase (free), 
 Studio, and running on your phone. The app talks to [`backend/api`](backend/api/README.md),
 which you start with `cd backend/api && pnpm install && pnpm dev`.
 
-## Deploy
+## Deploy (live)
 
-- **Translator:** `cd backend/translator && lk agent deploy` (LiveKit Cloud Agents), or use its `Dockerfile` on any container host.
-- **Web:** any Next.js host (Vercel works as-is) or `frontend/web/Dockerfile`.
+**Website:** <https://d1vw26x9q7xvj1.cloudfront.net>
+
+Everything runs on always-free tiers:
+
+| Part | Where | Free tier |
+|---|---|---|
+| Web (static export) | S3 + CloudFront | CloudFront 1 TB/month (S3 holds ~2 MB) |
+| Call API | AWS Lambda (Function URL, Node 22, ARM) + DynamoDB | 1M requests/month; 25 GB + 25 RCU/WCU |
+| Firebase key | SSM Parameter Store (SecureString) | Standard parameters |
+| Translator agent | LiveKit Cloud agent hosting, `ap-south` (Mumbai) | 1,000 agent minutes/month (hard cap) |
+
+Re-deploy:
+
+```bash
+bash deploy/aws/deploy.sh                  # web + API (CDK app in deploy/aws, Mumbai)
+cd backend/translator && lk agent deploy   # translator on LiveKit Cloud
+```
+
+`deploy.sh` reads the LiveKit keys from `backend/translator/.env.local`, stores the
+Firebase service account in SSM, builds the Lambda bundle and the static site,
+then runs `cdk deploy`. Set `BUDGET_EMAIL=you@example.com` to add a $1/month cost
+alert. Tear down with `cd deploy/aws && npx cdk destroy Dubash`.
+
+For a single server instead, `docker-compose.prod.yml` + `deploy/Caddyfile` run the
+same stack with automatic HTTPS.
 
 ## Credits
 
