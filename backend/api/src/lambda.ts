@@ -6,6 +6,7 @@
  * (useTimers: false) — the caller's app polls every 2 s while ringing.
  */
 import { GetParameterCommand, SSMClient } from "@aws-sdk/client-ssm";
+import { Hono } from "hono";
 import { handle } from "hono/aws-lambda";
 import { createApp } from "./app.ts";
 import { dynamoStore } from "./dynamo.ts";
@@ -26,7 +27,12 @@ async function build() {
     ringTimeoutMs: 30_000,
     useTimers: false,
   });
-  return handle(app);
+  // Served at the Function URL root (Android app) and under /api via
+  // CloudFront (web app on the same domain: /api/web-token, no CORS needed).
+  const root = new Hono();
+  root.route("/api", app);
+  root.route("/", app);
+  return handle(root);
 }
 
 let ready: ReturnType<typeof build> | null = null;

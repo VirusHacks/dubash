@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,12 +9,7 @@ import LanguageOptions from "./room/LanguageOptions";
 const STORAGE_KEY_NAME = "lt.displayName";
 const STORAGE_KEY_LANG = "lt.lang";
 
-export default function PreFlightPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = use(params);
+export default function PreFlight({ id }: { id: string }) {
   const router = useRouter();
 
   const [displayName, setDisplayName] = useState("");
@@ -34,11 +29,11 @@ export default function PreFlightPage({
     if (!displayName.trim()) return;
     window.sessionStorage.setItem(STORAGE_KEY_NAME, displayName.trim());
     window.sessionStorage.setItem(STORAGE_KEY_LANG, lang);
-    router.push(`/session/${id}/room`);
+    router.push(`/call/room?room=${encodeURIComponent(id)}`);
   }
 
   async function copyInviteLink() {
-    const url = `${window.location.origin}/session/${id}`;
+    const url = `${window.location.origin}/call?room=${encodeURIComponent(id)}`;
     try {
       await navigator.clipboard.writeText(url);
       setShareCopied(true);

@@ -38,7 +38,7 @@ export default function RoomClient({ sessionId }: { sessionId: string }) {
     const name = window.sessionStorage.getItem(STORAGE_KEY_NAME);
     const lang = window.sessionStorage.getItem(STORAGE_KEY_LANG);
     if (!name || !lang) {
-      router.replace(`/session/${sessionId}`);
+      router.replace(`/call?room=${encodeURIComponent(sessionId)}`);
       return;
     }
     setDisplayName(name);
@@ -48,7 +48,10 @@ export default function RoomClient({ sessionId }: { sessionId: string }) {
   // Mint a LiveKit token.
   useEffect(() => {
     if (!displayName) return;
-    const url = `/api/token?room=${encodeURIComponent(
+    // Static deploys mint tokens on the call API (NEXT_PUBLIC_TOKEN_URL); the
+    // Next.js server (Docker) uses its own /api/token route.
+    const tokenUrl = process.env.NEXT_PUBLIC_TOKEN_URL || "/api/token";
+    const url = `${tokenUrl}?room=${encodeURIComponent(
       sessionId,
     )}&identity=${encodeURIComponent(identity)}&name=${encodeURIComponent(displayName)}`;
     fetch(url)

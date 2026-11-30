@@ -13,7 +13,7 @@ export default function StartCall({ className = "btn btn-call" }: { className?: 
       disabled={busy}
       onClick={() => {
         setBusy(true);
-        router.push(`/session/${crypto.randomUUID()}`);
+        router.push(`/call?room=${crypto.randomUUID()}`);
       }}
     >
       {busy ? "Opening…" : "Start a call"}

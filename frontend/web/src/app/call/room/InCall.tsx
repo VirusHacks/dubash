@@ -64,7 +64,7 @@ export default function InCall({
   const langInfo = getLanguageByCode(lang);
   const inviteUrl =
     typeof window !== "undefined"
-      ? `${window.location.origin}/session/${room.name}`
+      ? `${window.location.origin}/call?room=${encodeURIComponent(room.name)}`
       : "";
 
   return (
