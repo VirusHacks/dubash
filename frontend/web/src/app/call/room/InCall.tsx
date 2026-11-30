@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   useConnectionState,
   useLocalParticipant,
@@ -18,6 +18,7 @@ import LanguagePill from "./LanguagePill";
 import CallSettings from "./CallSettings";
 import SidePanel, { type PanelTab } from "./SidePanel";
 import ChatView from "./ChatView";
+import { holdCallMic } from "./voice/callMic";
 import { useChat } from "@/lib/chat/useChat";
 import type { RoomLike, RoomParticipantLike } from "@/lib/chat/client";
 import { Icon } from "@/components/Icon";
@@ -114,6 +115,7 @@ export default function InCall({
   }
 
   const names = useMemo(() => new Map(humanRemotes.map((p) => [p.identity, p.name || "Guest"])), [humanRemotes]);
+  const holdMic = useCallback(() => holdCallMic(room), [room]);
   const togglePanel = (tab: PanelTab) => {
     setLastTab(tab);
     setPanel((open) => (open === tab ? null : tab));
@@ -194,6 +196,7 @@ export default function InCall({
             visible={panel === "chat"}
             offline={!online || connection === ConnectionState.Reconnecting}
             onCopied={() => toasts.show("Message copied")}
+            holdMic={holdMic}
           />
         }
       />
