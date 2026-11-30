@@ -7,9 +7,12 @@
  * in, so this file also runs under `node --test`.
  *
  * Protocol (server side: backend/translator/src/chat.py):
- *   client -> agent  RPC  dubash.chat.send | sync | receipt | translate
+ *   client -> agent  RPC  dubash.chat.send | sync | receipt | translate | audio
  *   agent -> client  text stream on "dubash.chat": message | translation | receipt | sync
  *   client <-> peer  data packet on "dubash.chat.typing" (ephemeral, lossy)
+ * Voice notes:
+ *   client -> agent  byte stream "dubash.chat.voice" (the recording), then send {kind: "voice"}
+ *   agent -> client  byte stream "dubash.chat.audio" (only in answer to an `audio` request)
  */
 
 export const CHAT_RPC = {
@@ -17,10 +20,17 @@ export const CHAT_RPC = {
   sync: "dubash.chat.sync",
   receipt: "dubash.chat.receipt",
   translate: "dubash.chat.translate",
+  audio: "dubash.chat.audio",
 } as const;
 export const CHAT_TOPIC = "dubash.chat";
 export const TYPING_TOPIC = "dubash.chat.typing";
+export const UPLOAD_TOPIC = "dubash.chat.voice";
+export const AUDIO_TOPIC = "dubash.chat.audio";
 export const CHAT_MAX_CHARS = 2000;
+/** Mirrors backend/translator/src/config.py. */
+export const VOICE_MAX_MS = 120_000;
+export const VOICE_MIN_MS = 500;
+export const VOICE_MAX_BYTES = 4 * 1024 * 1024;
 
 const RPC_TIMEOUT_MS = 8000;
 const SEND_BACKOFF_MS = [0, 800, 2000];
@@ -28,15 +38,36 @@ const WAIT_FOR_AGENT_MS = 15000;
 const TYPING_SEND_EVERY_MS = 2500;
 const TYPING_SHOW_FOR_MS = 4500;
 const RECEIPT_BATCH_MS = 250;
+const UPLOAD_CHUNK = 32 * 1024;
+const AUDIO_WAIT_MS = 30_000;
+const AUDIO_CACHE_BYTES = 24 * 1024 * 1024;
 
 // --- wire types ------------------------------------------------------------------
 
 export type TranslationStatus = "pending" | "done" | "failed";
+/** A recording's shape, measured from the audio itself on the server. */
+export interface AudioMeta {
+  durationMs: number;
+  waveform: number[];
+  mime?: string;
+  size?: number;
+  /** AI-generated speech (translated voice), never a clone of the speaker. */
+  synthetic?: boolean;
+}
+/** Translated speech: none = same language (play the original); unavailable = no voice for that language. */
+export type AudioStatus = "pending" | "done" | "failed" | "unavailable" | "none" | "expired";
 export interface Translation {
   status: TranslationStatus;
   text?: string;
   provider?: string;
   error?: string;
+  audioStatus?: AudioStatus;
+  audio?: AudioMeta;
+}
+export interface VoiceInfo extends AudioMeta {
+  transcriptStatus: "pending" | "done" | "failed";
+  /** Released by the server to stay within its memory budget. */
+  expired?: boolean;
 }
 export type Receipt = "delivered" | "read";
 
@@ -52,6 +83,9 @@ export interface WireMessage {
   seq: number;
   translations: Record<string, Translation>;
   receipts: Record<string, Receipt>;
+  /** Absent on text messages (older servers never send it). */
+  kind?: "voice";
+  voice?: VoiceInfo;
 }
 
 export type ChatEvent =
@@ -70,7 +104,7 @@ export interface ChatMessage extends Omit<WireMessage, "id" | "seq"> {
   id?: string;
   seq?: number;
   /** Only on my own messages that the server hasn't accepted yet. */
-  local?: { status: SendStatus; error?: string; queuedAt: number };
+  local?: { status: SendStatus; error?: string; queuedAt: number; /** voice upload, 0-1 */ progress?: number };
 }
 
 export interface ChatState {
@@ -100,15 +134,34 @@ export interface RoomParticipantLike {
   name?: string;
   attributes?: Record<string, string>;
 }
+export interface ByteWriterLike {
+  write(chunk: Uint8Array): Promise<void>;
+  close(): Promise<void>;
+}
+export interface ByteReaderLike {
+  info: { attributes?: Record<string, string>; mimeType?: string };
+  readAll(): Promise<Uint8Array[]>;
+}
 export interface RoomLike {
   localParticipant: {
     identity: string;
     performRpc(params: { destinationIdentity: string; method: string; payload: string; responseTimeout?: number }): Promise<string>;
     publishData(data: Uint8Array, options: { reliable?: boolean; topic?: string }): Promise<void>;
+    /** Byte streams carry voice notes; without them voice notes are off. */
+    streamBytes?(options: {
+      name?: string;
+      topic?: string;
+      attributes?: Record<string, string>;
+      destinationIdentities?: string[];
+      mimeType?: string;
+      totalSize?: number;
+    }): Promise<ByteWriterLike>;
   };
   remoteParticipants: Map<string, RoomParticipantLike>;
   registerTextStreamHandler(topic: string, handler: (reader: { readAll(): Promise<string> }, participant: { identity: string }) => void): void;
   unregisterTextStreamHandler(topic: string): void;
+  registerByteStreamHandler?(topic: string, handler: (reader: ByteReaderLike, participant: { identity: string }) => void): void;
+  unregisterByteStreamHandler?(topic: string): void;
   on(event: string, listener: (...args: never[]) => void): unknown;
   off(event: string, listener: (...args: never[]) => void): unknown;
 }
@@ -130,8 +183,12 @@ function randomId(): string {
 /** LiveKit's "unsupported method": the translator in this call predates chat. */
 const RPC_UNSUPPORTED_METHOD = 1400;
 
+/** The server never got the recording: upload it again rather than give up. */
+const RPC_UPLOAD_MISSING = 2410;
+
 /** App errors (2000 + HTTP-like code) and an agent without chat are final; transport errors are retried. */
 function isFinal(err: RpcFailure): boolean {
+  if (err.code === RPC_UPLOAD_MISSING) return false;
   return typeof err.code === "number" && (err.code >= 2000 || err.code === RPC_UNSUPPORTED_METHOD);
 }
 
@@ -139,12 +196,28 @@ function friendly(err: RpcFailure): string {
   if (err.code === 2429) return "You’re sending messages too quickly.";
   if (err.code === 2413) return `Messages can be up to ${CHAT_MAX_CHARS} characters.`;
   if (err.code === 2403) return "You’re not in this call any more.";
+  if (err.code === 2415) return "That recording couldn’t be used. Try recording again.";
+  if (err.code === 2501) return "Voice notes aren’t available in this call.";
+  if (err.code === RPC_UPLOAD_MISSING) return "The recording didn’t upload. Check your connection and try again.";
   if (err.code === RPC_UNSUPPORTED_METHOD) return "Chat isn’t available in this call: the translator needs updating.";
   return "Not sent. Check your connection and try again.";
 }
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
+
+/** A finished recording, as captured on the device. */
+export interface Recording {
+  bytes: Uint8Array;
+  mime: string;
+  durationMs: number;
+  /** Loudness per bar (0-100) measured from the recording; the server re-measures it. */
+  waveform: number[];
+}
+export interface AudioBlob {
+  bytes: Uint8Array;
+  mime: string;
+}
 
 export class ChatClient {
   private room: RoomLike;
@@ -158,6 +231,15 @@ export class ChatClient {
   private typingTimer: ReturnType<typeof setTimeout> | null = null;
   private agentWaiters: (() => void)[] = [];
   private destroyed = false;
+  /** Sends go out one at a time, so the server orders them as they were sent
+   *  (a text typed right after a voice note must not overtake its upload). */
+  private sendChain: Promise<void> = Promise.resolve();
+  /** Voice notes not yet accepted by the server (kept for retries). */
+  private recordings = new Map<string, Recording>();
+  private audioCache = new Map<string, AudioBlob>();
+  private audioCacheBytes = 0;
+  private audioInflight = new Map<string, Promise<AudioBlob>>();
+  private audioWaiters = new Map<string, { resolve: (b: AudioBlob) => void; reject: (e: Error) => void; timer: ReturnType<typeof setTimeout> }>();
 
   constructor(room: RoomLike, options: ChatOptions) {
     this.room = room;
@@ -171,6 +253,7 @@ export class ChatClient {
       lastSeq: 0,
     };
     room.registerTextStreamHandler(CHAT_TOPIC, this.onStream);
+    room.registerByteStreamHandler?.(AUDIO_TOPIC, this.onAudio);
     room.on("dataReceived", this.onData);
     room.on("participantConnected", this.onPeople);
     room.on("participantDisconnected", this.onPeople);
@@ -198,9 +281,17 @@ export class ChatClient {
     this.destroyed = true;
     try {
       this.room.unregisterTextStreamHandler(CHAT_TOPIC);
+      this.room.unregisterByteStreamHandler?.(AUDIO_TOPIC);
     } catch {
       // room already torn down
     }
+    for (const w of this.audioWaiters.values()) {
+      clearTimeout(w.timer);
+      w.reject(new Error("chat closed"));
+    }
+    this.audioWaiters.clear();
+    this.recordings.clear();
+    this.audioCache.clear();
     this.room.off("dataReceived", this.onData);
     this.room.off("participantConnected", this.onPeople);
     this.room.off("participantDisconnected", this.onPeople);
@@ -248,6 +339,60 @@ export class ChatClient {
     void this.deliver(clientId);
   }
 
+  /** Voice notes need byte streams (every current LiveKit SDK has them). */
+  get voiceSupported(): boolean {
+    return typeof this.room.localParticipant.streamBytes === "function" && typeof this.room.registerByteStreamHandler === "function";
+  }
+
+  /** Queue a voice note. Uploads, then sends; progress and failures show on the message. */
+  sendVoice(rec: Recording): void {
+    const clientId = this.opts.newId();
+    this.recordings.set(clientId, rec);
+    const msg: ChatMessage = {
+      key: clientId,
+      clientId,
+      from: this.me(),
+      to: [],
+      text: "",
+      ts: this.opts.now(),
+      translations: {},
+      receipts: {},
+      kind: "voice",
+      voice: { durationMs: rec.durationMs, waveform: rec.waveform, transcriptStatus: "pending" },
+      local: { status: "sending", queuedAt: this.opts.now(), progress: 0 },
+    };
+    this.set({ messages: [...this.state.messages, msg] });
+    void this.deliver(clientId);
+  }
+
+  /** Remove one of my messages the server never accepted (a failed send I no longer want). */
+  discard(key: string): void {
+    const m = this.state.messages.find((x) => x.key === key);
+    if (!m?.local || m.local.status !== "failed") return;
+    this.recordings.delete(key);
+    this.set({ messages: this.state.messages.filter((x) => x.key !== key) });
+  }
+
+  /**
+   * A recording's bytes: the original ("original") or the speech translated
+   * into a language (its code). Fetched from the agent only when someone
+   * plays it, then cached; parallel requests share one download.
+   */
+  fetchAudio(id: string, variant: string): Promise<AudioBlob> {
+    const key = `${id}|${variant}`;
+    const hit = this.audioCache.get(key);
+    if (hit) {
+      this.audioCache.delete(key); // most recently used goes last
+      this.audioCache.set(key, hit);
+      return Promise.resolve(hit);
+    }
+    const running = this.audioInflight.get(key);
+    if (running) return running;
+    const p = this.requestAudio(id, variant).finally(() => this.audioInflight.delete(key));
+    this.audioInflight.set(key, p);
+    return p;
+  }
+
   /** Re-send a failed message (same clientId, so the server can't duplicate it). */
   retry(key: string): void {
     this.patch(key, (m) => (m.local ? { ...m, local: { ...m.local, status: "sending", error: undefined, queuedAt: this.opts.now() } } : m));
@@ -256,7 +401,11 @@ export class ChatClient {
 
   /** Ask for a message in a language (after a language switch, or to retry a failure). */
   async translate(id: string, lang: string): Promise<void> {
-    this.patchById(id, (m) => ({ ...m, translations: { ...m.translations, [lang]: { status: "pending" } } }));
+    this.patchById(id, (m) => ({
+      ...m,
+      voice: m.voice?.transcriptStatus === "failed" ? { ...m.voice, transcriptStatus: "pending" } : m.voice,
+      translations: { ...m.translations, [lang]: m.kind === "voice" ? { status: "pending", audioStatus: "pending" } : { status: "pending" } },
+    }));
     try {
       const raw = await this.rpc(CHAT_RPC.translate, { id, lang });
       const res = JSON.parse(raw) as { status: TranslationStatus; translation?: Translation };
@@ -289,7 +438,13 @@ export class ChatClient {
 
   // -- delivery -----------------------------------------------------------------------
 
-  private async deliver(clientId: string): Promise<void> {
+  private deliver(clientId: string): Promise<void> {
+    const run = this.sendChain.then(() => this.deliverNow(clientId));
+    this.sendChain = run.catch(() => {});
+    return run;
+  }
+
+  private async deliverNow(clientId: string): Promise<void> {
     for (let attempt = 0; attempt < SEND_BACKOFF_MS.length; attempt++) {
       if (this.destroyed) return;
       const msg = this.state.messages.find((m) => m.key === clientId);
@@ -300,10 +455,24 @@ export class ChatClient {
         return;
       }
       try {
-        const raw = await this.rpc(CHAT_RPC.send, { clientId, text: msg.text });
+        const rec = msg.kind === "voice" ? this.recordings.get(clientId) : undefined;
+        if (msg.kind === "voice") {
+          if (!rec) {
+            this.fail(clientId, "The recording is gone. Record it again.");
+            return;
+          }
+          await this.upload(clientId, rec);
+        }
+        const body = msg.kind === "voice" ? { clientId, kind: "voice" } : { clientId, text: msg.text };
+        const raw = await this.rpc(CHAT_RPC.send, body);
         const ack = JSON.parse(raw) as { id: string; seq: number; ts: number };
         this.patch(clientId, (m) => (m.id ? m : { ...m, id: ack.id, seq: ack.seq, ts: ack.ts, local: undefined }));
         this.bumpSeq(ack.seq);
+        if (rec) {
+          // The sender plays their own recording from memory, never re-downloading it.
+          this.cacheAudio(`${ack.id}|original`, { bytes: rec.bytes, mime: rec.mime });
+          this.recordings.delete(clientId);
+        }
         return;
       } catch (err) {
         const e = err as RpcFailure;
@@ -312,6 +481,86 @@ export class ChatClient {
           return;
         }
       }
+    }
+  }
+
+  private async upload(clientId: string, rec: Recording): Promise<void> {
+    const agent = this.agent();
+    const lp = this.room.localParticipant;
+    if (!agent || !lp.streamBytes) throw Object.assign(new Error("voice unsupported"), { code: 2501 });
+    const total = rec.bytes.byteLength;
+    const writer = await lp.streamBytes({
+      name: "voice-note",
+      topic: UPLOAD_TOPIC,
+      destinationIdentities: [agent.identity],
+      mimeType: rec.mime,
+      attributes: { clientId },
+      totalSize: total,
+    });
+    for (let i = 0; i < total; i += UPLOAD_CHUNK) {
+      await writer.write(rec.bytes.subarray(i, i + UPLOAD_CHUNK));
+      const progress = Math.min(1, (i + UPLOAD_CHUNK) / total);
+      this.patch(clientId, (m) => (m.local ? { ...m, local: { ...m.local, progress } } : m));
+    }
+    await writer.close();
+  }
+
+  private async requestAudio(id: string, variant: string): Promise<AudioBlob> {
+    if (!this.voiceSupported) throw new Error("Voice notes aren’t supported here.");
+    const request = this.opts.newId();
+    const arrived = new Promise<AudioBlob>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.audioWaiters.delete(request);
+        reject(new Error("The recording took too long to arrive."));
+      }, AUDIO_WAIT_MS);
+      this.audioWaiters.set(request, { resolve, reject, timer });
+    });
+    try {
+      await this.rpc(CHAT_RPC.audio, { id, variant, request });
+    } catch (err) {
+      const w = this.audioWaiters.get(request);
+      if (w) clearTimeout(w.timer);
+      this.audioWaiters.delete(request);
+      throw err;
+    }
+    const blob = await arrived;
+    this.cacheAudio(`${id}|${variant}`, blob);
+    return blob;
+  }
+
+  private onAudio = (reader: ByteReaderLike, from: { identity: string }): void => {
+    const sender = this.room.remoteParticipants.get(from.identity);
+    const w = this.audioWaiters.get(reader.info.attributes?.request ?? "");
+    if (!sender || !this.opts.isAgent(sender) || !w) {
+      reader.readAll().catch(() => {}); // drain and ignore
+      return;
+    }
+    this.audioWaiters.delete(reader.info.attributes!.request!);
+    clearTimeout(w.timer);
+    reader
+      .readAll()
+      .then((chunks) => {
+        const bytes = new Uint8Array(chunks.reduce((n, c) => n + c.byteLength, 0));
+        let at = 0;
+        for (const c of chunks) {
+          bytes.set(c, at);
+          at += c.byteLength;
+        }
+        w.resolve({ bytes, mime: reader.info.mimeType || "audio/mpeg" });
+      })
+      .catch((err: Error) => w.reject(err));
+  };
+
+  private cacheAudio(key: string, blob: AudioBlob): void {
+    const old = this.audioCache.get(key);
+    if (old) this.audioCacheBytes -= old.bytes.byteLength;
+    this.audioCache.delete(key);
+    this.audioCache.set(key, blob);
+    this.audioCacheBytes += blob.bytes.byteLength;
+    for (const [k, v] of this.audioCache) {
+      if (this.audioCacheBytes <= AUDIO_CACHE_BYTES || k === key) break;
+      this.audioCache.delete(k);
+      this.audioCacheBytes -= v.bytes.byteLength;
     }
   }
 
@@ -548,4 +797,99 @@ export function linkify(text: string): { text: string; href?: string }[] {
   }
   if (last < text.length) out.push({ text: text.slice(last) });
   return out;
+}
+
+// --- voice notes: what to play and show (same wording on web and Android) ------------
+
+export interface VoiceDisplay {
+  /** Recording to play first: "original" or a language code (translated speech). */
+  play: string;
+  /** The other recording, for "Original voice" / "Translated voice". */
+  alternate?: string;
+  /** Translated speech details (AI voice) when there is one. */
+  translatedAudio?: AudioMeta;
+  /** Text under the recording: translated transcript first for readers. */
+  transcript?: string;
+  /** The other text, for "Show original" / "Show translation". */
+  altTranscript?: string;
+  state:
+    | "sending" //       mine, uploading
+    | "transcribing" //  waiting for the words
+    | "translating" //   words known, translation running
+    | "voicing" //       translated text ready, translated voice being made
+    | "translated" //    translated voice + text
+    | "textOnly" //      translated text, original voice (no AI voice for this language)
+    | "speechFailed" //  translated text, voice couldn't be made (retry)
+    | "original" //      nothing to translate (same language, or my own)
+    | "silent" //        no speech found
+    | "available" //     not in the reader's current language yet (offer Translate)
+    | "failed"; //       couldn't transcribe or translate (retry)
+}
+
+export function voiceDisplayFor(m: ChatMessage, me: string, myLang: string | undefined): VoiceDisplay {
+  const v = m.voice;
+  const words = v?.transcriptStatus === "done" ? m.text : undefined;
+  if (m.from === me || !myLang || myLang === "none") {
+    if (m.local) return { play: "original", state: m.local.status === "failed" ? "failed" : "sending" };
+    if (v?.transcriptStatus === "pending") return { play: "original", state: "transcribing" };
+    if (v?.transcriptStatus === "done" && !m.text) return { play: "original", state: "silent" };
+    return { play: "original", transcript: words, state: "original" };
+  }
+  const t = m.translations[myLang];
+  if (v?.transcriptStatus === "failed" || t?.status === "failed") return { play: "original", transcript: words, state: "failed" };
+  if (v?.transcriptStatus === "done" && !m.text.trim()) return { play: "original", state: "silent" };
+  const sameLanguage = m.lang === myLang && m.langDetected !== false;
+  if (!t) {
+    if (v?.transcriptStatus === "pending") return { play: "original", state: "transcribing" };
+    return sameLanguage ? { play: "original", transcript: words, state: "original" } : { play: "original", transcript: words, state: "available" };
+  }
+  if (t.status === "pending") return { play: "original", transcript: words, state: v?.transcriptStatus === "pending" ? "transcribing" : "translating" };
+  const translated = t.text && t.text !== m.text ? t.text : undefined;
+  const text = translated
+    ? { transcript: translated, altTranscript: m.text }
+    : { transcript: words };
+  switch (t.audioStatus) {
+    case "done":
+      return { play: myLang, alternate: "original", translatedAudio: t.audio, ...text, state: "translated" };
+    case "pending":
+      return { play: "original", ...text, state: "voicing" };
+    case "failed":
+      return { play: "original", ...text, state: "speechFailed" };
+    case "unavailable":
+    case "expired":
+      return { play: "original", ...text, state: translated ? "textOnly" : "original" };
+    default: // "none": same language
+      return { play: "original", ...text, state: translated ? "textOnly" : "original" };
+  }
+}
+
+/** m:ss for a duration in ms. */
+export function clock(ms: number): string {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** Resample a waveform to `bars` bars (peak per bar), for any bubble width. */
+export function fitWaveform(w: number[], bars: number): number[] {
+  if (!w.length) return Array(bars).fill(0);
+  return Array.from({ length: bars }, (_, i) => {
+    const a = Math.floor((i * w.length) / bars);
+    const b = Math.max(a + 1, Math.floor(((i + 1) * w.length) / bars));
+    return Math.max(...w.slice(a, b));
+  });
+}
+
+/** Waveform (0-100 per bar) from raw samples, measured the same way as the server. */
+export function waveformFromSamples(samples: Float32Array, bars = 48): number[] {
+  if (!samples.length) return Array(bars).fill(0);
+  const rms: number[] = [];
+  for (let i = 0; i < bars; i++) {
+    const a = Math.floor((i * samples.length) / bars);
+    const b = Math.floor(((i + 1) * samples.length) / bars);
+    let sum = 0;
+    for (let j = a; j < b; j++) sum += samples[j] * samples[j];
+    rms.push(b > a ? Math.sqrt(sum / (b - a)) : 0);
+  }
+  const peak = Math.max(...rms);
+  return peak <= 1e-5 ? rms.map(() => 0) : rms.map((r) => Math.round(Math.sqrt(r / peak) * 100));
 }
