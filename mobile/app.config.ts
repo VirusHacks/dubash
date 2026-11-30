@@ -81,6 +81,7 @@ const config: ExpoConfig = {
           "./plugins/withFirebaseBomPin",
         ]
       : []),
+    "./plugins/withReleaseSigning",
   ],
   extra: { googleWebClientId: googleWebClientId() },
   experiments: { typedRoutes: false },
