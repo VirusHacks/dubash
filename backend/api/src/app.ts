@@ -1,6 +1,7 @@
 import { Hono, type Context } from "hono";
 import type { Call, Db, User } from "./db.ts";
 import type { LiveKit } from "./livekit.ts";
+import { normalizePhone } from "./phone.ts";
 import { callEndedData, incomingCallData, type EndReason, type PushSender } from "./push.ts";
 
 export interface Identity {
@@ -68,8 +69,16 @@ export function createApp(deps: Deps) {
     if (!name || name.length > 60) return fail(c, 400, "name must be 1-60 characters");
     if (!LANG_RE.test(lang)) return fail(c, 400, "lang must be a language code like 'ta'");
     const me = c.get("me");
-    if (!me.phone) return fail(c, 400, "signed-in account has no phone number");
-    const u = db.upsertUser({ uid: me.uid, phone: me.phone, name, lang });
+    // Phone sign-in: the verified number from the token wins. Google sign-in:
+    // the number the user typed (unverified; used only for contact matching),
+    // else the one already on their profile.
+    const typed = typeof body.phone === "string" ? normalizePhone(body.phone) : null;
+    if (typeof body.phone === "string" && !typed) return fail(c, 400, "that doesn't look like a valid phone number");
+    const phone = me.phone || typed || db.getUser(me.uid)?.phone;
+    if (!phone) return fail(c, 400, "phone number required");
+    const owner = db.getUserByPhone(phone);
+    if (owner && owner.uid !== me.uid) return fail(c, 409, "that number is already registered to another account");
+    const u = db.upsertUser({ uid: me.uid, phone, name, lang });
     return c.json({ uid: u.uid, phone: u.phone, name: u.name, lang: u.lang });
   });
 

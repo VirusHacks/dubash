@@ -85,6 +85,10 @@ export function openDb(path: string) {
       return this.getUser(u.uid)!;
     },
 
+    getUserByPhone(phone: string): User | null {
+      return toUser(db.prepare("SELECT * FROM users WHERE phone = ?").get(phone));
+    },
+
     getUser(uid: string): User | null {
       return toUser(db.prepare("SELECT * FROM users WHERE uid = ?").get(uid));
     },

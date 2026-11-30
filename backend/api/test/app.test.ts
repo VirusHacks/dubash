@@ -68,6 +68,27 @@ test("firebase bearer token is verified", async () => {
   assert.equal((await ok.json()).phone, "+919111111111");
 });
 
+test("google sign-in: phone comes from the profile, normalised", async () => {
+  const t = setup();
+  const g = { "content-type": "application/json", "x-dev-uid": "g1" }; // Google token: no phone claim
+  assert.equal((await t.req("PUT", "/me", g, { name: "Asha", lang: "ta" })).status, 400);
+  assert.equal((await t.req("PUT", "/me", g, { name: "Asha", lang: "ta", phone: "12" })).status, 400);
+  const ok = await t.req("PUT", "/me", g, { name: "Asha", lang: "ta", phone: "098400 12345" });
+  assert.deepEqual(await ok.json(), { uid: "g1", phone: "+919840012345", name: "Asha", lang: "ta" });
+  // Profile edits without a phone keep the stored number.
+  const again = await t.req("PUT", "/me", g, { name: "Asha K", lang: "ta" });
+  assert.equal((await again.json()).phone, "+919840012345");
+});
+
+test("a phone number can belong to only one account", async () => {
+  const t = setup();
+  await t.req("PUT", "/me", t.B, { name: "Lakshmi", lang: "ta" });
+  const g = { "content-type": "application/json", "x-dev-uid": "g2" };
+  const res = await t.req("PUT", "/me", g, { name: "Imposter", lang: "en", phone: "+919840012345" });
+  assert.equal(res.status, 409);
+  assert.match((await res.json()).error, /already registered/);
+});
+
 test("profile validation", async () => {
   const t = setup();
   assert.equal((await t.req("PUT", "/me", t.A, { name: "", lang: "en" })).status, 400);
